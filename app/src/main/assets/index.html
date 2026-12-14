@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#00684A" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>QB Master</title>
+  <style>
+    :root {
+      --bg: #F3F6F5;
+      --surface: #FFFFFF;
+      --surface-2: #EEF3F1;
+      --surface-3: #E2EBE7;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-2: #334155;
+      --muted: #64748B;
+      --primary: #00684A;
+      --primary-hover: #00543B;
+      --primary-soft: #DCEFE6;
+      --primary-text: #00684A;
+      --accent: #10B981;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.14);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-h: 66px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B1220;
+      --surface: #131C2E;
+      --surface-2: #1A253B;
+      --surface-3: #22304A;
+      --border: #24324D;
+      --text: #F1F5F9;
+      --text-2: #CBD5E1;
+      --muted: #94A3B8;
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.18);
+      --primary-text: #34D399;
+      --accent: #34D399;
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      letter-spacing: -0.005em;
+      transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.14s var(--ease), background-color 0.2s var(--ease), opacity 0.2s var(--ease);
+    }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    /* App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 104, 74, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+      margin-top: -2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* Main Container */
+    .app-main {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));
+    }
+
+    .tab-pane {
+      animation: tabEnter 0.26s var(--ease) both;
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 2px 10px;
+    }
+    .sec-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 104, 74, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* Hero Banner on Home */
+    .hero-card {
+      background: linear-gradient(135deg, #00684A 0%, #059669 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 104, 74, 0.26);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      top: -24px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.10);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .hero-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 4px; }
+    .hero-sub { font-size: 0.84rem; opacity: 0.9; margin: 0; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .hero-stat-val { font-size: 1.1rem; font-weight: 700; }
+    .hero-stat-lbl { font-size: 0.7rem; opacity: 0.9; }
+
+    /* Quick Action 2x2 Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .quick-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .quick-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .quick-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+    .quick-sub { font-size: 0.76rem; color: var(--muted); }
+
+    /* Search Bar */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 0.92rem;
+      min-width: 0;
+    }
+
+    /* Segmented Pills (Chorcha Style) */
+    .seg-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .seg-pills::-webkit-scrollbar { display: none; }
+    .seg-pill {
+      flex: 1;
+      min-width: max-content;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-2);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .seg-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(0, 104, 74, 0.25);
+    }
+
+    /* Top Underline Tabs (Chorcha Exam & History style) */
+    .top-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      background: var(--surface);
+      border-radius: 14px 14px 0 0;
+      padding: 0 8px;
+    }
+    .top-tab {
+      flex: 1;
+      padding: 12px 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      position: relative;
+      text-align: center;
+    }
+    .top-tab.active {
+      color: var(--primary-text);
+    }
+    .top-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--primary);
+    }
+
+    /* Chorcha 2-Column Vibrant Varsity Cards */
+    .varsity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .v-card {
+      border-radius: 18px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 146px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      color: #0F172A;
+      user-select: none;
+    }
+    .v-card::before {
+      content: "";
+      position: absolute;
+      top: -22px;
+      right: -22px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .v-card::after {
+      content: "";
+      position: absolute;
+      bottom: -24px;
+      left: -18px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .v-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      position: relative;
+      z-index: 1;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .v-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 10px 0 8px;
+      position: relative;
+      z-index: 1;
+      line-height: 1.2;
+      color: #0F172A;
+    }
+    .v-count-pill {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Subject Cards (Chorcha Exam Tab) */
+    .subj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .subj-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+    .subj-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      min-width: 0;
+    }
+    .subj-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .subj-info { min-width: 0; flex: 1; }
+    .subj-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subj-meta { font-size: 0.74rem; color: var(--muted); }
+
+    /* QB Bank List (Overflow-proof!) */
+    .qb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .qb-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .qb-item-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .qb-item-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .qb-item-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .qb-item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Filter Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+    .toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .toggle-lbl {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--surface-2);
+    }
+    .toggle-lbl input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation (Chorcha Style) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .nav-icon-wrap {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.22s var(--ease), transform 0.2s var(--ease);
+    }
+    .nav-btn.active { color: var(--primary-text); }
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      transform: translateY(-1px);
+    }
+
+    /* Exam Screen */
+    .exam-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary-text); border-color: transparent; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    .q-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      margin-bottom: 12px;
+    }
+    .q-diagram {
+      display: block;
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      margin: 10px auto;
+      border-radius: 12px;
+      background: #fff;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      text-align: left;
+      font-size: 0.94rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      font-weight: 700;
+    }
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .option-btn.selected .opt-letter,
+    .option-btn.correct .opt-letter {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .option-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .explanation-box {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--primary);
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+    .pal-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pal-btn.current { border: 2px solid var(--primary); color: var(--primary-text); }
+    .pal-btn.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pal-btn.flagged { box-shadow: inset 0 0 0 2px var(--warn); }
+
+    /* Progress & Activity Bars */
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-mini-val { font-size: 1.05rem; font-weight: 700; color: var(--primary-text); }
+    .stat-mini-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 110px;
+      padding-top: 12px;
+    }
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .day-bar {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--primary-soft);
+      min-height: 6px;
+      transition: height 0.4s var(--ease);
+    }
+    .day-col.today .day-bar { background: var(--primary); }
+    .day-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .day-col.today .day-lbl {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .prog-row {
+      margin-bottom: 10px;
+    }
+    .prog-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+    .modal-sheet {
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      animation: sheetUp 0.24s var(--ease);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 18px);
+      transform: translateX(-50%) translateY(16px);
+      background: #0F172A;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: all 0.22s var(--ease);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .empty-state-icon {
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    /* Analytics bars & donut */
+    .donut-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .legend-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      min-width: 0;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Native Header -->
+  <header class="app-header" id="app-header">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="qbmGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00684A"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="14" fill="url(#qbmGrad)"/>
+        <path d="M13 15.5C13 14.1 14.1 13 15.5 13H22.5C23.3 13 24 13.7 24 14.5V34C24 33.2 23.3 32.5 22.5 32.5H15.5C14.1 32.5 13 31.4 13 30V15.5Z" fill="#FFFFFF" fill-opacity="0.95"/>
+        <path d="M35 15.5C35 14.1 33.9 13 32.5 13H25.5C24.7 13 24 13.7 24 14.5V34C24 33.2 24.7 32.5 25.5 32.5H32.5C33.9 32.5 35 31.4 35 30V15.5Z" fill="#DCEFE6"/>
+        <circle cx="33" cy="33" r="8" fill="#0F172A"/>
+        <path d="M29.6 33L31.9 35.3L36.6 30.6" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div style="min-width:0">
+        <div class="brand-title">QB Master</div>
+        <span class="brand-sub" id="header-bank-sub">লোড হচ্ছে...</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-pill-btn" id="btn-open-banks" title="প্রশ্নব্যাংক ইমপোর্ট">
+        <span>📥</span><span>ব্যাংক</span>
+      </button>
+      <button class="icon-circle-btn" id="btn-theme-toggle" title="Dark / Light Theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main Tab Workspace -->
+  <main class="app-main" id="app-main">
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-pane">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h2 class="hero-title">ভর্তি প্রস্তুতি ড্যাশবোর্ড</h2>
+            <p class="hero-sub" id="hero-bank-summary">আপনার সেভ করা প্রশ্নব্যাংক থেকে অনুশীলন করুন</p>
+          </div>
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" id="hero-streak-pill">🔥 ০ দিন</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="home-total-qs">0</div>
+            <div class="hero-stat-lbl">মোট প্রশ্ন</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="home-solved-qs">0</div>
+            <div class="hero-stat-lbl">সমাধানকৃত</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="home-acc-pct">0%</div>
+            <div class="hero-stat-lbl">সঠিকতার হার</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick-tile" id="qa-smart-mix">
+          <div class="quick-icon" style="background:rgba(16,185,129,0.14);color:#059669;">⚡</div>
+          <div>
+            <div class="quick-title">স্মার্ট মিক্স পরীক্ষা</div>
+            <div class="quick-sub">সাম্প্রতিক + হাই-ইল্ড প্রশ্ন</div>
+          </div>
+        </button>
+        <button class="quick-tile" id="qa-wrong-rev">
+          <div class="quick-icon" style="background:rgba(220,38,38,0.12);color:#DC2626;">🎯</div>
+          <div>
+            <div class="quick-title">পূর্বের ভুল রিভিশন</div>
+            <div class="quick-sub" id="qa-wrong-count">০টি ভুল প্রশ্ন</div>
+          </div>
+        </button>
+        <button class="quick-tile" id="qa-bookmarks">
+          <div class="quick-icon" style="background:rgba(217,119,6,0.14);color:#D97706;">🔖</div>
+          <div>
+            <div class="quick-title">দাগানো প্রশ্ন</div>
+            <div class="quick-sub" id="qa-bm-count">০টি সেভ করা</div>
+          </div>
+        </button>
+        <button class="quick-tile" id="qa-import-json">
+          <div class="quick-icon" style="background:rgba(59,130,246,0.14);color:#2563EB;">📂</div>
+          <div>
+            <div class="quick-title">JSON ইমপোর্ট ও ব্যাংক</div>
+            <div class="quick-sub" id="qa-bank-count">০টি বই যুক্ত</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="sec-head">
+        <h3 class="sec-title">ট্র্যাক অনুযায়ী দ্রুত প্রস্তুতি</h3>
+      </div>
+      <div class="subj-grid">
+        <button class="subj-card track-jump" data-track="varsity">
+          <div class="subj-icon">🎓</div>
+          <div class="subj-info">
+            <div class="subj-name">ভার্সিটি / ক ইউনিট</div>
+            <div class="subj-meta" id="trk-cnt-varsity">0 প্রশ্ন</div>
+          </div>
+        </button>
+        <button class="subj-card track-jump" data-track="engineering">
+          <div class="subj-icon">⚙️</div>
+          <div class="subj-info">
+            <div class="subj-name">ইঞ্জিনিয়ারিং</div>
+            <div class="subj-meta" id="trk-cnt-engineering">0 প্রশ্ন</div>
+          </div>
+        </button>
+        <button class="subj-card track-jump" data-track="engg_practice">
+          <div class="subj-icon">🔥</div>
+          <div class="subj-info">
+            <div class="subj-name">ইঞ্জিঃ প্র্যাকটিস (CQ/MCQ)</div>
+            <div class="subj-meta" id="trk-cnt-engg_practice">0 প্রশ্ন</div>
+          </div>
+        </button>
+        <button class="subj-card track-jump" data-track="medical">
+          <div class="subj-icon">🩺</div>
+          <div class="subj-info">
+            <div class="subj-name">মেডিকেল ও ডেন্টাল</div>
+            <div class="subj-meta" id="trk-cnt-medical">0 প্রশ্ন</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUESTION BANK (CHORCHA STYLE) -->
+    <section id="tab-qbank" class="tab-pane hidden">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="qb-search-inp" placeholder="প্রশ্নব্যাংক খুঁজো (যেমন: বুয়েট, ঢাবি, পদার্থবিজ্ঞান)..." />
+        <button id="qb-search-clear" class="muted hidden">✕</button>
+      </div>
+
+      <div class="seg-pills" id="qb-subtabs">
+        <button class="seg-pill" data-sub="model">মডেল টেস্ট</button>
+        <button class="seg-pill active" data-sub="varsity">প্রতিষ্ঠান ভিত্তিক</button>
+        <button class="seg-pill" data-sub="subject">বিষয় ভিত্তিক</button>
+      </div>
+
+      <div id="qb-varsity-grid" class="varsity-grid"></div>
+      <div id="qb-subject-grid" class="subj-grid hidden"></div>
+      <div id="qb-model-list" class="hidden"></div>
+    </section>
+
+    <!-- TAB 3: EXAM & QUICK PRACTICE (CHORCHA STYLE) -->
+    <section id="tab-exam" class="tab-pane hidden">
+      <div class="top-tabs">
+        <button class="top-tab active" data-exmode="exam">মক পরীক্ষা</button>
+        <button class="top-tab" data-exmode="practice">দ্রুত প্র্যাকটিস</button>
+      </div>
+
+      <div class="sec-head">
+        <h3 class="sec-title">বিষয় ভিত্তিক</h3>
+        <span class="muted" id="ex-mode-hint">টাইমার ও নেগেটিভ মার্কিং সহ</span>
+      </div>
+      <div id="exam-subject-grid" class="subj-grid"></div>
+
+      <div class="sec-head" style="margin-top:16px;">
+        <h3 class="sec-title">প্রিসেট ও কাস্টম ফিল্টার</h3>
+        <span class="badge badge-primary" id="active-pool-badge">0 প্রশ্ন</span>
+      </div>
+
+      <div class="card" id="exam-config-card">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>প্রশ্নব্যাংক</label>
+            <select id="flt-qb"></select>
+          </div>
+          <div class="form-group">
+            <label>পরীক্ষার ট্র্যাক</label>
+            <select id="flt-track">
+              <option value="all">সব ট্র্যাক</option>
+              <option value="varsity">Varsity / General (DU, JU, RU...)</option>
+              <option value="engineering">Engineering (BUET, CKRUET...)</option>
+              <option value="engg_practice">Engineering Practice (Hard CQ & MCQ)</option>
+              <option value="medical">Medical & Dental</option>
+              <option value="practice">Practice / HSC Board</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>বিষয়</label>
+            <select id="flt-subject"></select>
+          </div>
+          <div class="form-group">
+            <label>পত্র (Paper)</label>
+            <select id="flt-paper"></select>
+          </div>
+          <div class="form-group">
+            <label>অধ্যায়</label>
+            <select id="flt-chapter"></select>
+          </div>
+          <div class="form-group full">
+            <label>টপিক (T-01, T-02...)</label>
+            <select id="flt-topic"></select>
+          </div>
+          <div class="form-group">
+            <label>ভার্সিটি</label>
+            <select id="flt-varsity"></select>
+          </div>
+          <div class="form-group">
+            <label>সাল / সেশন</label>
+            <select id="flt-year"></select>
+          </div>
+          <div class="form-group">
+            <label>প্রশ্নের ধরন</label>
+            <select id="flt-type">
+              <option value="all">সব (MCQ + Written)</option>
+              <option value="mcq">শুধু MCQ</option>
+              <option value="written">শুধু Written</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>স্ট্যাটাস</label>
+            <select id="flt-status">
+              <option value="all">সব প্রশ্ন</option>
+              <option value="unseen">শুধু নতুন (Unseen)</option>
+              <option value="wrong">শুধু পূর্বের ভুল</option>
+              <option value="seen">আগে দেখা (Attempted)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>কীওয়ার্ড সার্চ</label>
+            <input type="text" id="flt-search" placeholder="প্রশ্ন বা টপিকের শব্দ লিখুন..." />
+          </div>
+          <div class="form-group">
+            <label>প্রশ্ন সংখ্যা (ম্যাচ: <span id="matched-count-lbl">0</span>)</label>
+            <input type="number" id="cfg-count" value="20" min="1" />
+          </div>
+          <div class="form-group">
+            <label>সময় (মিনিট)</label>
+            <input type="number" id="cfg-minutes" value="20" min="0" />
+          </div>
+          <div class="form-group">
+            <label>নেগেটিভ মার্ক</label>
+            <select id="cfg-negative">
+              <option value="0.25" selected>-0.25 (Standard)</option>
+              <option value="0">0 (No Negative)</option>
+              <option value="0.5">-0.50</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>মোড</label>
+            <select id="cfg-mode">
+              <option value="exam">মক পরীক্ষা (শেষে উত্তর)</option>
+              <option value="practice">দ্রুত প্র্যাকটিস (তাৎক্ষণিক উত্তর)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-lbl"><input type="checkbox" id="cfg-balanced" checked /> Smart Balanced Mix (সাম্প্রতিক + পুনরাবৃত্তি + √freq)</label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfg-dedup" checked /> হুবহু কমন প্রশ্ন মার্জ করুন (সাব-টুইস্ট বাদে)</label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfg-no-practice" /> বোর্ড ও প্র্যাকটিস প্রশ্ন বাদ দিন</label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfg-shuffle" checked /> প্রশ্ন এলোমেলো (Shuffle) করুন</label>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-start-exam" style="margin-top:14px;">🚀 শুরু করুন</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY (CHORCHA STYLE) -->
+    <section id="tab-history" class="tab-pane hidden">
+      <div class="top-tabs">
+        <button class="top-tab active" data-hist="bookmarks">দাগানো প্রশ্ন</button>
+        <button class="top-tab" data-hist="wrong">পূর্বের ভুল</button>
+        <button class="top-tab" data-hist="exams">পরীক্ষা</button>
+      </div>
+
+      <div class="seg-pills" id="hist-subject-pills"></div>
+      <div id="hist-content"></div>
+    </section>
+
+    <!-- TAB 5: PROGRESS & ANALYTICS (CHORCHA STYLE) -->
+    <section id="tab-progress" class="tab-pane hidden">
+      <div class="stats-4">
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="pr-points">0</div>
+          <div class="stat-mini-lbl">⭐ পয়েন্ট</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="pr-exams">0</div>
+          <div class="stat-mini-lbl">✏️ পরীক্ষা</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="pr-acc">0%</div>
+          <div class="stat-mini-lbl">🎯 অ্যাকুরেসি</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="pr-streak">0</div>
+          <div class="stat-mini-lbl">🔥 স্ট্রিক</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">দৈনিক পয়েন্ট (গত ৭ দিন)</h3>
+          <span class="muted" id="pr-week-range"></span>
+        </div>
+        <div class="week-bars" id="pr-week-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin:0 0 10px;">
+          <h3 class="sec-title">সাবজেক্ট ভিত্তিক রিপোর্ট</h3>
+        </div>
+        <div id="pr-subject-report"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin:0 0 10px;">
+          <h3 class="sec-title">প্রশ্নব্যাংক অ্যানালিটিক্স</h3>
+        </div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group full">
+            <label>ব্যাংক</label>
+            <select id="ana-qb"></select>
+          </div>
+          <div class="form-group">
+            <label>ডেটা সোর্স</label>
+            <select id="ana-source">
+              <option value="joined">Joined (Book + Extracted)</option>
+              <option value="extracted">Extracted Only</option>
+              <option value="book">Book Analysis Only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>বিষয়</label>
+            <select id="ana-subject"></select>
+          </div>
+          <div class="form-group full">
+            <label>অধ্যায়</label>
+            <select id="ana-chapter"></select>
+          </div>
+        </div>
+        <div class="donut-wrap" id="ana-donut-wrap"></div>
+        <div id="ana-topic-bars" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom 5-Tab Navigation (Chorcha Style) -->
+  <nav class="bottom-nav" id="main-nav">
+    <button class="nav-btn active" data-tab="home">
+      <div class="nav-icon-wrap">🏠</div>
+      <span>হোম</span>
+    </button>
+    <button class="nav-btn" data-tab="qbank">
+      <div class="nav-icon-wrap">🗂️</div>
+      <span>প্রশ্নব্যাংক</span>
+    </button>
+    <button class="nav-btn" data-tab="exam">
+      <div class="nav-icon-wrap">📝</div>
+      <span>পরীক্ষা</span>
+    </button>
+    <button class="nav-btn" data-tab="history">
+      <div class="nav-icon-wrap">🔖</div>
+      <span>হিস্ট্রি</span>
+    </button>
+    <button class="nav-btn" data-tab="progress">
+      <div class="nav-icon-wrap">📊</div>
+      <span>প্রোগ্রেস</span>
+    </button>
+  </nav>
+
+  <!-- Active Exam / Practice Screen -->
+  <section id="screen-exam" class="hidden">
+    <div class="exam-topbar">
+      <button class="btn btn-outline btn-sm" id="btn-exit-exam">← বের হন</button>
+      <span class="badge badge-primary" id="exam-progress-badge">1 / 20</span>
+      <span class="timer-pill" id="exam-timer">20:00</span>
+      <button class="btn btn-primary btn-sm" id="btn-finish-early">সাবমিট</button>
+    </div>
+
+    <div style="max-width:760px; margin:0 auto; padding:14px 14px 90px;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+          <div class="badge-row" id="q-meta" style="margin:0;"></div>
+          <button class="icon-circle-btn" id="btn-bookmark-q" title="প্রশ্ন দাগান">🔖</button>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div id="q-body"></div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px;">
+          <button class="btn btn-outline btn-sm" id="btn-prev">← পূর্ববর্তী</button>
+          <button class="btn btn-outline btn-sm" id="btn-clear-ans">মুছুন</button>
+          <button class="btn btn-outline btn-sm" id="btn-flag">ফ্ল্যাগ</button>
+          <button class="btn btn-primary btn-sm" id="btn-next">পরবর্তী →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <span class="sec-title" style="font-size:0.9rem;">প্রশ্ন প্যালেট</span>
+          <span class="muted" id="exam-answered-badge">উত্তর: 0</span>
+        </div>
+        <div class="palette-grid" id="palette"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result Screen -->
+  <section id="screen-result" class="hidden" style="max-width:760px; margin:0 auto; padding:16px 14px 90px;">
+    <div class="card" style="text-align:center;">
+      <h2 style="margin:0 0 6px;">পরীক্ষার ফলাফল</h2>
+      <p class="muted" id="res-title" style="margin:0 0 14px;"></p>
+      <div class="stats-4">
+        <div class="stat-mini"><div class="stat-mini-val" id="res-score">0</div><div class="stat-mini-lbl">নেট স্কোর</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" style="color:var(--success)" id="res-correct">0</div><div class="stat-mini-lbl">সঠিক</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" style="color:var(--danger)" id="res-wrong">0</div><div class="stat-mini-lbl">ভুল</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" id="res-pct">0%</div><div class="stat-mini-lbl">শতাংশ</div></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-primary btn-sm" id="btn-retake-wrong">🎯 ভুলগুলো আবার দিন</button>
+        <button class="btn btn-outline btn-sm" id="btn-back-home">🏠 হোমে ফিরুন</button>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <h3 class="sec-title">বিস্তারিত সমাধান</h3>
+      <select id="rev-filter" style="width:auto; padding:6px 10px; font-size:0.8rem;">
+        <option value="all">সব প্রশ্ন</option>
+        <option value="wrong">শুধু ভুল</option>
+        <option value="correct">শুধু সঠিক</option>
+        <option value="skipped">বাদ দেওয়া</option>
+      </select>
+    </div>
+    <div id="review-list"></div>
+  </section>
+
+  <!-- Bank Manager Modal / Sheet -->
+  <div class="modal-backdrop" id="banks-modal">
+    <div class="modal-sheet">
+      <div class="sec-head" style="margin:0 0 12px;">
+        <h3 class="sec-title">প্রশ্নব্যাংক ম্যানেজার</h3>
+        <button class="icon-circle-btn" id="btn-close-banks">✕</button>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:1.5rem; margin-bottom:4px;">📥</div>
+        <div style="font-weight:800; font-size:0.92rem;">.json ফাইল সিলেক্ট করুন</div>
+        <div class="muted">একসাথে একাধিক বই সিলেক্ট করা যাবে</div>
+        <input type="file" id="file-input" accept=".json,application/json" multiple class="hidden" />
+      </div>
+      <div style="display:flex; gap:8px; margin:10px 0;">
+        <button class="btn btn-outline btn-sm" id="btn-toggle-paste">📋 JSON পেস্ট করুন</button>
+        <button class="btn btn-primary btn-sm" id="btn-combine-selected" disabled>🔗 সিলেক্টেড কম্বাইন করুন</button>
+      </div>
+      <div id="paste-area" class="hidden" style="margin-bottom:12px;">
+        <input type="text" id="paste-name" placeholder="বইয়ের নাম লিখুন..." style="margin-bottom:6px;" />
+        <textarea id="json-textarea" rows="4" placeholder='{"questions":[...]} পেস্ট করুন'></textarea>
+        <button class="btn btn-primary btn-sm" id="btn-parse-paste" style="margin-top:6px;">সেভ করুন</button>
+      </div>
+      <div id="qb-list"></div>
+    </div>
+  </div>
+
+  <!-- Varsity / Subject Drilldown Sheet -->
+  <div class="modal-backdrop" id="drill-modal">
+    <div class="modal-sheet">
+      <div class="sec-head" style="margin:0 0 10px;">
+        <h3 class="sec-title" id="drill-title">বিস্তারিত</h3>
+        <button class="icon-circle-btn" id="btn-close-drill">✕</button>
+      </div>
+      <div id="drill-body"></div>
+    </div>
+  </div>
+
+  <!-- Combine Name Modal -->
+  <div class="modal-backdrop" id="combine-modal">
+    <div class="modal-sheet">
+      <h3 class="sec-title" style="margin-bottom:10px;">কম্বাইন্ড ব্যাংকের নাম</h3>
+      <input type="text" id="combine-name-inp" />
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-outline btn-sm" id="btn-cancel-combine">বাতিল</button>
+        <button class="btn btn-primary btn-sm" id="btn-confirm-combine">তৈরি করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-sheet">
+      <h3 class="sec-title" style="margin-bottom:6px;">পরীক্ষা সাবমিট করবেন?</h3>
+      <p class="muted" id="confirm-text" style="margin:0 0 14px;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-outline btn-sm" id="btn-cancel-submit">না, ফিরে যান</button>
+        <button class="btn btn-primary btn-sm" id="btn-confirm-submit">হ্যাঁ, সাবমিট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+    const STORAGE_KEY_HIST = 'qb_master_history_v1';
+    const STORAGE_KEY_PROG = 'qb_master_progress_v1';
+    const STORAGE_KEY_BM = 'qb_master_bookmarks_v1';
+    const STORAGE_KEY_DAILY = 'qb_master_daily_v1';
+    const STORAGE_KEY_THEME = 'qb_master_theme_v1';
+    const DB_NAME = 'QBQuizDB_v2';
+    const STORE_NAME = 'qbs';
+    const DONUT_COLORS = ['#00684A', '#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#6366F1', '#84CC16'];
+
+    const ENG_VARSITIES = new Set(['BUET', 'KUET', 'RUET', 'CUET', 'CKRUET', 'DUET', 'IUT', 'BUTEX', 'MIST']);
+    const MED_VARSITIES = new Set(['Medical', 'Dental']);
+
+    const VARSITY_META = {
+      BUET:   { bn: 'বুয়েট',        bg: 'linear-gradient(135deg,#F472B6,#EC4899)', fg: '#BE185D' },
+      CKRUET: { bn: 'গুচ্ছ ইঞ্জিঃ',  bg: 'linear-gradient(135deg,#93C5FD,#60A5FA)', fg: '#1D4ED8' },
+      RUET:   { bn: 'রুয়েট',        bg: 'linear-gradient(135deg,#A78BFA,#8B5CF6)', fg: '#5B21B6' },
+      KUET:   { bn: 'কুয়েট',        bg: 'linear-gradient(135deg,#FCD34D,#F59E0B)', fg: '#B45309' },
+      CUET:   { bn: 'চুয়েট',        bg: 'linear-gradient(135deg,#6EE7B7,#34D399)', fg: '#047857' },
+      IUT:    { bn: 'IUT',          bg: 'linear-gradient(135deg,#67E8F9,#22D3EE)', fg: '#0E7490' },
+      BUTEX:  { bn: 'বুটেক্স',       bg: 'linear-gradient(135deg,#FDA4AF,#FB7185)', fg: '#BE123C' },
+      MIST:   { bn: 'এমআইএসটি',     bg: 'linear-gradient(135deg,#A3E635,#84CC16)', fg: '#3F6212' },
+      DU:     { bn: 'ঢাবি',         bg: 'linear-gradient(135deg,#93C5FD,#60A5FA)', fg: '#1E40AF' },
+      JU:     { bn: 'জাবি',         bg: 'linear-gradient(135deg,#6EE7B7,#34D399)', fg: '#065F46' },
+      RU:     { bn: 'রাবি',         bg: 'linear-gradient(135deg,#7DD3FC,#38BDF8)', fg: '#0369A1' },
+      KU:     { bn: 'খুবি',         bg: 'linear-gradient(135deg,#FDA4AF,#FB7185)', fg: '#9F1239' },
+      CU:     { bn: 'চবি',          bg: 'linear-gradient(135deg,#2DD4BF,#14B8A6)', fg: '#115E59' },
+      SUST:   { bn: 'শাবিপ্রবি',    bg: 'linear-gradient(135deg,#FDE047,#FACC15)', fg: '#854D0E' },
+      JnU:    { bn: 'জবি',          bg: 'linear-gradient(135deg,#A3E635,#84CC16)', fg: '#3F6212' },
+      HSTU:   { bn: 'হাবিপ্রবি',    bg: 'linear-gradient(135deg,#CBD5E1,#94A3B8)', fg: '#334155' },
+      CoU:    { bn: 'কুবি',         bg: 'linear-gradient(135deg,#2DD4BF,#0D9488)', fg: '#134E4A' },
+      GST:    { bn: 'গুচ্ছ',        bg: 'linear-gradient(135deg,#F472B6,#EC4899)', fg: '#9D174D' },
+      Agri:   { bn: 'কৃষি গুচ্ছ',   bg: 'linear-gradient(135deg,#BEF264,#A3E635)', fg: '#3F6212' },
+      BUP:    { bn: 'বিইউপি',       bg: 'linear-gradient(135deg,#FBBF24,#D97706)', fg: '#78350F' },
+      Medical:{ bn: 'মেডিকেল',      bg: 'linear-gradient(135deg,#C4B5FD,#A78BFA)', fg: '#5B21B6' },
+      Dental: { bn: 'ডেন্টাল',      bg: 'linear-gradient(135deg,#FDBA74,#EA580C)', fg: '#9A3412' },
+      Practice:{ bn:'বোর্ড ও প্র্যাকটিস', bg:'linear-gradient(135deg,#CBD5E1,#94A3B8)', fg:'#334155' }
+    };
+
+    const SUBJECT_META = {
+      'Physics':     { bn: 'পদার্থবিজ্ঞান', icon: '🧲', color: '#65A30D' },
+      'Chemistry':   { bn: 'রসায়ন',        icon: '⚗️', color: '#EA580C' },
+      'Higher Math': { bn: 'উচ্চতর গণিত',  icon: 'π',  color: '#E11D48' },
+      'Biology':     { bn: 'জীববিজ্ঞান',   icon: '🧬', color: '#059669' },
+      'Bangla':      { bn: 'বাংলা',        icon: 'অ',  color: '#DC2626' },
+      'English':     { bn: 'English',      icon: 'Aa', color: '#7C3AED' },
+      'ICT':         { bn: 'তথ্য ও যোগাযোগ প্রযুক্তি', icon: '💻', color: '#DB2777' },
+      'GK':          { bn: 'সাধারণ জ্ঞান', icon: '🧠', color: '#0284C7' },
+      'Other':       { bn: 'অন্যান্য',     icon: '📘', color: '#64748B' }
+    };
+
+    const NCTB_SYLLABUS = {
+      'Physics': ['ভৌত জগৎ ও পরিমাপ','ভেক্টর','গতিবিদ্যা','নিউটনিয়ান বলবিদ্যা','কাজ, শক্তি ও ক্ষমতা','মহাকর্ষ ও অভিকর্ষ','পদার্থের গাঠনিক ধর্ম','পর্যাবৃত্ত গতি','তরঙ্গ','আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব','তাপগতিবিদ্যা','স্থির তড়িৎ','চল তড়িৎ','তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব','তাড়িতচৌম্বক আবেশ ও পরিবর্তী প্রবাহ','জ্যামিতিক আলোকবিজ্ঞান','ভৌত আলোকবিজ্ঞান','আধুনিক পদার্থবিজ্ঞানের সূচনা','পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান','সেমিকন্ডাক্টর ও ইলেকট্রনিক্স','জ্যোতির্বিজ্ঞান'],
+      'Chemistry': ['ল্যাবরেটরির নিরাপদ ব্যবহার','গুণগত রসায়ন','মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন','রাসায়নিক পরিবর্তন','কর্মমুখী রসায়ন','পরিবেশ রসায়ন','জৈব রসায়ন','পরিমাণগত রসায়ন','তড়িৎ রসায়ন','অর্থনৈতিক রসায়ন'],
+      'Higher Math': ['ম্যাট্রিক্স ও নির্ণায়ক','ভেক্টর','সরলরেখা','বৃত্ত','বিন্যাস ও সমাবেশ','ত্রিকোণমিতিক অনুপাত','সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত','ফাংশন ও ফাংশনের লেখচিত্র','অন্তরীকরণ','যোগজীকরণ','বাস্তব সংখ্যা ও অসমতা','যোগাশ্রয়ী প্রোগ্রাম','জটিল সংখ্যা','বহুপদী ও বহুপদী সমীকরণ','কণিক','বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ','স্থিতিবিদ্যা','সমতলে বস্তুকণার গতি','বিস্তার পরিমাপ ও সম্ভাবনা'],
+      'Biology': ['কোষ ও এর গঠন','কোষ বিভাজন','কোষ রসায়ন','অণুজীব','শৈবাল ও ছত্রাক','ব্রায়োফাইটা ও টেরিডোফাইটা','নগ্নবীজী ও আবৃতবীজী উদ্ভিদ','টিস্যু ও টিস্যুতন্ত্র','উদ্ভিদ শারীরতত্ত্ব','উদ্ভিদ প্রজনন','জীবপ্রযুক্তি','জীবের পরিবেশ, বিস্তার ও সংরক্ষণ','প্রাণীর বিভিন্নতা ও শ্রেণিবিন্যাস','প্রাণীর পরিচিতি (হাইড্রা, ঘাসফড়িং, রুইমাছ)','পরিপাক ও শোষণ','রক্ত ও সংবহন','শ্বসন ও শ্বাসক্রিয়া','বর্জ্য ও নিষ্কাশন','চলন ও অঙ্গচালনা','সমন্বয় ও নিয়ন্ত্রণ','মানব জীবনের ধারাবাহিকতা','মানবদেহের প্রতিরক্ষা','জিনতত্ত্ব ও বিবর্তন','প্রাণীর আচরণ']
+    };
+
+    const VARSITY_RULES = [
+      [/ckruet|গুচ্ছ\s*প্রকৌশল/i, 'CKRUET'],
+      [/\bbuet\b|বুয়েট/i, 'BUET'],
+      [/\bkuet\b|কুয়েট/i, 'KUET'],
+      [/\bruet\b|রুয়েট/i, 'RUET'],
+      [/\bcuet\b|চুয়েট/i, 'CUET'],
+      [/\bduet\b|ডুয়েট/i, 'DUET'],
+      [/\biut\b|আইইউটি/i, 'IUT'],
+      [/\bbutex\b|বুটেক্স/i, 'BUTEX'],
+      [/\bmist\b|এমআইএসটি/i, 'MIST'],
+      [/\bsust\b|শাবিপ্রবি|সাস্ট/i, 'SUST'],
+      [/\bjust\b|যবিপ্রবি/i, 'JUST'],
+      [/\bnstu\b|নোবিপ্রবি/i, 'NSTU'],
+      [/\bmbstu\b|মাভাবিপ্রবি/i, 'MBSTU'],
+      [/\bhstu\b|হাবিপ্রবি/i, 'HSTU'],
+      [/\bpust\b|পাবিপ্রবি/i, 'PUST'],
+      [/\bbrur\b|বেরোবি/i, 'BRUR'],
+      [/\bcou\b|কুবি|কুমিল্লা বিশ্ববিদ্যালয়/i, 'CoU'],
+      [/\bjnu\b|জবি|জগন্নাথ বিশ্ববিদ্যালয়/i, 'JnU'],
+      [/\bdu\b|ঢাবি|ঢাকা বিশ্ববিদ্যালয়|dhaka\s*university/i, 'DU'],
+      [/\bju\b|জাবি|জাহাঙ্গীরনগর বিশ্ববিদ্যালয়/i, 'JU'],
+      [/\bru\b|রাবি|রাজশাহী বিশ্ববিদ্যালয়/i, 'RU'],
+      [/\bcu\b|চবি|চট্টগ্রাম বিশ্ববিদ্যালয়/i, 'CU'],
+      [/\bku\b|খুবি|খুলনা বিশ্ববিদ্যালয়|khulna\s*university/i, 'KU'],
+      [/\biu\b|ইবি|ইসলামী বিশ্ববিদ্যালয়|islamic\s*university/i, 'IU'],
+      [/\bgst\b|গুচ্ছ/i, 'GST'],
+      [/\bagri\b|কৃষি|bau|sau|bsmrau|cvasu/i, 'Agri'],
+      [/\bbup\b|বিইউপি/i, 'BUP'],
+      [/\bbu\b|ববি|বরিশাল বিশ্ববিদ্যালয়/i, 'BU'],
+      [/medical|মেডিকেল|mbbs|afmc/i, 'Medical'],
+      [/dental|ডেন্টাল|bds/i, 'Dental']
+    ];
+    const BOARD_RX = /board|বোর্ড|বো\.|ঢা\.\s*বো|রা\.\s*বো|চ\.\s*বো|সি\.\s*বো|কু\.\s*বো|য\.\s*বো|ব\.\s*বো|দি\.\s*বো|ম\.\s*বো|মাদ্রাসা|hsc|এইচএসসি/i;
+
+    const state = {
+      db: null,
+      qbs: [],
+      selectedQbIds: new Set(),
+      activeTab: 'home',
+      qbSubTab: 'varsity',
+      exModeTab: 'exam',
+      histTab: 'bookmarks',
+      histSubject: 'all',
+      examQuestions: [],
+      answers: {},
+      flagged: {},
+      currentIdx: 0,
+      examMode: 'exam',
+      negMark: 0.25,
+      examTitle: 'Exam',
+      totalSeconds: 0,
+      remainingSeconds: 0,
+      elapsedSeconds: 0,
+      timerId: null,
+      lastReviewData: [],
+      _dedupAllCache: null
+    };
+
+    // ==========================================
+    // THEME + ANDROID NATIVE BRIDGE
+    // ==========================================
+    function applyTheme(theme) {
+      const t = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(STORAGE_KEY_THEME, t);
+      $('btn-theme-toggle').textContent = t === 'dark' ? '☀️' : '🌙';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t === 'dark' ? '#0B1220' : '#00684A');
+      if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === 'function') {
+        try { window.AndroidBridge.setTheme(t === 'dark'); } catch (_) {}
+      }
+    }
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+    applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'light');
+
+    // ==========================================
+    // NORMALIZATION & DEDUP (v3.15 PRESERVED)
+    // ==========================================
+    function _cleanBn(s) {
+      return String(s || '')
+        .replace(/^(?:অধ্যায়|অধ্যায়|chapter|ch|পর্ব|unit)[\s:\-–—।.]*(?:[০-৯0-9]+|[ivxlcdm]+)?[\s:\-–—।.]*/i, '')
+        .replace(/[\s,।.;:'"!?()\[\]{}\-–—_]+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function _bnKey(s) {
+      return _cleanBn(s)
+        .replace(/এবং/g, 'ও')
+        .replace(/নিউটনীয়/g, 'নিউটনিয়ান')
+        .replace(/চৌম্বকত্ব/g, 'চুম্বকত্ব')
+        .replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/ণ/g, 'ন')
+        .replace(/[শষ]/g, 'স').replace(/ৎ/g, 'ত').replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়')
+        .replace(/\s+/g, '');
+    }
+
+    const CHAPTER_ALIASES = new Map([
+      [_bnKey('নিউটনীয় বলবিদ্যা'), 'নিউটনিয়ান বলবিদ্যা'],
+      [_bnKey('তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চৌম্বকত্ব'), 'তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব'],
+      [_bnKey('পরমাণুর মডেল এবং নিউক্লিয়ার পদার্থবিজ্ঞান'), 'পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান'],
+      [_bnKey('কাজ, ক্ষমতা ও শক্তি'), 'কাজ, শক্তি ও ক্ষমতা'],
+      [_bnKey('ভৌত জগত ও পরিমাপ'), 'ভৌত জগৎ ও পরিমাপ'],
+      [_bnKey('রাসায়নিক সাম্যাবস্থা'), 'রাসায়নিক পরিবর্তন'],
+      [_bnKey('রক্ত ও সংবহন'), 'রক্ত ও সংবহন'],
+      [_bnKey('মানব শারীরতত্ত্ব: রক্ত ও সংবহন'), 'রক্ত ও সংবহন'],
+      [_bnKey('রক্ত ও সঞ্চালন'), 'রক্ত ও সংবহন'],
+      [_bnKey('পরিবেশ রসায়ন'), 'পরিবেশ রসায়ন'],
+      [_bnKey('গুণগত রসায়ন'), 'গুণগত রসায়ন'],
+      [_bnKey('জৈব রসায়ন'), 'জৈব রসায়ন']
+    ]);
+
+    function getChapterOrderIndex(sub, ch) {
+      const list = NCTB_SYLLABUS[sub];
+      if (!list) return 9999;
+      const k = _bnKey(ch);
+      const idx = list.findIndex(x => _bnKey(x) === k);
+      return idx === -1 ? 9999 : idx;
+    }
+
+    function sortChaptersBySyllabus(sub, chapters) {
+      return [...chapters].sort((a, b) => {
+        const ia = getChapterOrderIndex(sub, a);
+        const ib = getChapterOrderIndex(sub, b);
+        if (ia !== ib) return ia - ib;
+        return String(a).localeCompare(String(b), 'bn');
+      });
+    }
+
+    function normalizeChapterName(raw) {
+      if (!raw) return 'General';
+      const cleaned = _cleanBn(raw);
+      if (!cleaned) return 'General';
+      const bk = _bnKey(raw);
+      if (CHAPTER_ALIASES.has(bk)) return CHAPTER_ALIASES.get(bk);
+      for (const sub of Object.keys(NCTB_SYLLABUS)) {
+        for (const ch of NCTB_SYLLABUS[sub]) {
+          if (_bnKey(ch) === bk) return ch;
+        }
+      }
+      return String(raw).trim();
+    }
+
+    function normalizeTopicsForQB(questions, bookAnalysis) {
+      if (!Array.isArray(questions) || !questions.length) return;
+      const masterByChap = new Map();
+      const addMaster = (chap, rawTopic) => {
+        if (!rawTopic) return;
+        const t = String(rawTopic).trim();
+        const m = t.match(/^(T[-–]?\d+)\s*[:\-–.]?\s*(.+)$/i);
+        if (!m) return;
+        const cKey = _bnKey(chap || 'General');
+        if (!masterByChap.has(cKey)) masterByChap.set(cKey, []);
+        const list = masterByChap.get(cKey);
+        const bodyKey = _bnKey(m[2]);
+        if (!list.some(x => _bnKey(x.body) === bodyKey)) {
+          list.push({ full: `${m[1].toUpperCase()}: ${m[2].trim()}`, body: m[2].trim(), key: bodyKey });
+        }
+      };
+      (bookAnalysis || []).forEach(b => addMaster(b.chapter, b.topic));
+      questions.forEach(q => addMaster(q.chapter, q.topic));
+
+      const freqMap = new Map();
+      questions.forEach(q => {
+        const cKey = _bnKey(q.chapter || 'General');
+        const tRaw = String(q.topic || '').trim();
+        if (!tRaw || /^general$/i.test(tRaw)) return;
+        const m = tRaw.match(/^(T[-–]?\d+)\s*[:\-–.]?\s*(.+)$/i);
+        const bKey = _bnKey(m ? m[2] : tRaw);
+        if (!bKey) return;
+        if (!freqMap.has(cKey)) freqMap.set(cKey, new Map());
+        const cmap = freqMap.get(cKey);
+        if (!cmap.has(bKey)) cmap.set(bKey, { best: tRaw, count: 0 });
+        const entry = cmap.get(bKey);
+        entry.count++;
+        if (/^T[-–]?\d+/i.test(tRaw) && !/^T[-–]?\d+/i.test(entry.best)) entry.best = tRaw;
+      });
+
+      questions.forEach(q => {
+        const cKey = _bnKey(q.chapter || 'General');
+        const tRaw = String(q.topic || '').trim();
+        if (!tRaw || /^general$/i.test(tRaw)) { q.topic = 'General'; return; }
+        const m = tRaw.match(/^(T[-–]?\d+)\s*[:\-–.]?\s*(.+)$/i);
+        const bKey = _bnKey(m ? m[2] : tRaw);
+        const masters = masterByChap.get(cKey) || [];
+        let matched = masters.find(x => x.key === bKey);
+        if (!matched && bKey.length >= 4) {
+          matched = masters.find(x => x.key.includes(bKey) || bKey.includes(x.key));
+        }
+        if (matched) { q.topic = matched.full; return; }
+        const cmap = freqMap.get(cKey);
+        if (cmap && cmap.has(bKey)) q.topic = cmap.get(bKey).best;
+      });
+    }
+
+    function _normForFp(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function getQuestionFingerprint(q) {
+      const qt = _normForFp(q.question);
+      const opts = Array.isArray(q.options) ? q.options.map(_normForFp).sort().join('||') : '';
+      const ans = (q.correct_index !== null && q.correct_index !== undefined && Array.isArray(q.options) && q.options[q.correct_index] !== undefined)
+        ? _normForFp(q.options[q.correct_index]) : '';
+      return `${qt}::${opts}::${ans}`;
+    }
+
+    function _qRichness(q) {
+      let s = 0;
+      if (q.explanation && String(q.explanation).trim().length > 10) s += 4;
+      if (q.image) s += 3;
+      if (q.solve_image) s += 2;
+      if (q.topic && /^T[-–]?\d+/i.test(q.topic)) s += 3;
+      else if (q.topic && q.topic !== 'General') s += 1;
+      if (q.correct_index !== null && q.correct_index !== undefined) s += 2;
+      return s;
+    }
+
+    function deduplicateQuestions(questions) {
+      const map = new Map();
+      for (const q of questions) {
+        const fp = getQuestionFingerprint(q);
+        if (!map.has(fp)) {
+          map.set(fp, { ...q, _fp: fp, _repeatCount: 1, _sources: new Set(q.source ? [String(q.source)] : []) });
+        } else {
+          const ex = map.get(fp);
+          ex._repeatCount++;
+          if (q.source) ex._sources.add(String(q.source));
+          if (_qRichness(q) > _qRichness(ex)) {
+            const rc = ex._repeatCount, srcs = ex._sources;
+            Object.assign(ex, q, { _fp: fp, _repeatCount: rc, _sources: srcs });
+          }
+        }
+      }
+      return [...map.values()].map(q => {
+        const out = { ...q };
+        if (out._sources && out._sources.size > 1) out.source = [...out._sources].join(', ');
+        delete out._sources;
+        return out;
+      });
+    }
+
+    // ==========================================
+    // LOCAL STORAGE HELPERS (PROG, BOOKMARKS, DAILY)
+    // ==========================================
+    function loadProgressMap() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PROG) || '{}'); } catch { return {}; }
+    }
+    function saveProgressEntries(pairs) {
+      const map = loadProgressMap();
+      for (const [q, status] of pairs) {
+        const fp = q._fp || getQuestionFingerprint(q);
+        map[fp] = status;
+      }
+      try { localStorage.setItem(STORAGE_KEY_PROG, JSON.stringify(map)); } catch {}
+    }
+
+    function loadBookmarks() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_BM) || '{}'); } catch { return {}; }
+    }
+    function toggleBookmark(q) {
+      const bms = loadBookmarks();
+      const fp = q._fp || getQuestionFingerprint(q);
+      if (bms[fp]) {
+        delete bms[fp];
+        showToast('দাগানো তালিকা থেকে সরানো হয়েছে');
+      } else {
+        bms[fp] = { ...q, _fp: fp };
+        showToast('প্রশ্নটি দাগানো হয়েছে 🔖');
+      }
+      try { localStorage.setItem(STORAGE_KEY_BM, JSON.stringify(bms)); } catch {}
+      return !!bms[fp];
+    }
+
+    function recordDailyActivity(solvedCount, correctCount) {
+      if (!solvedCount) return;
+      const today = new Date().toISOString().slice(0, 10);
+      let daily = {};
+      try { daily = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}'); } catch {}
+      if (!daily[today]) daily[today] = { solved: 0, correct: 0, points: 0 };
+      daily[today].solved += solvedCount;
+      daily[today].correct += correctCount;
+      daily[today].points += correctCount * 10 + (solvedCount - correctCount) * 2;
+      try { localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify(daily)); } catch {}
+    }
+
+    function computeStreakAndPoints() {
+      let daily = {};
+      try { daily = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}'); } catch {}
+      let points = 0;
+      Object.values(daily).forEach(d => { points += d.points || 0; });
+      let streak = 0;
+      const cur = new Date();
+      for (let i = 0; i < 365; i++) {
+        const dStr = new Date(cur.getTime() - i * 86400000).toISOString().slice(0, 10);
+        if (daily[dStr] && daily[dStr].solved > 0) streak++;
+        else if (i > 0) break;
+      }
+      return { daily, points, streak };
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // ==========================================
+    // INDEXED DB (QBQuizDB_v2)
+    // ==========================================
+    function initDB() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = e => { state.db = e.target.result; res(); };
+        req.onerror = () => rej(req.error);
+      });
+    }
+    function dbGetAllQBs() {
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    function dbSaveQB(qbObj) {
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(qbObj);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    function dbDeleteQB(id) {
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    function extractVarsity(sourceStr, explicitVarsity) {
+      const combined = `${explicitVarsity || ''} ${sourceStr || ''}`;
+      if (BOARD_RX.test(combined)) return 'Practice';
+      if (sourceStr) {
+        for (const [rx, std] of VARSITY_RULES) if (rx.test(sourceStr)) return std;
+      }
+      if (explicitVarsity) {
+        const ev = String(explicitVarsity).trim();
+        for (const [rx, std] of VARSITY_RULES) if (rx.test(ev)) return std;
+        if (!/^(unknown|none|practice|exercise|অনুশীলনী)$/i.test(ev)) return ev;
+      }
+      return 'Practice';
+    }
+
+    function normalizeAndBuildQB(raw, fallbackName) {
+      const arr = Array.isArray(raw) ? raw : (raw.questions || []);
+      const bookAnalysis = Array.isArray(raw.book_analysis) ? raw.book_analysis : [];
+      const questions = arr.map((q, idx) => {
+        const src = q.source || q.year || '';
+        const yrM = String(src).match(/(\d{2,4}[-–]\d{2,4}|\d{4})/);
+        return {
+          id: q.id || (idx + 1),
+          type: (q.type || (Array.isArray(q.options) && q.options.length ? 'mcq' : 'written')).toLowerCase(),
+          subject: q.subject || 'Other',
+          paper: q.paper || 'General',
+          chapter: normalizeChapterName(q.chapter || 'General'),
+          topic: q.topic || 'General',
+          varsity: extractVarsity(src, q.varsity),
+          source: src || null,
+          year: yrM ? yrM[1] : null,
+          question: q.question || '',
+          options: Array.isArray(q.options) ? q.options : [],
+          correct_index: (q.correct_index !== undefined && q.correct_index !== null) ? Number(q.correct_index) : null,
+          explanation: q.explanation || null,
+          image: q.image || null,
+          solve_image: q.solve_image || null,
+          has_figure: Boolean(q.has_figure || q.image),
+          pdf_page_range: q.pdf_page_range || null,
+          practice_track: q.practice_track || null
+        };
+      }).filter(q => q.question);
+
+      normalizeTopicsForQB(questions, bookAnalysis);
+      return {
+        id: 'qb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: raw.book_name || raw.chapter || fallbackName || 'Question Bank',
+        createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        bookAnalysis,
+        questions
+      };
+    }
+
+    async function loadBuiltinDefaultQB() {
+      const existing = await dbGetAllQBs();
+      if (existing.length > 0) return;
+      try {
+        const res = await fetch('default_qb.json');
+        if (!res.ok) return;
+        const parsed = await res.json();
+        const qb = normalizeAndBuildQB(parsed, parsed.book_name || 'Default Question Bank');
+        await dbSaveQB(qb);
+      } catch (_) {}
+    }
+
+    async function refreshQBs() {
+      state.qbs = (await dbGetAllQBs()).map(qb => {
+        if (Array.isArray(qb.questions)) qb.questions.forEach(q => { q.chapter = normalizeChapterName(q.chapter); });
+        if (Array.isArray(qb.bookAnalysis)) qb.bookAnalysis.forEach(b => { b.chapter = normalizeChapterName(b.chapter); });
+        normalizeTopicsForQB(qb.questions, qb.bookAnalysis);
+        return qb;
+      });
+      state._dedupAllCache = null;
+      renderHeaderAndHome();
+      renderQBList();
+      renderQBankTab();
+      renderExamSubjectGrid();
+      populateExamDropdowns();
+      populateAnalyticsDropdowns();
+      renderHistory();
+      renderProgressTab();
+    }
+
+    // ==========================================
+    // TRACKS & SMART MIX ENGINE (v3.15 PRESERVED)
+    // ==========================================
+    function getVarsityTrack(v) {
+      if (!v || v === 'Practice') return 'practice';
+      if (ENG_VARSITIES.has(v)) return 'engineering';
+      if (MED_VARSITIES.has(v)) return 'medical';
+      return 'varsity';
+    }
+
+    function getQuestionTracks(q) {
+      const tracks = new Set();
+      if (q.varsity && q.varsity !== 'Practice') {
+        tracks.add(getVarsityTrack(q.varsity));
+      } else {
+        if (q.practice_track === 'engineering_practice') tracks.add('engg_practice');
+        else {
+          tracks.add('practice');
+          if (q.type === 'written' && q.practice_track === 'varsity') tracks.add('varsity');
+        }
+      }
+      if (q.source) {
+        const src = String(q.source);
+        for (const [rx, std] of VARSITY_RULES) if (rx.test(src)) tracks.add(getVarsityTrack(std));
+      }
+      return tracks;
+    }
+
+    function _parseRecentYearScore(q) {
+      const s = String(q.year || q.source || '');
+      let maxYr = 2005;
+      for (const m of s.matchAll(/(\d{2,4})(?:[-–](\d{2,4}))?/g)) {
+        let y = Number(m[2] || m[1]);
+        if (y < 100) y += 2000;
+        if (y >= 1995 && y <= 2035 && y > maxYr) maxYr = y;
+      }
+      return maxYr;
+    }
+
+    function _questionPriorityScore(q) {
+      const yr = _parseRecentYearScore(q);
+      const recency = Math.max(0, yr - 2005) * 0.45;
+      const srcTags = q.source ? String(q.source).split(',').filter(x => x.trim()).length : 1;
+      const repeats = Math.max(q._repeatCount || 1, srcTags);
+      return recency + (repeats - 1) * 3.5 + (q.explanation ? 0.8 : 0) + Math.random() * 5.0;
+    }
+
+    function _getTier(q) {
+      if (q.varsity === 'Practice') return 'easy';
+      if (ENG_VARSITIES.has(q.varsity)) return 'hard';
+      return 'standard';
+    }
+
+    function pickBalancedQuestions(pool, limit) {
+      if (pool.length <= limit) return [...pool];
+      const qb = getActiveExamQB();
+      const bookTopicCounts = {};
+      const bas = qb && qb.bookAnalysis ? qb.bookAnalysis : (state.qbs.flatMap(x => x.bookAnalysis || []));
+      bas.forEach(b => {
+        if (b.varsity && b.varsity !== 'Practice' && b.topic) {
+          bookTopicCounts[b.topic] = (bookTopicCounts[b.topic] || 0) + (b.count || 0);
+        }
+      });
+
+      const topicMap = new Map();
+      for (const q of pool) {
+        const t = q.topic || 'General';
+        if (!topicMap.has(t)) topicMap.set(t, { hard: [], standard: [], easy: [], total: 0 });
+        const b = topicMap.get(t);
+        b[_getTier(q)].push(q);
+        b.total++;
+      }
+      for (const b of topicMap.values()) {
+        ['hard', 'standard', 'easy'].forEach(t => b[t].sort((a, c) => _questionPriorityScore(c) - _questionPriorityScore(a)));
+      }
+      const topics = [...topicMap.entries()].map(([name, b]) => ({
+        name, b, weight: Math.sqrt(Math.max(b.total, bookTopicCounts[name] || 0))
+      })).sort((a, b) => (b.weight + Math.random() * 1.5) - (a.weight + Math.random() * 1.5));
+
+      const totalW = topics.reduce((acc, t) => acc + t.weight, 0) || 1;
+      const quotas = topics.map(t => Math.max(1, Math.round((t.weight / totalW) * limit)));
+      let qSum = quotas.reduce((a, b) => a + b, 0);
+      while (qSum > limit) {
+        const idx = quotas.indexOf(Math.max(...quotas));
+        if (quotas[idx] > 1) { quotas[idx]--; qSum--; } else break;
+      }
+
+      const selected = [];
+      const tierCycle = ['standard', 'hard', 'easy'];
+      let cycleIdx = 0;
+      const pop = b => {
+        for (let s = 0; s < 3; s++) {
+          const p = tierCycle[(cycleIdx + s) % 3];
+          if (b[p].length) { cycleIdx++; return b[p].shift(); }
+        }
+        for (const f of tierCycle) if (b[f].length) return b[f].shift();
+        return null;
+      };
+      let made = true;
+      const taken = new Array(topics.length).fill(0);
+      while (selected.length < limit && made) {
+        made = false;
+        for (let i = 0; i < topics.length && selected.length < limit; i++) {
+          if (taken[i] < quotas[i]) {
+            const q = pop(topics[i].b);
+            if (q) { selected.push(q); taken[i]++; made = true; }
+          }
+        }
+      }
+      while (selected.length < limit) {
+        let added = false;
+        for (let i = 0; i < topics.length && selected.length < limit; i++) {
+          const q = pop(topics[i].b);
+          if (q) { selected.push(q); added = true; }
+        }
+        if (!added) break;
+      }
+      return selected;
+    }
+
+    // ==========================================
+    // NAVIGATION & MODALS
+    // ==========================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['home', 'qbank', 'exam', 'history', 'progress'].forEach(t => {
+        const el = $('tab-' + t);
+        if (t === tab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      if (tab === 'progress') renderProgressTab();
+      if (tab === 'history') renderHistory();
+      if (tab === 'qbank') renderQBankTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Android Hardware Back Handler
+    window.onAndroidBack = function() {
+      for (const id of ['confirm-modal', 'combine-modal', 'drill-modal', 'banks-modal']) {
+        if ($(id).classList.contains('open')) { $(id).classList.remove('open'); return true; }
+      }
+      if (!$('screen-exam').classList.contains('hidden')) {
+        exitExamToHome();
+        return true;
+      }
+      if (!$('screen-result').classList.contains('hidden')) {
+        $('screen-result').classList.add('hidden');
+        $('app-header').classList.remove('hidden');
+        $('app-main').classList.remove('hidden');
+        $('main-nav').classList.remove('hidden');
+        return true;
+      }
+      if (state.activeTab !== 'home') {
+        switchTab('home');
+        return true;
+      }
+      return false;
+    };
+
+    // ==========================================
+    // HOME & QUICK ACTIONS
+    // ==========================================
+    function getAllDedupedQuestions() {
+      if (!state._dedupAllCache) {
+        const qs = deduplicateQuestions(state.qbs.flatMap(q => q.questions));
+        normalizeTopicsForQB(qs, state.qbs.flatMap(q => q.bookAnalysis || []));
+        state._dedupAllCache = qs;
+      }
+      return state._dedupAllCache;
+    }
+
+    function renderHeaderAndHome() {
+      const allQs = getAllDedupedQuestions();
+      const prog = loadProgressMap();
+      const bms = loadBookmarks();
+      let seen = 0, correct = 0, wrong = 0;
+      allQs.forEach(q => {
+        const st = prog[q._fp || getQuestionFingerprint(q)];
+        if (st) { seen++; if (st === 'correct') correct++; else if (st === 'wrong') wrong++; }
+      });
+      const acc = seen > 0 ? Math.round((correct / seen) * 100) : 0;
+      const { streak } = computeStreakAndPoints();
+
+      $('header-bank-sub').textContent = state.qbs.length ? `${state.qbs.length}টি ব্যাংক • ${allQs.length} প্রশ্ন` : 'কোনো ব্যাংক নেই';
+      $('hero-bank-summary').textContent = state.qbs.length ? `${state.qbs.length}টি বই থেকে বাছাইকৃত প্রশ্ন` : 'শুরু করতে নিচে থেকে JSON ইমপোর্ট করুন';
+      $('hero-streak-pill').textContent = `🔥 ${streak} দিন`;
+      $('home-total-qs').textContent = allQs.length;
+      $('home-solved-qs').textContent = seen;
+      $('home-acc-pct').textContent = `${acc}%`;
+
+      $('qa-wrong-count').textContent = `${wrong}টি ভুল প্রশ্ন`;
+      $('qa-bm-count').textContent = `${Object.keys(bms).length}টি সেভ করা`;
+      $('qa-bank-count').textContent = `${state.qbs.length}টি বই যুক্ত`;
+
+      const tc = { varsity: 0, engineering: 0, engg_practice: 0, medical: 0 };
+      allQs.forEach(q => {
+        const trs = getQuestionTracks(q);
+        for (const k of Object.keys(tc)) if (trs.has(k)) tc[k]++;
+      });
+      for (const k of Object.keys(tc)) {
+        const el = $('trk-cnt-' + k);
+        if (el) el.textContent = `${tc[k]} প্রশ্ন`;
+      }
+    }
+
+    $('qa-smart-mix').addEventListener('click', () => {
+      const pool = getAllDedupedQuestions();
+      if (!pool.length) return showToast('আগে প্রশ্নব্যাংক JSON ইমপোর্ট করুন');
+      startExam(pickBalancedQuestions(pool, Math.min(25, pool.length)), 'Smart Balanced Mix', 'exam');
+    });
+    $('qa-wrong-rev').addEventListener('click', () => {
+      const prog = loadProgressMap();
+      const wrongPool = getAllDedupedQuestions().filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong');
+      if (!wrongPool.length) return showToast('কোনো ভুল প্রশ্ন নেই!');
+      startExam(wrongPool.slice(0, 30), 'পূর্বের ভুল রিভিশন', 'practice');
+    });
+    $('qa-bookmarks').addEventListener('click', () => {
+      state.histTab = 'bookmarks';
+      switchTab('history');
+    });
+    $('qa-import-json').addEventListener('click', () => $('banks-modal').classList.add('open'));
+    $('btn-open-banks').addEventListener('click', () => $('banks-modal').classList.add('open'));
+    $('btn-close-banks').addEventListener('click', () => $('banks-modal').classList.remove('open'));
+    $('btn-close-drill').addEventListener('click', () => $('drill-modal').classList.remove('open'));
+
+    document.querySelectorAll('.track-jump').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('flt-track').value = btn.dataset.track;
+        switchTab('exam');
+        cascadeFilters('topic');
+      });
+    });
+
+    // ==========================================
+    // BANK MANAGER (UPLOAD / PASTE / COMBINE)
+    // ==========================================
+    const dz = $('dropzone'), fileInp = $('file-input');
+    dz.addEventListener('click', () => fileInp.click());
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    fileInp.addEventListener('change', e => handleFiles(e.target.files));
+
+    async function handleFiles(files) {
+      let added = 0;
+      for (const file of files) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          await dbSaveQB(normalizeAndBuildQB(parsed, file.name.replace(/\.json$/i, '')));
+          added++;
+        } catch (err) {
+          showToast(`${file.name}: ${err.message}`);
+        }
+      }
+      if (added > 0) {
+        await refreshQBs();
+        showToast(`${added}টি প্রশ্নব্যাংক সেভ হয়েছে`);
+      }
+      fileInp.value = '';
+    }
+
+    $('btn-toggle-paste').addEventListener('click', () => $('paste-area').classList.toggle('hidden'));
+    $('btn-parse-paste').addEventListener('click', async () => {
+      try {
+        const parsed = JSON.parse($('json-textarea').value);
+        const nm = $('paste-name').value.trim() || 'Pasted QB';
+        await dbSaveQB(normalizeAndBuildQB(parsed, nm));
+        $('json-textarea').value = '';
+        $('paste-name').value = '';
+        $('paste-area').classList.add('hidden');
+        await refreshQBs();
+        showToast('প্রশ্নব্যাংক সেভ হয়েছে');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    });
+
+    function renderQBList() {
+      const list = $('qb-list');
+      if (!state.qbs.length) {
+        list.innerHTML = '<p class="muted" style="text-align:center;">কোনো প্রশ্নব্যাংক সেভ করা নেই।</p>';
+        $('btn-combine-selected').disabled = true;
+        return;
+      }
+      list.innerHTML = '';
+      state.qbs.forEach(qb => {
+        const div = document.createElement('div');
+        div.className = 'qb-item';
+        const checked = state.selectedQbIds.has(qb.id) ? 'checked' : '';
+        div.innerHTML = `
+          <div class="qb-item-left">
+            <input type="checkbox" data-qbid="${qb.id}" ${checked} />
+            <div class="qb-item-text">
+              <div class="qb-item-title">${escapeHtml(qb.name)}</div>
+              <div class="muted">${qb.questions.length} Qs • ${qb.createdAt}</div>
+            </div>
+          </div>
+          <div class="qb-item-actions">
+            <button class="btn btn-outline btn-sm btn-export-qb" data-qbid="${qb.id}">Export</button>
+            <button class="btn btn-danger btn-sm btn-del-qb" data-qbid="${qb.id}">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) state.selectedQbIds.add(cb.dataset.qbid);
+          else state.selectedQbIds.delete(cb.dataset.qbid);
+          $('btn-combine-selected').disabled = state.selectedQbIds.size < 2;
+        });
+      });
+      list.querySelectorAll('.btn-del-qb').forEach(b => b.addEventListener('click', async () => {
+        state.selectedQbIds.delete(b.dataset.qbid);
+        await dbDeleteQB(b.dataset.qbid);
+        await refreshQBs();
+        showToast('মুছে ফেলা হয়েছে');
+      }));
+      list.querySelectorAll('.btn-export-qb').forEach(b => b.addEventListener('click', () => {
+        const qb = state.qbs.find(x => x.id === b.dataset.qbid);
+        if (!qb) return;
+        const blob = new Blob([JSON.stringify({ book_name: qb.name, questions: qb.questions, book_analysis: qb.bookAnalysis || [] })], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `${qb.name.replace(/\s+/g, '_')}.json`; a.click();
+        URL.revokeObjectURL(url);
+      }));
+      $('btn-combine-selected').disabled = state.selectedQbIds.size < 2;
+    }
+
+    $('btn-combine-selected').addEventListener('click', () => {
+      $('combine-name-inp').value = `Combined (${state.selectedQbIds.size} Books)`;
+      $('combine-modal').classList.add('open');
+    });
+    $('btn-cancel-combine').addEventListener('click', () => $('combine-modal').classList.remove('open'));
+    $('btn-confirm-combine').addEventListener('click', async () => {
+      const name = $('combine-name-inp').value.trim() || 'Combined QB';
+      const selected = state.qbs.filter(q => state.selectedQbIds.has(q.id));
+      let merged = [], mergedAnalysis = [], idCounter = 1;
+      selected.forEach(qb => {
+        qb.questions.forEach(q => merged.push({ ...q }));
+        if (Array.isArray(qb.bookAnalysis)) mergedAnalysis.push(...qb.bookAnalysis);
+      });
+      const deduped = deduplicateQuestions(merged).map(q => { const c = { ...q, id: idCounter++ }; delete c._fp; return c; });
+      normalizeTopicsForQB(deduped, mergedAnalysis);
+      await dbSaveQB({
+        id: 'qb_comb_' + Date.now(),
+        name,
+        createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        bookAnalysis: mergedAnalysis,
+        questions: deduped
+      });
+      state.selectedQbIds.clear();
+      $('combine-modal').classList.remove('open');
+      await refreshQBs();
+      showToast(`"${name}" তৈরি হয়েছে (${deduped.length} প্রশ্ন)`);
+    });
+
+    // ==========================================
+    // TAB 2: CHORCHA-STYLE QUESTION BANK GRID
+    // ==========================================
+    document.querySelectorAll('#qb-subtabs .seg-pill').forEach(p => {
+      p.addEventListener('click', () => {
+        state.qbSubTab = p.dataset.sub;
+        document.querySelectorAll('#qb-subtabs .seg-pill').forEach(x => x.classList.toggle('active', x === p));
+        renderQBankTab();
+      });
+    });
+
+    $('qb-search-inp').addEventListener('input', () => {
+      $('qb-search-clear').classList.toggle('hidden', !$('qb-search-inp').value);
+      renderQBankTab();
+    });
+    $('qb-search-clear').addEventListener('click', () => {
+      $('qb-search-inp').value = '';
+      $('qb-search-clear').classList.add('hidden');
+      renderQBankTab();
+    });
+
+    function renderQBankTab() {
+      const kw = ($('qb-search-inp').value || '').trim().toLowerCase();
+      const allQs = getAllDedupedQuestions();
+
+      $('qb-varsity-grid').classList.toggle('hidden', state.qbSubTab !== 'varsity');
+      $('qb-subject-grid').classList.toggle('hidden', state.qbSubTab !== 'subject');
+      $('qb-model-list').classList.toggle('hidden', state.qbSubTab !== 'model');
+
+      if (!allQs.length) {
+        const empty = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">📦</div><div>কোনো প্রশ্নব্যাংক পাওয়া যায়নি। উপরে "ব্যাংক" থেকে JSON যুক্ত করুন।</div></div>';
+        $('qb-varsity-grid').innerHTML = empty;
+        $('qb-subject-grid').innerHTML = empty;
+        $('qb-model-list').innerHTML = empty;
+        return;
+      }
+
+      if (state.qbSubTab === 'varsity') {
+        const counts = new Map();
+        allQs.forEach(q => {
+          const v = q.varsity || 'Practice';
+          counts.set(v, (counts.get(v) || 0) + 1);
+        });
+        const order = ['BUET','CKRUET','RUET','KUET','CUET','IUT','BUTEX','MIST','DU','JU','RU','CU','KU','SUST','JnU','HSTU','CoU','GST','Agri','BUP','Medical','Dental','Practice'];
+        const keys = [...counts.keys()].sort((a, b) => {
+          const ia = order.indexOf(a), ib = order.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return counts.get(b) - counts.get(a);
+        }).filter(v => {
+          if (!kw) return true;
+          const m = VARSITY_META[v] || { bn: v };
+          return v.toLowerCase().includes(kw) || m.bn.toLowerCase().includes(kw);
+        });
+
+        $('qb-varsity-grid').innerHTML = keys.map(v => {
+          const m = VARSITY_META[v] || { bn: v, bg: 'linear-gradient(135deg,#93C5FD,#60A5FA)', fg: '#1E3A8A' };
+          return `
+            <button class="v-card" style="background:${m.bg}" onclick="openVarsityDrill('${escapeHtml(v)}')">
+              <div class="v-emblem" style="color:${m.fg}">${escapeHtml(v.slice(0,6))}</div>
+              <div class="v-name">${escapeHtml(m.bn)}</div>
+              <div class="v-count-pill">✏️ ${counts.get(v)}</div>
+            </button>
+          `;
+        }).join('') || '<div class="empty-state" style="grid-column:1/-1;">কিছু পাওয়া যায়নি</div>';
+      } else if (state.qbSubTab === 'subject') {
+        const sMap = new Map();
+        allQs.forEach(q => sMap.set(q.subject || 'Other', (sMap.get(q.subject || 'Other') || 0) + 1));
+        const subs = [...sMap.keys()].filter(s => {
+          if (!kw) return true;
+          const m = SUBJECT_META[s] || { bn: s };
+          return s.toLowerCase().includes(kw) || m.bn.toLowerCase().includes(kw);
+        });
+        $('qb-subject-grid').innerHTML = subs.map(s => {
+          const m = SUBJECT_META[s] || { bn: s, icon: '📘', color: '#059669' };
+          return `
+            <button class="subj-card" onclick="openSubjectDrill('${escapeHtml(s)}')">
+              <div class="subj-icon" style="color:${m.color};font-size:1.35rem;font-weight:900;">${m.icon}</div>
+              <div class="subj-info">
+                <div class="subj-name">${escapeHtml(m.bn)}</div>
+                <div class="subj-meta">${sMap.get(s)} প্রশ্ন</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else {
+        const presets = [
+          { title: 'ঢাবি ক ইউনিট স্ট্যান্ডার্ড (৩০ প্রশ্ন)', track: 'varsity', count: 30 },
+          { title: 'ইঞ্জিনিয়ারিং স্পেশাল (২০ প্রশ্ন)', track: 'engineering', count: 20 },
+          { title: 'ইঞ্জিঃ প্র্যাকটিস হার্ড (২০ প্রশ্ন)', track: 'engg_practice', count: 20 },
+          { title: 'মেডিকেল ও ডেন্টাল (৫০ প্রশ্ন)', track: 'medical', count: 50 },
+          { title: 'সব ট্র্যাক স্মার্ট মিক্স (২৫ প্রশ্ন)', track: 'all', count: 25 }
+        ];
+        $('qb-model-list').innerHTML = presets.map(p => {
+          const pool = p.track === 'all' ? allQs : allQs.filter(q => getQuestionTracks(q).has(p.track));
+          return `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-weight:800;font-size:0.94rem;">${p.title}</div>
+                <div class="muted">উপলব্ধ প্রশ্ন: ${pool.length}টি</div>
+              </div>
+              <button class="btn btn-primary btn-sm" ${pool.length ? '' : 'disabled'} onclick="startPresetTrack('${p.track}', ${p.count}, '${escapeHtml(p.title)}')">শুরু</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    window.startPresetTrack = function(track, count, title) {
+      const allQs = getAllDedupedQuestions();
+      const pool = track === 'all' ? allQs : allQs.filter(q => getQuestionTracks(q).has(track));
+      if (!pool.length) return showToast('এই ট্র্যাকে কোনো প্রশ্ন নেই');
+      startExam(pickBalancedQuestions(pool, Math.min(count, pool.length)), title, 'exam');
+    };
+
+    window.openVarsityDrill = function(varsity) {
+      const m = VARSITY_META[varsity] || { bn: varsity };
+      const allQs = getAllDedupedQuestions().filter(q => (q.varsity || 'Practice') === varsity);
+      const yrMap = new Map();
+      allQs.forEach(q => {
+        const y = q.year || 'সব সেশন';
+        yrMap.set(y, (yrMap.get(y) || 0) + 1);
+      });
+      const years = [...yrMap.keys()].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+      $('drill-title').textContent = `${m.bn} (${varsity}) — ${allQs.length} প্রশ্ন`;
+      $('drill-body').innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="launchDrill('${escapeHtml(varsity)}','all','exam')">📝 সব নিয়ে পরীক্ষা (${Math.min(30,allQs.length)})</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="launchDrill('${escapeHtml(varsity)}','all','practice')">⚡ প্র্যাকটিস করুন</button>
+        </div>
+        ${years.map(y => `
+          <div class="qb-item" style="margin-bottom:8px;">
+            <div style="font-weight:700;">📅 ${escapeHtml(y)} <span class="muted">(${yrMap.get(y)} প্রশ্ন)</span></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary btn-sm" onclick="launchDrill('${escapeHtml(varsity)}','${escapeHtml(y)}','exam')">পরীক্ষা</button>
+              <button class="btn btn-outline btn-sm" onclick="launchDrill('${escapeHtml(varsity)}','${escapeHtml(y)}','practice')">প্র্যাকটিস</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+      $('drill-modal').classList.add('open');
+    };
+
+    window.launchDrill = function(varsity, year, mode) {
+      $('drill-modal').classList.remove('open');
+      let pool = getAllDedupedQuestions().filter(q => (q.varsity || 'Practice') === varsity);
+      if (year !== 'all') pool = pool.filter(q => (q.year || 'সব সেশন') === year);
+      const title = year === 'all' ? varsity : `${varsity} ${year}`;
+      startExam(pickBalancedQuestions(pool, Math.min(40, pool.length)), title, mode);
+    };
+
+    window.openSubjectDrill = function(sub) {
+      const m = SUBJECT_META[sub] || { bn: sub };
+      const allQs = getAllDedupedQuestions().filter(q => (q.subject || 'Other') === sub);
+      const chMap = new Map();
+      allQs.forEach(q => {
+        const c = q.chapter || 'General';
+        chMap.set(c, (chMap.get(c) || 0) + 1);
+      });
+      const sortedChs = sortChaptersBySyllabus(sub, [...chMap.keys()]);
+      $('drill-title').textContent = `${m.bn} — ${allQs.length} প্রশ্ন`;
+      $('drill-body').innerHTML = sortedChs.map((ch, idx) => `
+        <div class="qb-item" style="margin-bottom:8px;">
+          <div class="qb-item-text">
+            <div class="qb-item-title">${String(idx + 1).padStart(2, '0')}. ${escapeHtml(ch)}</div>
+            <div class="muted">${chMap.get(ch)} প্রশ্ন</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="launchChapterDrill('${escapeHtml(sub)}','${escapeHtml(ch)}','exam')">পরীক্ষা</button>
+            <button class="btn btn-outline btn-sm" onclick="launchChapterDrill('${escapeHtml(sub)}','${escapeHtml(ch)}','practice')">প্র্যাকটিস</button>
+          </div>
+        </div>
+      `).join('');
+      $('drill-modal').classList.add('open');
+    };
+
+    window.launchChapterDrill = function(sub, chap, mode) {
+      $('drill-modal').classList.remove('open');
+      const pool = getAllDedupedQuestions().filter(q => (q.subject || 'Other') === sub && (q.chapter || 'General') === chap);
+      startExam(pickBalancedQuestions(pool, Math.min(25, pool.length)), chap, mode);
+    };
+
+    // ==========================================
+    // TAB 3: EXAM & QUICK PRACTICE (CHORCHA STYLE)
+    // ==========================================
+    document.querySelectorAll('#tab-exam .top-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        state.exModeTab = t.dataset.exmode;
+        document.querySelectorAll('#tab-exam .top-tab').forEach(x => x.classList.toggle('active', x === t));
+        $('cfg-mode').value = state.exModeTab;
+        $('cfg-minutes').disabled = state.exModeTab === 'practice';
+        $('ex-mode-hint').textContent = state.exModeTab === 'exam' ? 'টাইমার ও নেগেটিভ মার্কিং সহ' : 'প্রতি প্রশ্নে সাথে সাথে উত্তর ও সমাধান';
+        renderExamSubjectGrid();
+      });
+    });
+
+    function renderExamSubjectGrid() {
+      const allQs = getAllDedupedQuestions();
+      const sMap = new Map();
+      allQs.forEach(q => sMap.set(q.subject || 'Other', (sMap.get(q.subject || 'Other') || 0) + 1));
+      const grid = $('exam-subject-grid');
+      grid.classList.toggle('single-col', state.exModeTab === 'practice');
+      if (!allQs.length) {
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;">প্রথমে প্রশ্নব্যাংক ইমপোর্ট করুন।</div>';
+        return;
+      }
+      grid.innerHTML = [...sMap.entries()].map(([s, cnt]) => {
+        const m = SUBJECT_META[s] || { bn: s, icon: '📘', color: '#059669' };
+        return `
+          <button class="subj-card" onclick="openSubjectDrill('${escapeHtml(s)}')">
+            <div class="subj-icon" style="color:${m.color};font-size:1.35rem;font-weight:900;">${m.icon}</div>
+            <div class="subj-info">
+              <div class="subj-name">${escapeHtml(m.bn)}</div>
+              <div class="subj-meta">${cnt} প্রশ্ন</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getActiveExamQB() {
+      const id = $('flt-qb').value;
+      if (id === '__ALL__') {
+        if ($('cfg-dedup').checked) return { name: 'All Banks', questions: getAllDedupedQuestions() };
+        return { name: 'All Banks', questions: state.qbs.flatMap(q => q.questions) };
+      }
+      return state.qbs.find(q => q.id === id) || null;
+    }
+
+    function populateExamDropdowns() {
+      const qbSel = $('flt-qb');
+      const prev = qbSel.value;
+      qbSel.innerHTML = '<option value="__ALL__">সব প্রশ্নব্যাংক (All Saved)</option>';
+      state.qbs.forEach(qb => {
+        const o = document.createElement('option');
+        o.value = qb.id; o.textContent = `${qb.name} (${qb.questions.length})`;
+        qbSel.appendChild(o);
+      });
+      if ([...qbSel.options].some(o => o.value === prev)) qbSel.value = prev;
+      else if (state.qbs.length === 1) qbSel.value = state.qbs[0].id;
+      cascadeFilters('qb');
+    }
+
+    function fillSelect(sel, items, defLbl) {
+      const prev = sel.value;
+      sel.innerHTML = `<option value="all">${defLbl}</option>`;
+      items.forEach(i => {
+        const o = document.createElement('option');
+        o.value = i; o.textContent = i;
+        sel.appendChild(o);
+      });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function cascadeFilters(level) {
+      const qb = getActiveExamQB();
+      if (!qb) return;
+      let qs = qb.questions;
+      if (level === 'qb') {
+        const subs = [...new Set([...Object.keys(NCTB_SYLLABUS), ...qs.map(q => q.subject)])];
+        fillSelect($('flt-subject'), subs.filter(s => qs.some(q => q.subject === s)), 'সব বিষয়');
+      }
+      if ($('flt-subject').value !== 'all') qs = qs.filter(q => q.subject === $('flt-subject').value);
+      if (level === 'qb' || level === 'subject') fillSelect($('flt-paper'), [...new Set(qs.map(q => q.paper))], 'সব পত্র');
+      if ($('flt-paper').value !== 'all') qs = qs.filter(q => q.paper === $('flt-paper').value);
+      if (level === 'qb' || level === 'subject' || level === 'paper') fillSelect($('flt-chapter'), sortChaptersBySyllabus($('flt-subject').value, [...new Set(qs.map(q => q.chapter))]), 'সব অধ্যায়');
+      if ($('flt-chapter').value !== 'all') qs = qs.filter(q => q.chapter === $('flt-chapter').value);
+      if (level === 'qb' || level === 'subject' || level === 'paper' || level === 'chapter') fillSelect($('flt-topic'), [...new Set(qs.map(q => q.topic))], 'সব টপিক');
+      if ($('flt-topic').value !== 'all') qs = qs.filter(q => q.topic === $('flt-topic').value);
+      if ($('flt-track').value !== 'all') qs = qs.filter(q => getQuestionTracks(q).has($('flt-track').value));
+      if (level !== 'varsity' && level !== 'year' && level !== 'type') fillSelect($('flt-varsity'), [...new Set(qs.map(q => q.varsity))], 'সব ভার্সিটি');
+      if ($('flt-varsity').value !== 'all') qs = qs.filter(q => q.varsity === $('flt-varsity').value);
+      if (level !== 'year' && level !== 'type') {
+        const yrs = [...new Set(qs.map(q => q.year).filter(Boolean))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+        fillSelect($('flt-year'), yrs, 'সব সাল');
+      }
+      updateMatchedCount();
+    }
+
+    function getFilteredExamPool() {
+      const qb = getActiveExamQB();
+      if (!qb) return [];
+      const sub = $('flt-subject').value, pap = $('flt-paper').value, chp = $('flt-chapter').value,
+            top = $('flt-topic').value, vr = $('flt-varsity').value, yr = $('flt-year').value, tp = $('flt-type').value,
+            stF = $('flt-status').value, trk = $('flt-track').value, noPrac = $('cfg-no-practice').checked,
+            kw = $('flt-search').value.trim().toLowerCase();
+      const prog = stF !== 'all' ? loadProgressMap() : null;
+      return qb.questions.filter(q => {
+        if (noPrac && q.varsity === 'Practice') return false;
+        if (trk !== 'all' && !getQuestionTracks(q).has(trk)) return false;
+        if (sub !== 'all' && q.subject !== sub) return false;
+        if (pap !== 'all' && q.paper !== pap) return false;
+        if (chp !== 'all' && q.chapter !== chp) return false;
+        if (top !== 'all' && q.topic !== top) return false;
+        if (vr !== 'all' && q.varsity !== vr) return false;
+        if (yr !== 'all' && q.year !== yr) return false;
+        if (tp !== 'all' && q.type !== tp) return false;
+        if (stF !== 'all') {
+          const st = prog[q._fp || getQuestionFingerprint(q)];
+          if (stF === 'unseen' && st) return false;
+          if (stF === 'wrong' && st !== 'wrong') return false;
+          if (stF === 'seen' && !st) return false;
+        }
+        if (kw) {
+          const hay = `${q.question || ''} ${q.topic || ''} ${q.chapter || ''} ${q.source || ''} ${(q.options || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateMatchedCount() {
+      const pool = getFilteredExamPool();
+      $('matched-count-lbl').textContent = pool.length;
+      $('active-pool-badge').textContent = `${pool.length} প্রশ্ন`;
+      const cInp = $('cfg-count');
+      cInp.max = Math.max(1, pool.length);
+      if (Number(cInp.value) > pool.length || Number(cInp.value) < 1) {
+        cInp.value = Math.min(20, pool.length) || 1;
+        if ($('cfg-mode').value === 'exam') $('cfg-minutes').value = cInp.value;
+      }
+    }
+
+    $('flt-qb').addEventListener('change', () => cascadeFilters('qb'));
+    $('flt-subject').addEventListener('change', () => cascadeFilters('subject'));
+    $('flt-paper').addEventListener('change', () => cascadeFilters('paper'));
+    $('flt-chapter').addEventListener('change', () => cascadeFilters('chapter'));
+    $('flt-topic').addEventListener('change', () => cascadeFilters('topic'));
+    $('flt-track').addEventListener('change', () => cascadeFilters('topic'));
+    $('flt-varsity').addEventListener('change', () => cascadeFilters('varsity'));
+    ['flt-year','flt-type','flt-status','cfg-no-practice'].forEach(id => $(id).addEventListener('change', updateMatchedCount));
+    $('flt-search').addEventListener('input', updateMatchedCount);
+    $('cfg-dedup').addEventListener('change', () => cascadeFilters('qb'));
+    $('cfg-count').addEventListener('input', () => { if ($('cfg-mode').value === 'exam') $('cfg-minutes').value = $('cfg-count').value; });
+    $('cfg-mode').addEventListener('change', () => {
+      const isP = $('cfg-mode').value === 'practice';
+      $('cfg-minutes').disabled = isP;
+      $('cfg-minutes').value = isP ? 0 : (Number($('cfg-count').value) || 20);
+    });
+    $('btn-start-exam').addEventListener('click', () => startExam());
+
+    // ==========================================
+    // EXAM / PRACTICE RUNNER
+    // ==========================================
+    function startExam(customPool = null, customTitle = null, customMode = null) {
+      let pool = customPool ? [...customPool] : getFilteredExamPool();
+      if (!pool.length) return showToast('ম্যাচিং কোনো প্রশ্ন পাওয়া যায়নি');
+
+      const limit = customPool ? pool.length : Math.min(pool.length, Math.max(1, Number($('cfg-count').value) || pool.length));
+      if (!customPool && $('cfg-balanced').checked) pool = pickBalancedQuestions(pool, limit);
+      if (!customPool && $('cfg-shuffle').checked) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+
+      state.examQuestions = pool.slice(0, limit);
+      state.answers = {};
+      state.flagged = {};
+      state.currentIdx = 0;
+      state.examMode = customMode || $('cfg-mode').value;
+      state.negMark = Number($('cfg-negative').value) || 0;
+      state.examTitle = customTitle || (
+        $('flt-topic').value !== 'all' ? $('flt-topic').value :
+        $('flt-chapter').value !== 'all' ? $('flt-chapter').value :
+        $('flt-varsity').value !== 'all' ? $('flt-varsity').value : 'মক পরীক্ষা'
+      );
+
+      const mins = state.examMode === 'practice' ? 0 : (customPool ? limit : Math.max(0, Number($('cfg-minutes').value) || 0));
+      state.totalSeconds = mins * 60;
+      state.remainingSeconds = state.totalSeconds;
+      state.elapsedSeconds = 0;
+
+      $('app-header').classList.add('hidden');
+      $('app-main').classList.add('hidden');
+      $('main-nav').classList.add('hidden');
+      $('screen-result').classList.add('hidden');
+      $('screen-exam').classList.remove('hidden');
+
+      startTimer();
+      renderQuestion();
+      renderPalette();
+      window.scrollTo(0, 0);
+    }
+
+    function exitExamToHome() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      $('screen-exam').classList.add('hidden');
+      $('app-header').classList.remove('hidden');
+      $('app-main').classList.remove('hidden');
+      $('main-nav').classList.remove('hidden');
+      renderHeaderAndHome();
+    }
+    $('btn-exit-exam').addEventListener('click', exitExamToHome);
+
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      const tEl = $('exam-timer');
+      if (state.examMode === 'practice') { tEl.textContent = 'Practice'; tEl.classList.remove('danger'); return; }
+      const upd = () => {
+        if (state.totalSeconds > 0) {
+          tEl.textContent = formatTime(state.remainingSeconds);
+          tEl.classList.toggle('danger', state.remainingSeconds <= 60);
+        } else { tEl.textContent = formatTime(state.elapsedSeconds); tEl.classList.remove('danger'); }
+      };
+      upd();
+      state.timerId = setInterval(() => {
+        state.elapsedSeconds++;
+        if (state.totalSeconds > 0) {
+          state.remainingSeconds--;
+          upd();
+          if (state.remainingSeconds <= 0) {
+            clearInterval(state.timerId); state.timerId = null;
+            showToast('সময় শেষ! অটো সাবমিট হয়েছে।');
+            finishExam();
+          }
+        } else upd();
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = state.examQuestions[state.currentIdx];
+      const total = state.examQuestions.length;
+      $('exam-progress-badge').textContent = `${state.currentIdx + 1} / ${total}`;
+      $('exam-answered-badge').textContent = `উত্তর: ${Object.keys(state.answers).length}`;
+
+      const bms = loadBookmarks();
+      const isBm = !!bms[q._fp || getQuestionFingerprint(q)];
+      $('btn-bookmark-q').style.background = isBm ? 'var(--warn-soft)' : 'var(--surface-2)';
+      $('btn-bookmark-q').style.borderColor = isBm ? 'var(--warn)' : 'var(--border)';
+
+      let meta = `<span class="badge ${q.type === 'mcq' ? 'badge-primary' : 'badge-warn'}">${q.type.toUpperCase()}</span>`;
+      if (q.varsity) meta += `<span class="badge">${escapeHtml(q.varsity)}</span>`;
+      if (q.source && q.source !== q.varsity) meta += `<span class="badge">${escapeHtml(q.source)}</span>`;
+      if (q.topic) meta += `<span class="badge">${escapeHtml(q.topic)}</span>`;
+      $('q-meta').innerHTML = meta;
+      $('q-text').textContent = `${state.currentIdx + 1}. ${q.question}`;
+
+      const body = $('q-body');
+      body.innerHTML = '';
+      if (q.image) {
+        const img = document.createElement('img');
+        img.className = 'q-diagram'; img.src = q.image; img.alt = 'Diagram';
+        body.appendChild(img);
+      }
+
+      const isPractice = state.examMode === 'practice';
+      const userAns = state.answers[state.currentIdx];
+      const hasAnswered = userAns !== undefined;
+
+      if (q.type === 'mcq') {
+        const list = document.createElement('div');
+        list.className = 'options-list';
+        q.options.forEach((o, i) => {
+          const btn = document.createElement('button');
+          let cls = 'option-btn';
+          if (isPractice && hasAnswered) {
+            if (q.correct_index === i) cls += ' correct';
+            else if (userAns === i && q.correct_index !== i) cls += ' wrong';
+            btn.disabled = true;
+          } else if (userAns === i) cls += ' selected';
+          btn.className = cls;
+          btn.innerHTML = `<span class="opt-letter">${OPT_LABELS[i] || i + 1}</span><span>${escapeHtml(o)}</span>`;
+          btn.addEventListener('click', () => {
+            if (isPractice && hasAnswered) return;
+            if (state.answers[state.currentIdx] === i) delete state.answers[state.currentIdx];
+            else {
+              state.answers[state.currentIdx] = i;
+              if (isPractice && q.correct_index !== null && q.correct_index !== undefined) {
+                const isOk = i === q.correct_index;
+                saveProgressEntries([[q, isOk ? 'correct' : 'wrong']]);
+                recordDailyActivity(1, isOk ? 1 : 0);
+              }
+            }
+            renderQuestion(); renderPalette();
+          });
+          list.appendChild(btn);
+        });
+        body.appendChild(list);
+      } else {
+        const isDone = userAns === 'done';
+        const btn = document.createElement('button');
+        btn.className = isDone ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+        btn.textContent = isPractice ? (isDone ? 'সমাধান লুকান' : 'সমাধান দেখুন') : (isDone ? 'সমাধানকৃত ✓' : 'সমাধানকৃত মার্ক করুন');
+        btn.addEventListener('click', () => {
+          if (state.answers[state.currentIdx] === 'done') delete state.answers[state.currentIdx];
+          else state.answers[state.currentIdx] = 'done';
+          renderQuestion(); renderPalette();
+        });
+        body.appendChild(btn);
+      }
+
+      if (isPractice && hasAnswered) {
+        const expBox = document.createElement('div');
+        expBox.className = 'explanation-box';
+        const ansLabel = (q.type === 'mcq' && q.correct_index !== null) ? `সঠিক উত্তর: ${OPT_LABELS[q.correct_index] || (q.correct_index + 1)}\n` : '';
+        const expText = q.explanation ? escapeHtml(q.explanation) : (!q.solve_image ? 'ব্যাংকে বিস্তারিত সমাধান দেওয়া নেই।' : '');
+        const sImg = q.solve_image ? `<img class="q-diagram" src="${q.solve_image}" alt="Solution">` : '';
+        expBox.innerHTML = `<strong>${ansLabel}সমাধান:</strong>\n${expText}${sImg}`;
+        body.appendChild(expBox);
+      }
+
+      $('btn-prev').disabled = state.currentIdx === 0;
+      $('btn-next').textContent = state.currentIdx === total - 1 ? 'সাবমিট' : 'পরবর্তী →';
+      $('btn-flag').textContent = state.flagged[state.currentIdx] ? 'আনফ্ল্যাগ' : 'ফ্ল্যাগ';
+    }
+
+    $('btn-bookmark-q').addEventListener('click', () => {
+      toggleBookmark(state.examQuestions[state.currentIdx]);
+      renderQuestion();
+      renderHeaderAndHome();
+    });
+
+    function renderPalette() {
+      const pal = $('palette');
+      pal.innerHTML = '';
+      state.examQuestions.forEach((_, idx) => {
+        const b = document.createElement('button');
+        b.className = 'pal-btn';
+        if (idx === state.currentIdx) b.classList.add('current');
+        if (state.answers[idx] !== undefined) b.classList.add('answered');
+        if (state.flagged[idx]) b.classList.add('flagged');
+        b.textContent = idx + 1;
+        b.addEventListener('click', () => { state.currentIdx = idx; renderQuestion(); renderPalette(); });
+        pal.appendChild(b);
+      });
+    }
+
+    $('btn-prev').addEventListener('click', () => { if (state.currentIdx > 0) { state.currentIdx--; renderQuestion(); renderPalette(); } });
+    $('btn-next').addEventListener('click', () => {
+      if (state.currentIdx < state.examQuestions.length - 1) { state.currentIdx++; renderQuestion(); renderPalette(); }
+      else openSubmitModal();
+    });
+    $('btn-flag').addEventListener('click', () => {
+      if (state.flagged[state.currentIdx]) delete state.flagged[state.currentIdx]; else state.flagged[state.currentIdx] = true;
+      renderQuestion(); renderPalette();
+    });
+    $('btn-clear-ans').addEventListener('click', () => { delete state.answers[state.currentIdx]; renderQuestion(); renderPalette(); });
+    $('btn-finish-early').addEventListener('click', openSubmitModal);
+    $('btn-cancel-submit').addEventListener('click', () => $('confirm-modal').classList.remove('open'));
+    $('btn-confirm-submit').addEventListener('click', finishExam);
+
+    function openSubmitModal() {
+      $('confirm-text').textContent = `মোট ${state.examQuestions.length}টি প্রশ্নের মধ্যে ${Object.keys(state.answers).length}টির উত্তর দিয়েছেন।`;
+      $('confirm-modal').classList.add('open');
+    }
+
+    function finishExam() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      $('confirm-modal').classList.remove('open');
+
+      let mcqTotal = 0, correct = 0, wrong = 0, skipped = 0;
+      const wrongQs = [], progPairs = [];
+      state.lastReviewData = state.examQuestions.map((q, idx) => {
+        const ans = state.answers[idx];
+        let status = 'skipped';
+        if (q.type === 'mcq') {
+          mcqTotal++;
+          if (ans === undefined) skipped++;
+          else if (q.correct_index !== null && ans === q.correct_index) { correct++; status = 'correct'; progPairs.push([q, 'correct']); }
+          else if (q.correct_index !== null) { wrong++; status = 'wrong'; wrongQs.push(q); progPairs.push([q, 'wrong']); }
+        } else if (ans === 'done') status = 'correct';
+        return { q, userAns: ans, status };
+      });
+      if (state.examMode === 'exam' && progPairs.length) {
+        saveProgressEntries(progPairs);
+        recordDailyActivity(correct + wrong, correct);
+      }
+
+      const net = Math.max(0, correct - wrong * state.negMark);
+      const pct = mcqTotal > 0 ? Math.round((net / mcqTotal) * 100) : 0;
+
+      $('res-title').textContent = `${state.examTitle} • সময়: ${formatTime(state.elapsedSeconds)}`;
+      $('res-score').textContent = Number.isInteger(net) ? net : net.toFixed(2);
+      $('res-correct').textContent = correct;
+      $('res-wrong').textContent = wrong;
+      $('res-pct').textContent = `${pct}%`;
+
+      if (state.examMode === 'exam' && mcqTotal > 0) {
+        const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+        hist.unshift({ title: state.examTitle, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), score: Number(net.toFixed(2)), total: mcqTotal, pct, wrongQs });
+        localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(hist.slice(0, 30)));
+      }
+
+      $('btn-retake-wrong').disabled = wrongQs.length === 0;
+      $('btn-retake-wrong').onclick = () => startExam(wrongQs, 'ভুল প্রশ্নের রিটেস্ট', 'exam');
+
+      $('screen-exam').classList.add('hidden');
+      $('screen-result').classList.remove('hidden');
+      renderReviewList();
+      renderHeaderAndHome();
+      window.scrollTo(0, 0);
+    }
+
+    $('btn-back-home').addEventListener('click', () => {
+      $('screen-result').classList.add('hidden');
+      $('app-header').classList.remove('hidden');
+      $('app-main').classList.remove('hidden');
+      $('main-nav').classList.remove('hidden');
+      switchTab('home');
+    });
+
+    $('rev-filter').addEventListener('change', renderReviewList);
+    function renderReviewList() {
+      const f = $('rev-filter').value;
+      const items = state.lastReviewData.filter(item => f === 'all' || item.status === f);
+      $('review-list').innerHTML = items.map((item, i) => {
+        const q = item.q;
+        const badgeCls = item.status === 'correct' ? 'badge-primary' : item.status === 'wrong' ? 'badge-danger' : '';
+        const stTxt = item.status === 'correct' ? 'সঠিক ✓' : item.status === 'wrong' ? 'ভুল ✕' : 'বাদ';
+        return `
+          <div class="card">
+            <div class="badge-row">
+              <span class="badge ${badgeCls}">${stTxt}</span>
+              ${q.source ? `<span class="badge">${escapeHtml(q.source)}</span>` : ''}
+            </div>
+            <div class="q-text" style="font-size:0.95rem;">${i + 1}. ${escapeHtml(q.question)}</div>
+            ${q.image ? `<img class="q-diagram" src="${q.image}">` : ''}
+            ${q.type === 'mcq' ? `<div class="muted" style="margin-bottom:6px;">সঠিক উত্তর: <strong>${OPT_LABELS[q.correct_index] || '-'}</strong> | আপনার উত্তর: <strong>${item.userAns !== undefined ? (OPT_LABELS[item.userAns] || '-') : 'নেই'}</strong></div>` : ''}
+            ${(q.explanation || q.solve_image) ? `<div class="explanation-box">${escapeHtml(q.explanation || '')}${q.solve_image ? `<img class="q-diagram" src="${q.solve_image}">` : ''}</div>` : ''}
+          </div>
+        `;
+      }).join('') || '<div class="empty-state">এই ফিল্টারে কোনো প্রশ্ন নেই</div>';
+    }
+
+    // ==========================================
+    // TAB 4: HISTORY (BOOKMARKS / WRONG / EXAMS)
+    // ==========================================
+    document.querySelectorAll('#tab-history .top-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        state.histTab = t.dataset.hist;
+        document.querySelectorAll('#tab-history .top-tab').forEach(x => x.classList.toggle('active', x === t));
+        renderHistory();
+      });
+    });
+
+    function renderHistory() {
+      document.querySelectorAll('#tab-history .top-tab').forEach(x => x.classList.toggle('active', x.dataset.hist === state.histTab));
+      const allQs = getAllDedupedQuestions();
+      const subs = ['all', ...new Set(allQs.map(q => q.subject).filter(Boolean))];
+      $('hist-subject-pills').innerHTML = state.histTab === 'exams' ? '' : subs.map(s => {
+        const lbl = s === 'all' ? 'সব বিষয়' : ((SUBJECT_META[s] && SUBJECT_META[s].bn) || s);
+        return `<button class="seg-pill ${state.histSubject === s ? 'active' : ''}" onclick="setHistSub('${escapeHtml(s)}')">${escapeHtml(lbl)}</button>`;
+      }).join('');
+
+      const cont = $('hist-content');
+      if (state.histTab === 'bookmarks') {
+        const bms = Object.values(loadBookmarks()).filter(q => state.histSubject === 'all' || q.subject === state.histSubject);
+        if (!bms.length) {
+          cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔖</div><div>কোনো দাগানো প্রশ্ন পাওয়া যায়নি</div></div>';
+          return;
+        }
+        cont.innerHTML = `
+          <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="practiceBookmarks()">⚡ দাগানো প্রশ্নগুলো প্র্যাকটিস করুন (${bms.length})</button>
+          ${bms.map((q, i) => `
+            <div class="card">
+              <div class="badge-row">${q.source ? `<span class="badge">${escapeHtml(q.source)}</span>` : ''}<span class="badge">${escapeHtml(q.chapter || '')}</span></div>
+              <div class="q-text" style="font-size:0.94rem;">${i + 1}. ${escapeHtml(q.question)}</div>
+              ${q.correct_index !== null ? `<div class="muted">উত্তর: <strong>${OPT_LABELS[q.correct_index] || ''}</strong></div>` : ''}
+            </div>
+          `).join('')}
+        `;
+      } else if (state.histTab === 'wrong') {
+        const prog = loadProgressMap();
+        const wrongs = allQs.filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
+        if (!wrongs.length) {
+          cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎉</div><div>কোনো পূর্বের ভুল প্রশ্ন নেই!</div></div>';
+          return;
+        }
+        cont.innerHTML = `
+          <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="practiceWrongs()">🎯 সব ভুল প্রশ্ন আবার পরীক্ষা দিন (${wrongs.length})</button>
+          ${wrongs.slice(0, 60).map((q, i) => `
+            <div class="card">
+              <div class="badge-row">${q.source ? `<span class="badge">${escapeHtml(q.source)}</span>` : ''}<span class="badge">${escapeHtml(q.topic || '')}</span></div>
+              <div class="q-text" style="font-size:0.94rem;">${i + 1}. ${escapeHtml(q.question)}</div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+        if (!hist.length) {
+          cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>এখনো কোনো পরীক্ষার হিস্ট্রি নেই</div></div>';
+          return;
+        }
+        cont.innerHTML = hist.map((h, idx) => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:0.94rem;">${escapeHtml(h.title)}</div>
+              <div class="muted">${h.date} • স্কোর: ${h.score}/${h.total} (${h.pct}%)</div>
+            </div>
+            ${h.wrongQs && h.wrongQs.length ? `<button class="btn btn-outline btn-sm" onclick="retakeHist(${idx})">ভুলগুলো (${h.wrongQs.length})</button>` : '<span class="badge badge-primary">১০০%</span>'}
+          </div>
+        `).join('');
+      }
+    }
+
+    window.setHistSub = s => { state.histSubject = s; renderHistory(); };
+    window.practiceBookmarks = () => {
+      const bms = Object.values(loadBookmarks()).filter(q => state.histSubject === 'all' || q.subject === state.histSubject);
+      if (bms.length) startExam(bms, 'দাগানো প্রশ্ন', 'practice');
+    };
+    window.practiceWrongs = () => {
+      const prog = loadProgressMap();
+      const wrongs = getAllDedupedQuestions().filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
+      if (wrongs.length) startExam(wrongs.slice(0, 30), 'পূর্বের ভুল', 'exam');
+    };
+    window.retakeHist = idx => {
+      const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+      if (hist[idx] && hist[idx].wrongQs) startExam(hist[idx].wrongQs, 'ভুল রিভিশন', 'exam');
+    };
+
+    // ==========================================
+    // TAB 5: PROGRESS & ANALYTICS
+    // ==========================================
+    function renderProgressTab() {
+      const allQs = getAllDedupedQuestions();
+      const prog = loadProgressMap();
+      const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+      const { daily, points, streak } = computeStreakAndPoints();
+
+      let seen = 0, correct = 0;
+      const subStats = {};
+      allQs.forEach(q => {
+        const s = q.subject || 'Other';
+        if (!subStats[s]) subStats[s] = { total: 0, seen: 0, correct: 0 };
+        subStats[s].total++;
+        const st = prog[q._fp || getQuestionFingerprint(q)];
+        if (st) {
+          seen++; subStats[s].seen++;
+          if (st === 'correct') { correct++; subStats[s].correct++; }
+        }
+      });
+
+      $('pr-points').textContent = points;
+      $('pr-exams').textContent = hist.length;
+      $('pr-acc').textContent = seen ? `${Math.round((correct / seen) * 100)}%` : '0%';
+      $('pr-streak').textContent = streak;
+
+      // 7-day chart
+      const days = [];
+      const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+      let maxPts = 10;
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(Date.now() - i * 86400000);
+        const key = dt.toISOString().slice(0, 10);
+        const pts = (daily[key] && daily[key].points) || 0;
+        if (pts > maxPts) maxPts = pts;
+        days.push({ key, num: dt.getDate(), lbl: dayNames[dt.getDay()], pts, today: i === 0 });
+      }
+      $('pr-week-range').textContent = `${days[0].key.slice(5)} – ${days[6].key.slice(5)}`;
+      $('pr-week-bars').innerHTML = days.map(d => {
+        const h = Math.max(8, Math.round((d.pts / maxPts) * 76));
+        return `
+          <div class="day-col ${d.today ? 'today' : ''}">
+            <div style="font-size:0.68rem;font-weight:700;color:var(--muted);">${d.pts}</div>
+            <div class="day-bar" style="height:${h}px"></div>
+            <div class="day-lbl">${d.num}</div>
+          </div>
+        `;
+      }).join('');
+
+      $('pr-subject-report').innerHTML = Object.entries(subStats).map(([s, v]) => {
+        const m = SUBJECT_META[s] || { bn: s };
+        const pct = v.total ? Math.round((v.seen / v.total) * 100) : 0;
+        return `
+          <div class="prog-row">
+            <div class="prog-row-top"><span>${escapeHtml(m.bn)}</span><span class="muted">${v.seen}/${v.total} (${pct}%)</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') || '<div class="muted">কোনো ডেটা নেই</div>';
+
+      renderAnalyticsCharts();
+    }
+
+    function populateAnalyticsDropdowns() {
+      const sel = $('ana-qb');
+      sel.innerHTML = '<option value="__ALL__">সব প্রশ্নব্যাংক</option>';
+      state.qbs.forEach(qb => {
+        const o = document.createElement('option'); o.value = qb.id; o.textContent = qb.name; sel.appendChild(o);
+      });
+      updateAnalyticsFilters();
+    }
+
+    function updateAnalyticsFilters() {
+      const id = $('ana-qb').value;
+      const qs = id === '__ALL__' ? getAllDedupedQuestions() : (state.qbs.find(x => x.id === id)?.questions || []);
+      fillSelect($('ana-subject'), [...new Set(qs.map(q => q.subject))], 'সব বিষয়');
+      const sub = $('ana-subject').value;
+      const subQs = sub === 'all' ? qs : qs.filter(q => q.subject === sub);
+      fillSelect($('ana-chapter'), [...new Set(subQs.map(q => q.chapter))], 'সব অধ্যায়');
+      renderAnalyticsCharts();
+    }
+
+    $('ana-qb').addEventListener('change', updateAnalyticsFilters);
+    $('ana-subject').addEventListener('change', updateAnalyticsFilters);
+    ['ana-source', 'ana-chapter'].forEach(id => $(id).addEventListener('change', renderAnalyticsCharts));
+
+    function renderAnalyticsCharts() {
+      const id = $('ana-qb').value;
+      const srcMode = $('ana-source').value;
+      const sub = $('ana-subject').value;
+      const chap = $('ana-chapter').value;
+      const qbList = id === '__ALL__' ? state.qbs : state.qbs.filter(x => x.id === id);
+
+      const varCounts = {}, topCounts = {};
+      let total = 0;
+
+      if (srcMode !== 'book') {
+        let qs = id === '__ALL__' ? getAllDedupedQuestions() : qbList.flatMap(x => x.questions);
+        if (sub !== 'all') qs = qs.filter(q => q.subject === sub);
+        if (chap !== 'all') qs = qs.filter(q => q.chapter === chap);
+        qs.forEach(q => {
+          const v = q.varsity || 'Practice';
+          varCounts[v] = (varCounts[v] || 0) + 1;
+          const t = q.topic || 'General';
+          topCounts[t] = (topCounts[t] || 0) + 1;
+          total++;
+        });
+      }
+      if (srcMode !== 'extracted') {
+        qbList.flatMap(x => x.bookAnalysis || []).forEach(b => {
+          if (chap !== 'all' && normalizeChapterName(b.chapter) !== chap) return;
+          const v = b.varsity || 'Practice';
+          if (srcMode === 'book' || !varCounts[v]) varCounts[v] = (varCounts[v] || 0) + (b.count || 0);
+          if (srcMode === 'book') total += (b.count || 0);
+        });
+      }
+
+      const vEntries = Object.entries(varCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (!vEntries.length) {
+        $('ana-donut-wrap').innerHTML = '<div class="muted">অ্যানালিটিক্সের জন্য কোনো ডেটা নেই</div>';
+        $('ana-topic-bars').innerHTML = '';
+        return;
+      }
+
+      const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = vEntries.map(([k, val], idx) => {
+        const frac = val / (total || 1);
+        const dash = frac * circ;
+        const c = DONUT_COLORS[idx % DONUT_COLORS.length];
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      $('ana-donut-wrap').innerHTML = `
+        <svg width="148" height="148" viewBox="0 0 148 148">
+          ${slices}
+          <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="var(--text)" font-size="16" font-weight="800">${total}</text>
+        </svg>
+        <div class="legend-list">
+          ${vEntries.map(([k, val], idx) => `
+            <div class="legend-item">
+              <span class="legend-dot" style="background:${DONUT_COLORS[idx % DONUT_COLORS.length]}"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(k)}: <strong>${val}</strong></span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const tEntries = Object.entries(topCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const maxT = tEntries[0] ? tEntries[0][1] : 1;
+      $('ana-topic-bars').innerHTML = tEntries.map(([t, cnt]) => `
+        <div class="prog-row">
+          <div class="prog-row-top"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">${escapeHtml(t)}</span><span>${cnt}</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.round((cnt / maxT) * 100)}%"></div></div>
+        </div>
+      `).join('');
+    }
+
+    // Boot
+    initDB().then(loadBuiltinDefaultQB).then(refreshQBs).catch(err => showToast('DB Error: ' + err.message));
+  </script>
+</body>
+</html>
