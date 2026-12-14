@@ -458,8 +458,8 @@
       background: rgba(0, 0, 0, 0.08);
     }
     .v-emblem {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: #FFFFFF;
       display: flex;
@@ -468,8 +468,16 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
       position: relative;
       z-index: 1;
-      font-weight: 900;
+      font-weight: 700;
       font-size: 0.85rem;
+      padding: 5px;
+      overflow: hidden;
+    }
+    .v-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     .v-name {
       font-size: 1.05rem;
@@ -2426,7 +2434,7 @@
           const m = VARSITY_META[v] || { bn: v, bg: 'linear-gradient(135deg,#93C5FD,#60A5FA)', fg: '#1E3A8A' };
           return `
             <button class="v-card" style="background:${m.bg}" onclick="openVarsityDrill('${escapeHtml(v)}')">
-              <div class="v-emblem" style="color:${m.fg}">${escapeHtml(v.slice(0,6))}</div>
+              <div class="v-emblem" style="color:${m.fg}"><img src="logos/${encodeURIComponent(v)}.png" alt="${escapeHtml(v)}" onerror="this.remove();this.parentNode.textContent='${escapeHtml(v.slice(0,6))}'"></div>
               <div class="v-name">${escapeHtml(m.bn)}</div>
               <div class="v-count-pill">✏️ ${counts.get(v)}</div>
             </button>
