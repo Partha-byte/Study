@@ -1,0 +1,67 @@
+[
+  {
+    "id": "du_ka",
+    "name": "ঢাকা বিশ্ববিদ্যালয় (ক ইউনিট)",
+    "track": "varsity",
+    "count": 60,
+    "time_min": 45,
+    "neg": 0.25,
+    "options": 4,
+    "source_url": "https://admission.eis.du.ac.bd/",
+    "verified_on": null,
+    "verified": false,
+    "note": "৬০ MCQ (৪৫ মিনিট) + ৪০ লিখিত; ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)"
+  },
+  {
+    "id": "du_kha",
+    "name": "ঢাকা বিশ্ববিদ্যালয় (খ ইউনিট)",
+    "track": "varsity",
+    "count": 60,
+    "time_min": 45,
+    "neg": 0.25,
+    "options": 4,
+    "source_url": "https://admission.eis.du.ac.bd/",
+    "verified_on": null,
+    "verified": false,
+    "note": "৬০ MCQ (৪৫ মিনিট) + ৪০ লিখিত; ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)"
+  },
+  {
+    "id": "buet_ug",
+    "name": "বুয়েট (স্নাতক ২০২৬-২৭ অনুশীলন)",
+    "track": "engineering",
+    "count": 40,
+    "time_min": 60,
+    "neg": 0.25,
+    "options": 4,
+    "source_url": "https://www.buet.ac.bd/",
+    "verified_on": null,
+    "verified": false,
+    "note": "২০২৬-২৭ বিজ্ঞপ্তি অনুযায়ী সরাসরি লিখিত পরীক্ষা; এটি MCQ অনুশীলন সেট"
+  },
+  {
+    "id": "gst_all",
+    "name": "জিএসটি গুচ্ছ (২৪ বিশ্ববিদ্যালয়)",
+    "track": "varsity",
+    "count": 100,
+    "time_min": 60,
+    "neg": 0.25,
+    "options": 4,
+    "source_url": "https://gstadmission.ac.bd/",
+    "verified_on": null,
+    "verified": false,
+    "note": "১০০ MCQ (১ ঘণ্টা), পাস ৩০, ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)"
+  },
+  {
+    "id": "medical_mbbs",
+    "name": "মেডিকেল ও ডেন্টাল (MBBS)",
+    "track": "medical",
+    "count": 100,
+    "time_min": 60,
+    "neg": 0.25,
+    "options": 4,
+    "source_url": "https://dghs.gov.bd/",
+    "verified_on": null,
+    "verified": false,
+    "note": "১০০ MCQ (১ ঘণ্টা), ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)"
+  }
+]

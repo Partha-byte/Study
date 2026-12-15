@@ -1090,6 +1090,13 @@
             <div class="quick-sub">সাম্প্রতিক + হাই-ইল্ড প্রশ্ন</div>
           </div>
         </button>
+        <button class="quick-tile" id="qa-leitner-rev">
+          <div class="quick-icon" style="background:rgba(0,104,74,0.14);color:#00684A;">🧠</div>
+          <div>
+            <div class="quick-title">আজকের রিভিউ</div>
+            <div class="quick-sub" id="qa-leitner-count">০টি বাকি</div>
+          </div>
+        </button>
         <button class="quick-tile" id="qa-wrong-rev">
           <div class="quick-icon" style="background:rgba(220,38,38,0.12);color:#DC2626;">🎯</div>
           <div>
@@ -1186,6 +1193,34 @@
       </div>
 
       <div class="card" id="exam-config-card">
+        <div style="margin-bottom:10px;padding:10px;border-radius:10px;background:var(--bg2,rgba(128,128,128,.08));border:1px solid var(--border,rgba(128,128,128,.2));">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label style="font-size:12px;font-weight:700;margin:0;">ভর্তি পরীক্ষার প্রিসেট</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="preset-verify-badge" class="badge hidden" style="font-size:11px;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e;">অযাচাইকৃত</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-edit-preset" style="padding:3px 8px;font-size:11px;">✏️ সম্পাদনা</button>
+            </div>
+          </div>
+          <select id="cfg-preset" style="width:100%;margin-top:6px;">
+            <option value="">-- কাস্টম সেটিংস --</option>
+          </select>
+          <div id="preset-meta-line" class="muted" style="font-size:11px;margin-top:5px;"></div>
+          <div id="preset-editor" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border,rgba(128,128,128,.25));">
+            <div class="form-grid" style="gap:6px;">
+              <div class="form-group"><label style="font-size:11px;">প্রশ্ন সংখ্যা</label><input type="number" id="pe-count" min="1" max="300" /></div>
+              <div class="form-group"><label style="font-size:11px;">সময় (মিনিট)</label><input type="number" id="pe-time" min="1" max="300" /></div>
+              <div class="form-group"><label style="font-size:11px;">নেগেটিভ মার্ক</label><input type="number" id="pe-neg" step="0.05" min="0" max="2" /></div>
+              
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;margin:6px 0;">
+              <input type="checkbox" id="pe-verified" /> অফিসিয়াল PDF থেকে নিজে যাচাই করেছি
+            </label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-preset">সেভ</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-reset-preset">ডিফল্টে রিসেট</button>
+            </div>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="form-group full">
             <label>প্রশ্নব্যাংক</label>
@@ -1275,6 +1310,7 @@
         <div class="toggle-row">
           <label class="toggle-lbl"><input type="checkbox" id="cfg-balanced" checked /> Smart Balanced Mix (সাম্প্রতিক + পুনরাবৃত্তি + √freq)</label>
           <label class="toggle-lbl"><input type="checkbox" id="cfg-dedup" checked /> হুবহু কমন প্রশ্ন মার্জ করুন (সাব-টুইস্ট বাদে)</label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfg-confidence" /> কনফিডেন্স (Sure / Guess) ও টাইমার ট্র্যাক করুন</label>
           <label class="toggle-lbl"><input type="checkbox" id="cfg-no-practice" /> বোর্ড ও প্র্যাকটিস প্রশ্ন বাদ দিন</label>
           <label class="toggle-lbl"><input type="checkbox" id="cfg-shuffle" checked /> প্রশ্ন এলোমেলো (Shuffle) করুন</label>
         </div>
@@ -1318,6 +1354,41 @@
 
       <div class="card">
         <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">প্রস্তুতি ও ব্যাকআপ</h3>
+        </div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-group full">
+            <label>ভর্তি পরীক্ষার সম্ভাব্য তারিখ (Leitner ক্যাপের জন্য)</label>
+            <input type="date" id="pr-exam-date" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btn-export-prog">📤 প্রগ্রেস ব্যাকআপ (JSON)</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📥 ব্যাকআপ রিস্টোর<input type="file" id="inp-import-prog" accept=".json" class="hidden" /></label>
+        </div>
+      </div>
+
+      <div class="card" id="pr-ev-audit-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">🎲 অনুমান (Guessing) EV অডিট</h3>
+          <span class="muted" id="pr-ev-count-lbl" style="font-size:11px;"></span>
+        </div>
+        <div id="pr-ev-audit-body" class="muted" style="font-size:12px;">লোড হচ্ছে...</div>
+      </div>
+
+      <div class="card" id="pr-momentum-card">
+        <div class="sec-head" style="margin:0 0 8px;flex-wrap:wrap;gap:6px;">
+          <h3 class="sec-title">📈 মোমেন্টাম রাডার <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:#e0e7ff;color:#3730a3;vertical-align:middle;">পরীক্ষামূলক</span></h3>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label for="pr-syllabus-year" class="muted" style="font-size:11px;">সিলেবাস বছর ≥</label>
+            <input type="number" id="pr-syllabus-year" min="2005" max="2030" value="2021" style="width:68px;padding:2px 6px;font-size:12px;" />
+          </div>
+        </div>
+        <div id="pr-momentum-body" class="muted" style="font-size:12px;">লোড হচ্ছে...</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin:0 0 8px;">
           <h3 class="sec-title">দৈনিক পয়েন্ট (গত ৭ দিন)</h3>
           <span class="muted" id="pr-week-range"></span>
         </div>
@@ -1356,7 +1427,22 @@
             <label>অধ্যায়</label>
             <select id="ana-chapter"></select>
           </div>
+          <div class="form-group">
+            <label>অ্যানালিটিক্স মোড</label>
+            <select id="ana-mode">
+              <option value="frequency">ফ্রিকোয়েন্সি (কতবার এসেছে)</option>
+              <option value="unique">বৈচিত্র্য (ইউনিক প্রশ্ন)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>সময়সীমা</label>
+            <select id="ana-years">
+              <option value="all">সব বছর (All Time)</option>
+              <option value="recent5">শেষ ৫ বছর (Recent)</option>
+            </select>
+          </div>
         </div>
+        <div class="stats-4" id="ana-insights" style="margin-bottom:12px;"></div>
         <div class="donut-wrap" id="ana-donut-wrap"></div>
         <div id="ana-topic-bars" style="margin-top:14px;"></div>
       </div>
@@ -1658,7 +1744,7 @@
     // NORMALIZATION & DEDUP (v3.15 PRESERVED)
     // ==========================================
     function _cleanBn(s) {
-      return String(s || '')
+      return String(s || '').normalize('NFC')
         .replace(/^(?:অধ্যায়|অধ্যায়|chapter|ch|পর্ব|unit)[\s:\-–—।.]*(?:[০-৯0-9]+|[ivxlcdm]+)?[\s:\-–—।.]*/i, '')
         .replace(/[\s,।.;:'"!?()\[\]{}\-–—_]+/g, ' ')
         .trim()
@@ -1796,47 +1882,524 @@
       return s;
     }
 
+    const _BN_DIGITS_MAP = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+    const _SUP_MAP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
+    const _SUB_MAP = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-'};
+    const _NORMALIZE_RULES = {"schema_version": 2, "hash_version": 2, "unicode_fracs": {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅕": "1/5", "⅖": "2/5", "⅗": "3/5", "⅘": "4/5", "⅙": "1/6", "⅚": "5/6", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8"}, "latex_tokens": {"\\times": "×", "\\div": "÷", "\\cdot": "*", "\\ast": "*", "\\leq": "≤", "\\le": "≤", "\\geq": "≥", "\\ge": "≥", "\\neq": "≠", "\\ne": "≠", "\\approx": "≈", "\\propto": "∝", "\\rightarrow": "→", "\\to": "→", "\\rightleftharpoons": "⇌", "\\int": "∫", "\\sum": "∑", "\\sqrt": "√", "\\circ": "°", "\\degree": "°", "\\theta": "θ", "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\lambda": "λ", "\\mu": "μ", "\\pi": "π", "\\omega": "ω", "\\Delta": "Δ", "\\delta": "δ", "\\Sigma": "Σ", "\\sigma": "σ", "\\varepsilon": "ε", "\\epsilon": "ε", "\\rho": "ρ", "\\tau": "τ", "\\varphi": "φ", "\\phi": "φ", "\\eta": "η", "\\nu": "ν", "\\kappa": "κ", "\\psi": "ψ"}, "cdot_chars": ["·", "⋅", "∙"]};
+
+    function fnv1a32(text) {
+      const bytes = new TextEncoder().encode(String(text || ''));
+      let h = 0x811c9dc5;
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= bytes[i];
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16).padStart(8, '0');
+    }
+    function fnv1a64(text) { return fnv1a32(text) + fnv1a32('\x01' + String(text || '')); }
+
+    function _readBraced(s, pos) {
+      if (pos >= s.length || s[pos] !== '{') return [null, pos];
+      let depth = 0;
+      for (let i = pos; i < s.length; i++) {
+        if (s[i] === '{') depth++;
+        else if (s[i] === '}') {
+          depth--;
+          if (depth === 0) return [s.slice(pos + 1, i), i + 1];
+        }
+      }
+      return [null, pos];
+    }
+
+    function _convertLatexFracs(s) {
+      let out = '', i = 0;
+      while (i < s.length) {
+        if (s.startsWith('\\frac', i)) {
+          let j = i + 5;
+          while (j < s.length && s[j] === ' ') j++;
+          const [num, j2] = _readBraced(s, j);
+          if (num !== null) {
+            let k = j2;
+            while (k < s.length && s[k] === ' ') k++;
+            const [den, j3] = _readBraced(s, k);
+            if (den !== null) {
+              const nc = _convertLatexFracs(num.trim());
+              const dc = _convertLatexFracs(den.trim());
+              const nf = /[+\-*/×÷\s]/.test(nc) ? `(${nc})` : nc;
+              const df = /[+\-*/×÷\s]/.test(dc) ? `(${dc})` : dc;
+              out += `${nf}/${df}`;
+              i = j3;
+              continue;
+            }
+          }
+        }
+        out += s[i];
+        i++;
+      }
+      return out;
+    }
+
+    function _convertLatexSupSub(s) {
+      for (const marker of ['^', '_']) {
+        let out = '', i = 0;
+        while (i < s.length) {
+          if (s[i] === marker && i + 1 < s.length && s[i + 1] === '{') {
+            const [inner, j] = _readBraced(s, i + 1);
+            if (inner !== null) {
+              const t = inner.trim();
+              out += /^[+-]?[a-z0-9]+$/i.test(t) ? `${marker}${t}` : `${marker}(${t})`;
+              i = j;
+              continue;
+            }
+          }
+          out += s[i];
+          i++;
+        }
+        s = out;
+      }
+      return s;
+    }
+
+    function canonicalizeLatex(text) {
+      if (!text) return '';
+      let s = String(text).replace(/\\\$/g, '__CUR_DOLLAR__');
+      s = s.replace(/\\(?:left|right|,|;|!|\(|\)|\[|\])/g, ' ');
+      s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g, '$1');
+      s = _convertLatexFracs(s);
+      s = _convertLatexSupSub(s);
+      const cmds = Object.keys(_NORMALIZE_RULES.latex_tokens).sort((a, b) => b.length - a.length);
+      for (const cmd of cmds) {
+        const esc = cmd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        s = s.replace(new RegExp(esc + '(?![a-zA-Z])', 'g'), _NORMALIZE_RULES.latex_tokens[cmd]);
+      }
+      return s.replace(/[$\{\}]/g, ' ').replace(/__CUR_DOLLAR__/g, '$');
+    }
+
+    function normalizeMathUnicode(text, useLatex = true) {
+      if (!text) return '';
+      let s = String(text).normalize('NFC')
+        .replace(/[\u200b-\u200d\ufeff\u00ad]/g, '')
+        .replace(/[০-৯]/g, d => _BN_DIGITS_MAP[d] || d);
+      if (useLatex) s = canonicalizeLatex(s);
+      for (const [uf, rep] of Object.entries(_NORMALIZE_RULES.unicode_fracs)) {
+        s = s.split(uf).join(` ${rep} `);
+      }
+      for (const ch of _NORMALIZE_RULES.cdot_chars) s = s.split(ch).join('*');
+      s = s.replace(/[−–—]/g, '-')
+        .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g, m => '^' + Array.from(m).map(c => _SUP_MAP[c] || c).join(''))
+        .replace(/([₀₁₂₃₄₅₆₇₈₉₊₋]+)/g, m => '_' + Array.from(m).map(c => _SUB_MAP[c] || c).join(''));
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function stripSerialPrefix(text) {
+      return String(text || '').replace(/^\s*(?:\([০-৯0-9]+\)|Q[০-৯0-9]+[.):]|(?:[০-৯0-9]+|[ক-ঘa-d])[।.)\-:])\s+/i, '');
+    }
+
+    function bnNorm(text, useLatex = true) {
+      let s = normalizeMathUnicode(stripSerialPrefix(text), useLatex).trim().toLowerCase()
+        .replace(new RegExp('নিউটনীয়'.normalize('NFC'), 'g'), 'নিউটনিয়ান'.normalize('NFC'))
+        .replace(new RegExp('চৌম্বকত্ব'.normalize('NFC'), 'g'), 'চুম্বকত্ব'.normalize('NFC'))
+        .replace(/এবং/g, 'ও');
+      const m = s.match(/[\u0980-\u09ffa-z0-9\^_]+/gi);
+      return m ? m.join(' ') : '';
+    }
+
+    function extractOrderedTwistSig(text, useLatex = true) {
+      const s = normalizeMathUnicode(stripSerialPrefix(text), useLatex).toLowerCase();
+      const re = /([\^_]\([^()]+\)|[\^_][+-]?[a-z0-9]+|(?:(?<=^)|(?<=[\s(\[,=<>+\-*/×÷]))-\d+(?:\.\d+)?|\d+(?:\.\d+)?|<=|>=|!=|==|[<>≤≥≠=+*/×÷√°%∝≈→⇌∫∑()]|(?<=[\d\s(=<>+×÷*/^_])-(?=[\d\s(])|(?<![a-z])(?:sin|cos|tan|cot|sec|csc|log|ln)(?![a-z])|[θαβγλμπωδσερτφηνκψ])/gi;
+      const items = [];
+      let m;
+      while ((m = re.exec(s)) !== null) items.push(m[0].toLowerCase());
+      return items.join('|');
+    }
+
+    function _hasNegation(s) {
+      const t = ' ' + bnNorm(s) + ' ';
+      return ['নয়','নহে','ব্যতীত','ছাড়া','ভুল','অসত্য','মিথ্যা','নাই','নেই','not','except','incorrect','false','wrong'].some(w => t.includes(' ' + w.normalize('NFC') + ' '));
+    }
+
+    function _char3Grams(text) {
+      const s = normalizeMathUnicode(stripSerialPrefix(text)).toLowerCase().replace(/\s+/g, ' ').trim();
+      const chars = Array.from(s);
+      if (chars.length < 3) return s ? [s] : [];
+      const out = [];
+      for (let i = 0; i <= chars.length - 3; i++) out.push(chars[i] + chars[i+1] + chars[i+2]);
+      return out;
+    }
+
+    function _diceMultiset(a, b) {
+      if (!a.length || !b.length) return 0;
+      const ca = new Map(), cb = new Map();
+      for (const x of a) ca.set(x, (ca.get(x) || 0) + 1);
+      for (const x of b) cb.set(x, (cb.get(x) || 0) + 1);
+      let inter = 0;
+      ca.forEach((v, k) => { if (cb.has(k)) inter += Math.min(v, cb.get(k)); });
+      return (2 * inter) / (a.length + b.length);
+    }
+
+    function unifiedSimilarity(a, b) {
+      const na = bnNorm(a), nb = bnNorm(b);
+      if (!na || !nb) return 0;
+      if (na === nb) return 1;
+      const tokDice = _diceMultiset(na.split(' '), nb.split(' '));
+      const g3Dice = _diceMultiset(_char3Grams(a), _char3Grams(b));
+      return 0.5 * tokDice + 0.5 * g3Dice;
+    }
+
+    function _getAnswerText(q, useLatex = true) {
+      if (q.correct_index != null && Array.isArray(q.options) && q.options[q.correct_index] !== undefined) {
+        return normalizeMathUnicode(q.options[q.correct_index], useLatex).trim().toLowerCase();
+      }
+      return normalizeMathUnicode(q.answer || '', useLatex).trim().toLowerCase();
+    }
+
+    function _optionsTwistSig(q, useLatex = true) {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      return opts.map(o => extractOrderedTwistSig(o, useLatex)).sort().join('||');
+    }
+
+    function _optionsSetMatch(q1, q2) {
+      const o1 = (q1.options || []).map(x => bnNorm(x)).filter(Boolean);
+      const o2 = (q2.options || []).map(x => bnNorm(x)).filter(Boolean);
+      if (!o1.length || !o2.length) return true;
+      if (o1.length !== o2.length) return false;
+      if (_optionsTwistSig(q1) !== _optionsTwistSig(q2)) return false;
+      const so1 = [...o1].sort(), so2 = [...o2].sort();
+      if (so1.join('||') === so2.join('||')) return true;
+      if (so1.concat(so2).some(x => /\d/.test(x) || x.length < 8)) return false;
+      return _diceMultiset(so1, so2) >= 0.85;
+    }
+
+    function _optionsSimilarity(q1, q2) {
+      const o1 = (q1.options || []).map(x => bnNorm(x)).filter(Boolean).sort();
+      const o2 = (q2.options || []).map(x => bnNorm(x)).filter(Boolean).sort();
+      if (!o1.length || !o2.length) return 0;
+      return _diceMultiset(o1, o2);
+    }
+
+    function _safeFuzzyMatch(q1, q2, thresh = 0.78) {
+      const s1 = q1.question || '', s2 = q2.question || '';
+      if (extractOrderedTwistSig(s1) !== extractOrderedTwistSig(s2)) return false;
+      if (_hasNegation(s1) !== _hasNegation(s2)) return false;
+      if (!_optionsSetMatch(q1, q2)) return false;
+      if (!(q1.options && q1.options.length && q2.options && q2.options.length)) {
+        const a1 = bnNorm(_getAnswerText(q1)), a2 = bnNorm(_getAnswerText(q2));
+        if (a1 && a2 && a1 !== a2) return false;
+      }
+      const stemSim = unifiedSimilarity(s1, s2);
+      if (bnNorm(s1).length < 25 || bnNorm(s2).length < 25) {
+        const optSim = _optionsSimilarity(q1, q2);
+        if (optSim > 0) return (0.35 * stemSim + 0.65 * optSim) >= thresh;
+      }
+      return stemSim >= thresh;
+    }
+
+    function getStableHash(q) {
+      if (q.content_hash) return q.content_hash;
+      const optsNorm = (Array.isArray(q.options) ? q.options : []).map(o => bnNorm(o)).filter(Boolean).sort().join('||');
+      return fnv1a64(`${bnNorm(q.question || '')}::${extractOrderedTwistSig(q.question || '')}::${bnNorm(_getAnswerText(q))}::${optsNorm}::${_optionsTwistSig(q)}`);
+    }
+
+    function _legacyV1NormMath(text) {
+      if (!text) return '';
+      return String(text).normalize('NFC')
+        .replace(/[\u200b-\u200d\ufeff\u00ad]/g, '')
+        .replace(/[০-৯]/g, d => _BN_DIGITS_MAP[d] || d)
+        .replace(/[−–—]/g, '-')
+        .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g, m => '^' + Array.from(m).map(c => _SUP_MAP[c] || c).join(''))
+        .replace(/([₀₁₂₃₄₅₆₇₈₉₊₋]+)/g, m => '_' + Array.from(m).map(c => _SUB_MAP[c] || c).join(''));
+    }
+    function _legacyV1BnNorm(text) {
+      const s = _legacyV1NormMath(stripSerialPrefix(text)).trim().toLowerCase()
+        .replace(new RegExp('নিউটনীয়'.normalize('NFC'), 'g'), 'নিউটনিয়ান'.normalize('NFC'))
+        .replace(new RegExp('চৌম্বকত্ব'.normalize('NFC'), 'g'), 'চুম্বকত্ব'.normalize('NFC'))
+        .replace(/এবং/g, 'ও');
+      const m = s.match(/[\u0980-\u09ffa-z0-9\^_]+/gi);
+      return m ? m.join(' ') : '';
+    }
+    function _legacyV1TwistSig(text) {
+      const s = _legacyV1NormMath(stripSerialPrefix(text)).toLowerCase();
+      const re = /([\^_][+-]?\d+|(?:(?<=^)|(?<=[\s(\[,=<>+\-*/×÷]))-\d+(?:\.\d+)?|\d+(?:\.\d+)?|<=|>=|!=|==|[<>≤≥≠=+*/×÷√°%∝≈→⇌∫∑]|(?<=[\d\s(=<>+×÷*/^_])-(?=[\d\s(])|(?<![a-z])(?:sin|cos|tan|cot|sec|csc|log|ln)(?![a-z])|[θαβγλμπωδσερτφηνκψ])/gi;
+      const items = []; let m;
+      while ((m = re.exec(s)) !== null) items.push(m[0].toLowerCase());
+      return items.join('|');
+    }
+    function _legacyV1AnsText(q) {
+      if (q.correct_index != null && Array.isArray(q.options) && q.options[q.correct_index] !== undefined) {
+        return _legacyV1NormMath(q.options[q.correct_index]).trim().toLowerCase();
+      }
+      return _legacyV1NormMath(q.answer || '').trim().toLowerCase();
+    }
+    function getLegacyV1Hash(q) {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const optsNorm = opts.map(o => _legacyV1BnNorm(o)).filter(Boolean).sort().join('||');
+      const optsSig = opts.map(o => _legacyV1TwistSig(o)).sort().join('||');
+      return fnv1a64(`${_legacyV1BnNorm(q.question || '')}::${_legacyV1TwistSig(q.question || '')}::${_legacyV1BnNorm(_legacyV1AnsText(q))}::${optsNorm}::${optsSig}`);
+    }
+
+    function _extractYear4(q) {
+      const raw = normalizeMathUnicode((q.year || '') + ' ' + (q.source || ''));
+      const m4 = raw.match(/(20[0-3]\d|199\d)/);
+      if (m4) return parseInt(m4[1], 10);
+      const mr = raw.match(/(?:^|[^0-9])(\d{2})\s*-\s*(\d{2})(?:[^0-9]|$)/);
+      if (mr) { const yy = parseInt(mr[1], 10); return yy <= 35 ? 2000 + yy : 1900 + yy; }
+      const m2 = raw.match(/['’\-](\d{2})\b/);
+      if (m2) { const yy = parseInt(m2[1], 10); return yy <= 35 ? 2000 + yy : 1900 + yy; }
+      return 0;
+    }
+
+    function _extractUnitShift(q) {
+      const raw = normalizeMathUnicode((q.unit || '') + ' ' + (q.shift || '') + ' ' + (q.source || '')).toLowerCase();
+      const u = raw.match(/(?:unit|ইউনিট)\s*[-:]?\s*([a-z\u0980-\u09ff0-9]+)/);
+      const s = raw.match(/(?:shift|শিফট|সেট|set)\s*[-:]?\s*([a-z0-9]+)/);
+      return (u ? 'u:' + u[1] : '') + '|' + (s ? 's:' + s[1] : '');
+    }
+
     function deduplicateQuestions(questions) {
       const map = new Map();
       for (const q of questions) {
         const fp = getQuestionFingerprint(q);
+        const sh = getStableHash(q);
         if (!map.has(fp)) {
-          map.set(fp, { ...q, _fp: fp, _repeatCount: 1, _sources: new Set(q.source ? [String(q.source)] : []) });
+          map.set(fp, {
+            ...q, _fp: fp, _stableHash: sh,
+            _repeatCount: Math.max(1, q.guide_merge_count || 1),
+            _guidesSet: new Set(Array.isArray(q.guides) ? q.guides : (q._guideName ? [q._guideName] : [])),
+            _examVarsities: new Set(Array.isArray(q._examSittings) && q._examSittings.length ? q._examSittings.map(s => `${s.varsity || ''}:${s.year || 0}:${s.unit || ''}`) : (q.varsity ? [`${q.varsity}:${_extractYear4(q)}:${_extractUnitShift(q)}`] : [])),
+            _sources: new Set(Array.isArray(q.sources) ? q.sources : (q.source ? [String(q.source)] : []))
+          });
         } else {
           const ex = map.get(fp);
-          ex._repeatCount++;
+          ex._repeatCount += Math.max(1, q.guide_merge_count || 1);
+          if (Array.isArray(q.guides)) q.guides.forEach(g => ex._guidesSet.add(String(g)));
+          else if (q._guideName) ex._guidesSet.add(String(q._guideName));
+          if (Array.isArray(q._examSittings) && q._examSittings.length) q._examSittings.forEach(s => ex._examVarsities.add(`${s.varsity || ''}:${s.year || 0}:${s.unit || ''}`));
+          else if (q.varsity) ex._examVarsities.add(`${q.varsity}:${_extractYear4(q)}:${_extractUnitShift(q)}`);
           if (q.source) ex._sources.add(String(q.source));
+          if (Array.isArray(q.sources)) q.sources.forEach(s => ex._sources.add(String(s)));
           if (_qRichness(q) > _qRichness(ex)) {
-            const rc = ex._repeatCount, srcs = ex._sources;
-            Object.assign(ex, q, { _fp: fp, _repeatCount: rc, _sources: srcs });
+            const rc = ex._repeatCount, srcs = ex._sources, ev = ex._examVarsities, gs = ex._guidesSet;
+            Object.assign(ex, q, { _fp: fp, _stableHash: sh, _repeatCount: rc, _sources: srcs, _examVarsities: ev, _guidesSet: gs });
           }
         }
       }
-      return [...map.values()].map(q => {
+      const buckets = new Map();
+      for (const q of map.values()) {
+        const yr = _extractYear4(q);
+        const srcGuard = yr === 0 ? bnNorm(q.source || '') : '';
+        const bk = `${_bnKey(q.subject || '')}::${_bnKey(q.varsity || 'Practice')}::${yr}::${_extractUnitShift(q)}::${srcGuard}`;
+        if (!buckets.has(bk)) buckets.set(bk, { list: [], idx: new Map() });
+        const bObj = buckets.get(bk);
+        const grams = new Set(_char3Grams(q.question || ''));
+        let cands;
+        if (bObj.list.length <= 25) cands = bObj.list.map((_, i) => i);
+        else {
+          const hits = new Map();
+          grams.forEach(g => { const s = bObj.idx.get(g); if (s) s.forEach(i => hits.set(i, (hits.get(i) || 0) + 1)); });
+          const minH = Math.max(1, Math.floor(grams.size * 0.25));
+          cands = [...hits.entries()].filter(([, c]) => c >= minH).map(([i]) => i);
+        }
+        let merged = false;
+        for (const i of cands) {
+          const ex = bObj.list[i];
+          if (_safeFuzzyMatch(ex, q, 0.78)) {
+            ex._repeatCount += q._repeatCount;
+            q._guidesSet.forEach(g => ex._guidesSet.add(g));
+            q._sources.forEach(s => ex._sources.add(s));
+            q._examVarsities.forEach(v => ex._examVarsities.add(v));
+            if (_qRichness(q) > _qRichness(ex)) {
+              const rc = ex._repeatCount, srcs = ex._sources, ev = ex._examVarsities, gs = ex._guidesSet, fp = ex._fp, sh = ex._stableHash;
+              Object.assign(ex, q, { _fp: fp, _stableHash: sh, _repeatCount: rc, _sources: srcs, _examVarsities: ev, _guidesSet: gs });
+            }
+            merged = true;
+            break;
+          }
+        }
+        if (!merged) {
+          const ni = bObj.list.length;
+          bObj.list.push(q);
+          grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+        }
+      }
+      const outList = [];
+      buckets.forEach(bObj => bObj.list.forEach(q => {
         const out = { ...q };
+        if (out._guidesSet && out._guidesSet.size > 0) out.guides = [...out._guidesSet];
+        out._guideCount = out._guidesSet && out._guidesSet.size > 0 ? out._guidesSet.size : Math.max(out.guide_merge_count || 1, 1);
+        out._examSittings = out._examVarsities && out._examVarsities.size > 0
+          ? [...out._examVarsities].map(s => { const p = s.split(':'); return { varsity: p[0] || '', year: parseInt(p[1], 10) || 0, unit: p.slice(2).join(':') || '' }; })
+          : [];
+        out._examCount = out._examVarsities ? out._examVarsities.size : 1;
         if (out._sources && out._sources.size > 1) out.source = [...out._sources].join(', ');
-        delete out._sources;
-        return out;
-      });
+        delete out._guidesSet; delete out._sources; delete out._examVarsities;
+        outList.push(out);
+      }));
+      return outList;
     }
 
     // ==========================================
-    // LOCAL STORAGE HELPERS (PROG, BOOKMARKS, DAILY)
+    // LOCAL STORAGE HELPERS (LOCAL DATE, MIGRATION, LEITNER, LIGHTWEIGHT BOOKMARKS)
     // ==========================================
-    function loadProgressMap() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PROG) || '{}'); } catch { return {}; }
+    const STORAGE_KEY_EXAM_DATE = 'qb_master_exam_date_v1';
+    const LEITNER_BOXES = [1, 2, 4, 8, 15];
+
+    function _localDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
+
+    function _addLocalDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return _localDateStr(d);
+    }
+
+    function _daysUntilExam() {
+      const raw = _memState.examDate;
+      if (!raw) return 90;
+      const diff = Math.ceil((new Date(raw + 'T00:00:00') - new Date(_localDateStr() + 'T00:00:00')) / 86400000);
+      return Math.max(1, diff);
+    }
+
+    function _migrateProgressMap(rawMap, persist = true) {
+      let changed = false;
+      const out = {};
+      for (const [k, val] of Object.entries(rawMap || {})) {
+        if (typeof val === 'string') {
+          changed = true;
+          out[k] = {
+            status: val, box: val === 'wrong' ? 1 : 0,
+            due: val === 'wrong' ? _addLocalDays(1) : null,
+            wrongCount: val === 'wrong' ? 1 : 0,
+            lastSeen: _localDateStr(), misconception: false, retired: val === 'correct'
+          };
+        } else if (val && typeof val === 'object') {
+          out[k] = val;
+        }
+      }
+      if (changed && persist && !_memState.migrated) { try { localStorage.setItem(STORAGE_KEY_PROG, JSON.stringify(out)); } catch {} }
+      return out;
+    }
+
+    function loadProgressMap() {
+      if (_memState.migrated || Object.keys(_memState.progress).length) return _memState.progress;
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_PROG) || '{}');
+        _memState.progress = _migrateProgressMap(raw, false);
+        return _memState.progress;
+      } catch { return {}; }
+    }
+
+    function getProgEntry(prog, q) {
+      const sh = q._stableHash || getStableHash(q);
+      if (prog[sh]) return prog[sh];
+      if (Array.isArray(q.hash_aliases)) {
+        for (const al of q.hash_aliases) {
+          if (prog[al]) {
+            prog[sh] = prog[al];
+            delete prog[al];
+            scheduleUserStateFlush(false, 'progress');
+            return prog[sh];
+          }
+        }
+      }
+      const v1 = getLegacyV1Hash(q);
+      if (prog[v1]) {
+        prog[sh] = prog[v1];
+        delete prog[v1];
+        scheduleUserStateFlush(false, 'progress');
+        return prog[sh];
+      }
+      const fp = q._fp || getQuestionFingerprint(q);
+      if (prog[fp]) {
+        prog[sh] = prog[fp];
+        delete prog[fp];
+        scheduleUserStateFlush(false, 'progress');
+        return prog[sh];
+      }
+      return null;
+    }
+
+    function getProgStatus(prog, q) {
+      const e = getProgEntry(prog, q);
+      return e ? e.status : null;
+    }
+
     function saveProgressEntries(pairs) {
       const map = loadProgressMap();
-      for (const [q, status] of pairs) {
+      const today = _localDateStr();
+      const daysLeft = _daysUntilExam();
+      const maxInterval = Math.max(1, Math.floor(daysLeft * 0.3));
+
+      for (const item of pairs) {
+        const q = item[0], status = item[1];
+        const meta = item[2] || {};
+        logAttemptRecord(q, status === 'correct', meta.conf, meta.sec);
+        if (q.answer_conflict) continue;
+        const sh = q._stableHash || getStableHash(q);
         const fp = q._fp || getQuestionFingerprint(q);
-        map[fp] = status;
+        const prev = map[sh] || map[fp] || { status, box: 0, due: null, wrongCount: 0, lastSeen: today, misconception: false, retired: false };
+        const isSlow = (meta.sec || 0) > 45;
+        const conf = meta.conf || null;
+
+        let box = prev.box || 0;
+        let wrongCount = prev.wrongCount || 0;
+        let misconception = prev.misconception || false;
+        let retired = prev.retired || false;
+        let due = prev.due || null;
+
+        if (status === 'wrong') {
+          wrongCount += 1;
+          box = 1;
+          retired = false;
+          if (conf === 'sure') misconception = true;
+          const iv = Math.min(LEITNER_BOXES[0], maxInterval);
+          due = _addLocalDays(iv);
+        } else {
+          if (conf === 'guess') {
+            box = Math.max(1, box);
+            retired = false;
+            const iv = Math.min(LEITNER_BOXES[Math.min(box - 1, LEITNER_BOXES.length - 1)], maxInterval);
+            due = _addLocalDays(iv);
+          } else if (isSlow || box > 0) {
+            if (box >= 5 && conf !== 'guess' && !isSlow) {
+              retired = true; due = null;
+            } else {
+              box = Math.min(5, box + 1);
+              const iv = Math.min(LEITNER_BOXES[box - 1], maxInterval);
+              due = _addLocalDays(iv);
+              retired = false;
+            }
+          } else {
+            retired = true; due = null;
+          }
+        }
+        map[sh] = { status, box, due, wrongCount, lastSeen: today, misconception, retired, leech: wrongCount >= 4 };
+        if (fp !== sh && map[fp]) delete map[fp];
       }
-      try { localStorage.setItem(STORAGE_KEY_PROG, JSON.stringify(map)); } catch {}
+      _memState.progress = map;
+      scheduleUserStateFlush(state.examMode === 'practice', 'progress');
     }
 
-    function loadBookmarks() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_BM) || '{}'); } catch { return {}; }
+    function getDueLeitnerQuestions(pool, dailyCap = 50) {
+      const prog = loadProgressMap();
+      const today = _localDateStr();
+      const due = [];
+      for (const q of pool) {
+        const e = getProgEntry(prog, q);
+        if (e && !e.retired && e.due && e.due <= today) due.push({ q, e });
+      }
+      due.sort((a, b) => (b.e.wrongCount || 0) - (a.e.wrongCount || 0));
+      return due.slice(0, dailyCap).map(x => x.q);
+    }
+
+    function loadBookmarks() { return _memState.bookmarks; }
+    function _stripImagesForStorage(q) {
+      const c = { ...q };
+      delete c.image; delete c.solve_image;
+      return c;
     }
     function toggleBookmark(q) {
       const bms = loadBookmarks();
@@ -1845,34 +2408,34 @@
         delete bms[fp];
         showToast('দাগানো তালিকা থেকে সরানো হয়েছে');
       } else {
-        bms[fp] = { ...q, _fp: fp };
+        bms[fp] = { ..._stripImagesForStorage(q), _fp: fp, _stableHash: getStableHash(q) };
         showToast('প্রশ্নটি দাগানো হয়েছে 🔖');
       }
-      try { localStorage.setItem(STORAGE_KEY_BM, JSON.stringify(bms)); } catch {}
+      _memState.bookmarks = bms; scheduleUserStateFlush(false, 'bookmarks');
       return !!bms[fp];
     }
 
     function recordDailyActivity(solvedCount, correctCount) {
       if (!solvedCount) return;
-      const today = new Date().toISOString().slice(0, 10);
-      let daily = {};
-      try { daily = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}'); } catch {}
+      const today = _localDateStr();
+      const daily = _memState.daily;
       if (!daily[today]) daily[today] = { solved: 0, correct: 0, points: 0 };
       daily[today].solved += solvedCount;
       daily[today].correct += correctCount;
       daily[today].points += correctCount * 10 + (solvedCount - correctCount) * 2;
-      try { localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify(daily)); } catch {}
+      scheduleUserStateFlush(state.examMode === 'practice', 'daily');
     }
 
     function computeStreakAndPoints() {
-      let daily = {};
-      try { daily = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}'); } catch {}
+      const daily = _memState.daily;
       let points = 0;
       Object.values(daily).forEach(d => { points += d.points || 0; });
       let streak = 0;
       const cur = new Date();
       for (let i = 0; i < 365; i++) {
-        const dStr = new Date(cur.getTime() - i * 86400000).toISOString().slice(0, 10);
+        const d = new Date(cur.getTime());
+        d.setDate(cur.getDate() - i);
+        const dStr = _localDateStr(d);
         if (daily[dStr] && daily[dStr].solved > 0) streak++;
         else if (i > 0) break;
       }
@@ -1897,14 +2460,158 @@
     // ==========================================
     // INDEXED DB (QBQuizDB_v2)
     // ==========================================
+    const USER_STATE_STORE = 'user_state';
+    const ATTEMPTS_STORE = 'attempts';
+    const _memState = { progress: {}, bookmarks: {}, daily: {}, history: [], examDate: '', customPresets: {}, syllabusYear: 2021, migrated: false };
+    const _dirtyKeys = new Set();
+    let _flushTimer = null;
+
+    function _stateChecksum(obj) {
+      return fnv1a32(JSON.stringify(obj));
+    }
+
+    function _idbPutUserState(key, val) {
+      if (!state.db) return Promise.resolve();
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(USER_STATE_STORE, 'readwrite');
+        tx.objectStore(USER_STATE_STORE).put({ key, val });
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    function _idbGetAllUserState() {
+      if (!state.db) return Promise.resolve({});
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(USER_STATE_STORE, 'readonly');
+        const req = tx.objectStore(USER_STATE_STORE).getAll();
+        req.onsuccess = () => {
+          const out = {};
+          (req.result || []).forEach(r => { out[r.key] = r.val; });
+          res(out);
+        };
+        req.onerror = () => rej(req.error);
+      });
+    }
+
+    function flushUserStateNow(forceAll = false) {
+      if (_flushTimer) { clearTimeout(_flushTimer); _flushTimer = null; }
+      if (!state.db) return Promise.resolve();
+      const keysToWrite = forceAll ? ['progress', 'bookmarks', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear', 'migrated'] : [..._dirtyKeys];
+      if (!keysToWrite.length) return Promise.resolve();
+      _dirtyKeys.clear();
+      return new Promise(res => {
+        try {
+          const tx = state.db.transaction(USER_STATE_STORE, 'readwrite');
+          const st = tx.objectStore(USER_STATE_STORE);
+          keysToWrite.forEach(k => st.put({ key: k, val: _memState[k] }));
+          const restoreDirty = () => { keysToWrite.forEach(k => { if (k !== 'migrated') _dirtyKeys.add(k); }); res(); };
+          tx.oncomplete = () => res();
+          tx.onerror = restoreDirty;
+          tx.onabort = restoreDirty;
+        } catch {
+          keysToWrite.forEach(k => { if (k !== 'migrated') _dirtyKeys.add(k); });
+          res();
+        }
+      });
+    }
+
+    function scheduleUserStateFlush(immediate = false, key = null) {
+      if (key) _dirtyKeys.add(key);
+      else ['progress', 'bookmarks', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear'].forEach(k => _dirtyKeys.add(k));
+      if (immediate) return flushUserStateNow(false);
+      if (_flushTimer) clearTimeout(_flushTimer);
+      _flushTimer = setTimeout(() => { flushUserStateNow(false); }, 250);
+    }
+
+    function logAttemptRecord(q, ok, conf, sec) {
+      if (!state.db || !state.db.objectStoreNames.contains(ATTEMPTS_STORE)) return;
+      try {
+        const tx = state.db.transaction(ATTEMPTS_STORE, 'readwrite');
+        const st = tx.objectStore(ATTEMPTS_STORE);
+        const optsCount = Array.isArray(q.options) && q.options.length > 1 ? q.options.length : 4;
+        const _parsedCfgNeg = parseFloat($('cfg-negative')?.value);
+        const negVal = (state.examMode === 'exam' && Number.isFinite(state.negMark)) ? state.negMark : (Number.isFinite(_parsedCfgNeg) ? _parsedCfgNeg : 0.25);
+        st.add({ hash: getStableHash(q), ts: Date.now(), ok: Boolean(ok), conf: conf || null, sec: sec || 0, opts: optsCount, neg: negVal });
+        const cntReq = st.count();
+        cntReq.onsuccess = () => {
+          if (cntReq.result > 20000) {
+            const cur = st.openCursor();
+            let del = cntReq.result - 20000;
+            cur.onsuccess = e => {
+              const c = e.target.result;
+              if (c && del-- > 0) { c.delete(); c.continue(); }
+            };
+          }
+        };
+      } catch {}
+    }
+
+    async function _loadAndMigrateUserState() {
+      const idbData = await _idbGetAllUserState();
+      if (idbData.migrated === true) {
+        _memState.progress = idbData.progress || {};
+        _memState.bookmarks = idbData.bookmarks || {};
+        _memState.daily = idbData.daily || {};
+        _memState.history = idbData.history || [];
+        _memState.examDate = idbData.examDate || '';
+        _memState.customPresets = idbData.customPresets || {};
+        _memState.syllabusYear = Number(idbData.syllabusYear) || 2021;
+        _memState.migrated = true;
+        return;
+      }
+      // Idempotent migration from localStorage -> IndexedDB (retaining localStorage copy for 1 release)
+      let lsProg = {};
+      try { lsProg = _migrateProgressMap(JSON.parse(localStorage.getItem(STORAGE_KEY_PROG) || '{}'), false); } catch {}
+      let lsBm = {};
+      try { lsBm = JSON.parse(localStorage.getItem(STORAGE_KEY_BM) || '{}'); } catch {}
+      let lsDaily = {};
+      try { lsDaily = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}'); } catch {}
+      let lsHist = [];
+      try { lsHist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]'); } catch {}
+      const lsExamDate = localStorage.getItem(STORAGE_KEY_EXAM_DATE) || '';
+
+      _memState.progress = lsProg;
+      _memState.bookmarks = lsBm;
+      _memState.daily = lsDaily;
+      _memState.history = lsHist;
+      _memState.examDate = lsExamDate;
+      _memState.customPresets = _memState.customPresets || {};
+      _memState.syllabusYear = Number(_memState.syllabusYear) || 2021;
+      await flushUserStateNow(true);
+
+      // Verify all 5 stores (count & checksum) before setting migrated=true
+      const verify = await _idbGetAllUserState();
+      const okProg = Object.keys(verify.progress || {}).length === Object.keys(lsProg).length && _stateChecksum(verify.progress || {}) === _stateChecksum(lsProg);
+      const okBm = Object.keys(verify.bookmarks || {}).length === Object.keys(lsBm).length && _stateChecksum(verify.bookmarks || {}) === _stateChecksum(lsBm);
+      const okDaily = Object.keys(verify.daily || {}).length === Object.keys(lsDaily).length && _stateChecksum(verify.daily || {}) === _stateChecksum(lsDaily);
+      const okHist = (verify.history || []).length === lsHist.length && _stateChecksum(verify.history || []) === _stateChecksum(lsHist);
+      const okDate = (verify.examDate || '') === lsExamDate;
+      if (okProg && okBm && okDaily && okHist && okDate) {
+        _memState.migrated = true;
+        await _idbPutUserState('migrated', true);
+      }
+    }
+
     function initDB() {
       return new Promise((res, rej) => {
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, 2);
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(USER_STATE_STORE)) db.createObjectStore(USER_STATE_STORE, { keyPath: 'key' });
+          if (!db.objectStoreNames.contains(ATTEMPTS_STORE)) {
+            const att = db.createObjectStore(ATTEMPTS_STORE, { keyPath: 'id', autoIncrement: true });
+            att.createIndex('ts', 'ts', { unique: false });
+            att.createIndex('hash', 'hash', { unique: false });
+          }
         };
-        req.onsuccess = e => { state.db = e.target.result; res(); };
+        req.onblocked = () => showToast('অন্য ট্যাবে অ্যাপ খোলা থাকলে বন্ধ করুন');
+        req.onsuccess = async e => {
+          state.db = e.target.result;
+          try { await _loadAndMigrateUserState(); } catch {}
+          res();
+        };
         req.onerror = () => rej(req.error);
       });
     }
@@ -1971,7 +2678,17 @@
           solve_image: q.solve_image || null,
           has_figure: Boolean(q.has_figure || q.image),
           pdf_page_range: q.pdf_page_range || null,
-          practice_track: q.practice_track || null
+          practice_track: q.practice_track || null,
+          topic_orig: q.topic_orig || null,
+          topic_auto_tagged: Boolean(q.topic_auto_tagged),
+          guides: Array.isArray(q.guides) ? q.guides : null,
+          sources: Array.isArray(q.sources) ? q.sources : null,
+          guide_merge_count: q.guide_merge_count ? Number(q.guide_merge_count) : 1,
+          content_hash: q.content_hash || null,
+          hash_version: q.hash_version || 1,
+          hash_aliases: Array.isArray(q.hash_aliases) ? q.hash_aliases : null,
+          answer_conflict: Boolean(q.answer_conflict),
+          answer_votes: q.answer_votes || null
         };
       }).filter(q => q.question);
 
@@ -2054,12 +2771,15 @@
       return maxYr;
     }
 
-    function _questionPriorityScore(q) {
+    function _questionPriorityScore(q, prog) {
       const yr = _parseRecentYearScore(q);
       const recency = Math.max(0, yr - 2005) * 0.45;
       const srcTags = q.source ? String(q.source).split(',').filter(x => x.trim()).length : 1;
-      const repeats = Math.max(q._repeatCount || 1, srcTags);
-      return recency + (repeats - 1) * 3.5 + (q.explanation ? 0.8 : 0) + Math.random() * 5.0;
+      const repeats = q._examCount || 1;
+      const pe = prog ? getProgEntry(prog, q) : null;
+      const unseenBonus = !pe ? 3.0 : 0;
+      const wrongBonus = pe && pe.status === 'wrong' ? 6.0 : 0;
+      return recency + (repeats - 1) * 3.5 + (q.explanation ? 0.8 : 0) + unseenBonus + wrongBonus + Math.random() * 4.0;
     }
 
     function _getTier(q) {
@@ -2070,6 +2790,7 @@
 
     function pickBalancedQuestions(pool, limit) {
       if (pool.length <= limit) return [...pool];
+      const prog = loadProgressMap();
       const qb = getActiveExamQB();
       const bookTopicCounts = {};
       const bas = qb && qb.bookAnalysis ? qb.bookAnalysis : (state.qbs.flatMap(x => x.bookAnalysis || []));
@@ -2080,19 +2801,38 @@
       });
 
       const topicMap = new Map();
+      const topicAcc = new Map();
       for (const q of pool) {
         const t = q.topic || 'General';
-        if (!topicMap.has(t)) topicMap.set(t, { hard: [], standard: [], easy: [], total: 0 });
+        if (!topicMap.has(t)) {
+          topicMap.set(t, { hard: [], standard: [], easy: [], total: 0 });
+          topicAcc.set(t, { ok: 0, att: 0 });
+        }
         const b = topicMap.get(t);
         b[_getTier(q)].push(q);
         b.total++;
+        const pe = getProgEntry(prog, q);
+        if (pe) {
+          const ta = topicAcc.get(t);
+          ta.att++;
+          if (pe.status === 'correct') ta.ok++;
+        }
       }
       for (const b of topicMap.values()) {
-        ['hard', 'standard', 'easy'].forEach(t => b[t].sort((a, c) => _questionPriorityScore(c) - _questionPriorityScore(a)));
+        ['hard', 'standard', 'easy'].forEach(t => {
+          b[t] = b[t]
+            .map(q => ({ q, sc: _questionPriorityScore(q, prog) }))
+            .sort((a, c) => c.sc - a.sc)
+            .map(x => x.q);
+        });
       }
-      const topics = [...topicMap.entries()].map(([name, b]) => ({
-        name, b, weight: Math.sqrt(Math.max(b.total, bookTopicCounts[name] || 0))
-      })).sort((a, b) => (b.weight + Math.random() * 1.5) - (a.weight + Math.random() * 1.5));
+      const topics = [...topicMap.entries()].map(([name, b]) => {
+        const ta = topicAcc.get(name) || { ok: 0, att: 0 };
+        const smoothedAcc = (ta.ok + 1) / (ta.att + 2);
+        const hy = Math.sqrt(Math.max(b.total, bookTopicCounts[name] || 0));
+        const weaknessW = hy * (1.15 - smoothedAcc);
+        return { name, b, weight: weaknessW, sortKey: weaknessW + Math.random() * 1.5 };
+      }).sort((a, b) => b.sortKey - a.sortKey);
 
       const totalW = topics.reduce((acc, t) => acc + t.weight, 0) || 1;
       const quotas = topics.map(t => Math.max(1, Math.round((t.weight / totalW) * limit)));
@@ -2181,7 +2921,7 @@
     // ==========================================
     function getAllDedupedQuestions() {
       if (!state._dedupAllCache) {
-        const qs = deduplicateQuestions(state.qbs.flatMap(q => q.questions));
+        const qs = deduplicateQuestions(state.qbs.flatMap(b => b.questions.map(q => ({ ...q, _guideName: b.name || b.id }))));
         normalizeTopicsForQB(qs, state.qbs.flatMap(q => q.bookAnalysis || []));
         state._dedupAllCache = qs;
       }
@@ -2194,7 +2934,7 @@
       const bms = loadBookmarks();
       let seen = 0, correct = 0, wrong = 0;
       allQs.forEach(q => {
-        const st = prog[q._fp || getQuestionFingerprint(q)];
+        const st = getProgStatus(prog, q);
         if (st) { seen++; if (st === 'correct') correct++; else if (st === 'wrong') wrong++; }
       });
       const acc = seen > 0 ? Math.round((correct / seen) * 100) : 0;
@@ -2207,6 +2947,8 @@
       $('home-solved-qs').textContent = seen;
       $('home-acc-pct').textContent = `${acc}%`;
 
+      const dueLeitner = getDueLeitnerQuestions(allQs, 50);
+      if ($('qa-leitner-count')) $('qa-leitner-count').textContent = `${dueLeitner.length}টি বাকি`;
       $('qa-wrong-count').textContent = `${wrong}টি ভুল প্রশ্ন`;
       $('qa-bm-count').textContent = `${Object.keys(bms).length}টি সেভ করা`;
       $('qa-bank-count').textContent = `${state.qbs.length}টি বই যুক্ত`;
@@ -2227,9 +2969,14 @@
       if (!pool.length) return showToast('আগে প্রশ্নব্যাংক JSON ইমপোর্ট করুন');
       startExam(pickBalancedQuestions(pool, Math.min(25, pool.length)), 'Smart Balanced Mix', 'exam');
     });
+    $('qa-leitner-rev').addEventListener('click', () => {
+      const due = getDueLeitnerQuestions(getAllDedupedQuestions(), 50);
+      if (!due.length) return showToast('আজকের সব রিভিউ শেষ! 🎉');
+      startExam(due, 'আজকের Leitner রিভিউ', 'practice');
+    });
     $('qa-wrong-rev').addEventListener('click', () => {
       const prog = loadProgressMap();
-      const wrongPool = getAllDedupedQuestions().filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong');
+      const wrongPool = getAllDedupedQuestions().filter(q => getProgStatus(prog, q) === 'wrong');
       if (!wrongPool.length) return showToast('কোনো ভুল প্রশ্ন নেই!');
       startExam(wrongPool.slice(0, 30), 'পূর্বের ভুল রিভিশন', 'practice');
     });
@@ -2673,7 +3420,7 @@
         if (yr !== 'all' && q.year !== yr) return false;
         if (tp !== 'all' && q.type !== tp) return false;
         if (stF !== 'all') {
-          const st = prog[q._fp || getQuestionFingerprint(q)];
+          const st = getProgStatus(prog, q);
           if (stF === 'unseen' && st) return false;
           if (stF === 'wrong' && st !== 'wrong') return false;
           if (stF === 'seen' && !st) return false;
@@ -2807,10 +3554,17 @@
       $('btn-bookmark-q').style.background = isBm ? 'var(--warn-soft)' : 'var(--surface-2)';
       $('btn-bookmark-q').style.borderColor = isBm ? 'var(--warn)' : 'var(--border)';
 
+      const progNow = loadProgressMap();
+      const peNow = getProgEntry(progNow, q);
       let meta = `<span class="badge ${q.type === 'mcq' ? 'badge-primary' : 'badge-warn'}">${q.type.toUpperCase()}</span>`;
       if (q.varsity) meta += `<span class="badge">${escapeHtml(q.varsity)}</span>`;
       if (q.source && q.source !== q.varsity) meta += `<span class="badge">${escapeHtml(q.source)}</span>`;
       if (q.topic) meta += `<span class="badge">${escapeHtml(q.topic)}</span>`;
+      const gCnt = q._guideCount || q.guide_merge_count || (Array.isArray(q.guides) ? q.guides.length : 1);
+      if (gCnt > 1) meta += `<span class="badge">${gCnt} গাইডে ছাপা</span>`;
+      if ((q._examCount || 1) > 1) meta += `<span class="badge badge-primary">${q._examCount} বার পরীক্ষায়</span>`;
+      if (q.answer_conflict) meta += `<span class="badge badge-warn">⚠️ কী বিতর্কিত</span>`;
+      if (peNow && peNow.misconception) meta += `<span class="badge badge-warn">ভুল ধারণা</span>`;
       $('q-meta').innerHTML = meta;
       $('q-text').textContent = `${state.currentIdx + 1}. ${q.question}`;
 
@@ -2822,6 +3576,30 @@
         body.appendChild(img);
       }
 
+      state._qShownAt = Date.now();
+      if (!state.qMeta) state.qMeta = {};
+      if (peNow && peNow.leech && q.explanation) {
+        const leechBox = document.createElement('div');
+        leechBox.className = 'explanation-box';
+        leechBox.style.marginBottom = '10px';
+        leechBox.textContent = '⚠️ বারবার ভুল হওয়া প্রশ্ন (আগে ব্যাখ্যা দেখুন): ' + q.explanation;
+        body.appendChild(leechBox);
+      }
+      const trackConf = $('cfg-confidence') && $('cfg-confidence').checked;
+      if (trackConf && q.type === 'mcq') {
+        const curC = (state.qMeta[state.currentIdx] || {}).conf || null;
+        const cBar = document.createElement('div');
+        cBar.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;';
+        cBar.innerHTML = `
+          <button type="button" class="btn btn-sm ${curC === 'sure' ? 'btn-primary' : 'btn-outline'}" data-c="sure">✓ Sure</button>
+          <button type="button" class="btn btn-sm ${curC === 'guess' ? 'btn-primary' : 'btn-outline'}" data-c="guess">🎲 Guess</button>
+        `;
+        cBar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          state.qMeta[state.currentIdx] = { ...(state.qMeta[state.currentIdx] || {}), conf: b.dataset.c };
+          renderQuestion();
+        }));
+        body.appendChild(cBar);
+      }
       const isPractice = state.examMode === 'practice';
       const userAns = state.answers[state.currentIdx];
       const hasAnswered = userAns !== undefined;
@@ -2846,7 +3624,9 @@
               state.answers[state.currentIdx] = i;
               if (isPractice && q.correct_index !== null && q.correct_index !== undefined) {
                 const isOk = i === q.correct_index;
-                saveProgressEntries([[q, isOk ? 'correct' : 'wrong']]);
+                const secSpent = state._qShownAt ? Math.round((Date.now() - state._qShownAt) / 1000) : 0;
+                const qm = { ...(state.qMeta && state.qMeta[state.currentIdx] ? state.qMeta[state.currentIdx] : {}), sec: secSpent };
+                saveProgressEntries([[q, isOk ? 'correct' : 'wrong', qm]]);
                 recordDailyActivity(1, isOk ? 1 : 0);
               }
             }
@@ -2933,10 +3713,11 @@
         const ans = state.answers[idx];
         let status = 'skipped';
         if (q.type === 'mcq') {
+          if (q.answer_conflict) { status = 'skipped'; skipped++; return { q, userAns: ans, status }; }
           mcqTotal++;
           if (ans === undefined) skipped++;
-          else if (q.correct_index !== null && ans === q.correct_index) { correct++; status = 'correct'; progPairs.push([q, 'correct']); }
-          else if (q.correct_index !== null) { wrong++; status = 'wrong'; wrongQs.push(q); progPairs.push([q, 'wrong']); }
+          else if (q.correct_index !== null && ans === q.correct_index) { correct++; status = 'correct'; progPairs.push([q, 'correct', (state.qMeta && state.qMeta[idx]) || {}]); }
+          else if (q.correct_index !== null) { wrong++; status = 'wrong'; wrongQs.push(q); progPairs.push([q, 'wrong', (state.qMeta && state.qMeta[idx]) || {}]); }
         } else if (ans === 'done') status = 'correct';
         return { q, userAns: ans, status };
       });
@@ -2955,9 +3736,9 @@
       $('res-pct').textContent = `${pct}%`;
 
       if (state.examMode === 'exam' && mcqTotal > 0) {
-        const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
-        hist.unshift({ title: state.examTitle, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), score: Number(net.toFixed(2)), total: mcqTotal, pct, wrongQs });
-        localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(hist.slice(0, 30)));
+        _memState.history.unshift({ title: state.examTitle, date: _localDateStr(), score: Number(net.toFixed(2)), total: mcqTotal, pct, wrongQs: wrongQs.map(_stripImagesForStorage) });
+        _memState.history = _memState.history.slice(0, 30);
+        scheduleUserStateFlush(true, 'history');
       }
 
       $('btn-retake-wrong').disabled = wrongQs.length === 0;
@@ -3040,7 +3821,7 @@
         `;
       } else if (state.histTab === 'wrong') {
         const prog = loadProgressMap();
-        const wrongs = allQs.filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
+        const wrongs = allQs.filter(q => getProgStatus(prog, q) === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
         if (!wrongs.length) {
           cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎉</div><div>কোনো পূর্বের ভুল প্রশ্ন নেই!</div></div>';
           return;
@@ -3055,7 +3836,7 @@
           `).join('')}
         `;
       } else {
-        const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+        const hist = _memState.history;
         if (!hist.length) {
           cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>এখনো কোনো পরীক্ষার হিস্ট্রি নেই</div></div>';
           return;
@@ -3079,21 +3860,266 @@
     };
     window.practiceWrongs = () => {
       const prog = loadProgressMap();
-      const wrongs = getAllDedupedQuestions().filter(q => prog[q._fp || getQuestionFingerprint(q)] === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
+      const wrongs = getAllDedupedQuestions().filter(q => getProgStatus(prog, q) === 'wrong' && (state.histSubject === 'all' || q.subject === state.histSubject));
       if (wrongs.length) startExam(wrongs.slice(0, 30), 'পূর্বের ভুল', 'exam');
     };
     window.retakeHist = idx => {
-      const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+      const hist = _memState.history;
       if (hist[idx] && hist[idx].wrongQs) startExam(hist[idx].wrongQs, 'ভুল রিভিশন', 'exam');
     };
 
     // ==========================================
     // TAB 5: PROGRESS & ANALYTICS
     // ==========================================
+    
+    const _DEFAULT_PRESETS = [
+      { id: 'du_ka', name: 'ঢাকা বিশ্ববিদ্যালয় (ক ইউনিট)', track: 'varsity', count: 60, time_min: 45, neg: 0.25, options: 4, source_url: 'https://admission.eis.du.ac.bd/', verified_on: null, verified: false, note: '৬০ MCQ (৪৫ মিনিট) + ৪০ লিখিত; ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)' },
+      { id: 'du_kha', name: 'ঢাকা বিশ্ববিদ্যালয় (খ ইউনিট)', track: 'varsity', count: 60, time_min: 45, neg: 0.25, options: 4, source_url: 'https://admission.eis.du.ac.bd/', verified_on: null, verified: false, note: '৬০ MCQ (৪৫ মিনিট) + ৪০ লিখিত; ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)' },
+      { id: 'buet_ug', name: 'বুয়েট (স্নাতক ২০২৬-২৭ অনুশীলন)', track: 'engineering', count: 40, time_min: 60, neg: 0.25, options: 4, source_url: 'https://www.buet.ac.bd/', verified_on: null, verified: false, note: '২০২৬-২৭ বিজ্ঞপ্তি অনুযায়ী সরাসরি লিখিত পরীক্ষা; এটি MCQ অনুশীলন সেট' },
+      { id: 'gst_all', name: 'জিএসটি গুচ্ছ (২৪ বিশ্ববিদ্যালয়)', track: 'varsity', count: 100, time_min: 60, neg: 0.25, options: 4, source_url: 'https://gstadmission.ac.bd/', verified_on: null, verified: false, note: '১০০ MCQ (১ ঘণ্টা), পাস ৩০, ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)' },
+      { id: 'medical_mbbs', name: 'মেডিকেল ও ডেন্টাল (MBBS)', track: 'medical', count: 100, time_min: 60, neg: 0.25, options: 4, source_url: 'https://dghs.gov.bd/', verified_on: null, verified: false, note: '১০০ MCQ (১ ঘণ্টা), ভুল উত্তরে -০.২৫ (অফিসিয়াল PDF যাচাই বাকি)' }
+    ];
+    let _basePresets = [..._DEFAULT_PRESETS];
+
+    function getMergedPresets() {
+      const custom = _memState.customPresets || {};
+      return _basePresets.map(p => custom[p.id] ? { ...p, ...custom[p.id] } : { ...p });
+    }
+
+    async function loadPresetsCatalog() {
+      try {
+        const res = await fetch('presets.json');
+        if (res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr.length) _basePresets = arr;
+        }
+      } catch {}
+      renderPresetDropdown();
+    }
+
+    function renderPresetDropdown() {
+      const sel = $('cfg-preset');
+      if (!sel) return;
+      const cur = sel.value;
+      const list = getMergedPresets();
+      sel.innerHTML = '<option value="">-- কাস্টম সেটিংস --</option>' + list.map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.verified ? ' ✓' : ' (অযাচাইকৃত)'}</option>`
+      ).join('');
+      if (cur && list.some(p => p.id === cur)) sel.value = cur;
+      updatePresetUI();
+    }
+
+    function updatePresetUI() {
+      const id = $('cfg-preset')?.value;
+      const badge = $('preset-verify-badge');
+      const meta = $('preset-meta-line');
+      const p = getMergedPresets().find(x => x.id === id);
+      if (!p) {
+        if (badge) badge.classList.add('hidden');
+        if (meta) meta.innerHTML = '';
+        return;
+      }
+      if (badge) {
+        badge.classList.remove('hidden');
+        if (p.verified) {
+          badge.textContent = p.verified_on ? `যাচাইকৃত (${p.verified_on})` : 'যাচাইকৃত ✓';
+          badge.style.background = '#dcfce7';
+          badge.style.color = '#166534';
+        } else {
+          badge.textContent = 'অযাচাইকৃত';
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+        }
+      }
+      if (meta) {
+        const srcHtml = p.source_url ? `<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener" style="color:var(--primary,#2563eb);text-decoration:underline;">অফিসিয়াল সোর্স</a>` : '';
+        meta.innerHTML = `${escapeHtml(p.note || '')}${srcHtml ? ' • ' + srcHtml : ''}`;
+      }
+    }
+
+    function applySelectedPreset(id) {
+      const p = getMergedPresets().find(x => x.id === id);
+      updatePresetUI();
+      if (!p) return;
+      if ($('flt-track') && p.track) $('flt-track').value = p.track;
+      if (typeof cascadeFilters === 'function') cascadeFilters('track');
+      else if (typeof refreshExamConfigDropdowns === 'function') refreshExamConfigDropdowns();
+      if ($('cfg-count')) $('cfg-count').value = p.count;
+      if ($('cfg-minutes') && $('cfg-mode')?.value !== 'practice') $('cfg-minutes').value = p.time_min;
+      const negSel = $('cfg-negative');
+      if (negSel) {
+        const negStr = String(p.neg);
+        if (!Array.from(negSel.options).some(o => Number(o.value) === Number(p.neg))) {
+          const opt = document.createElement('option');
+          opt.value = negStr;
+          opt.textContent = Number(p.neg) === 0 ? '০ (নেগেটিভ নেই)' : `-${p.neg} (কাস্টম)`;
+          negSel.appendChild(opt);
+        }
+        negSel.value = negStr;
+      }
+    }
+
+    function _getAllAttempts() {
+      if (!state.db || !state.db.objectStoreNames.contains(ATTEMPTS_STORE)) return Promise.resolve([]);
+      return new Promise(res => {
+        try {
+          const tx = state.db.transaction(ATTEMPTS_STORE, 'readonly');
+          const req = tx.objectStore(ATTEMPTS_STORE).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        } catch { res([]); }
+      });
+    }
+
+    function _wilson95(k, n) {
+      if (!n || n <= 0) return [0, 1];
+      const z = 1.96;
+      const p = k / n;
+      const denom = 1 + (z * z) / n;
+      const center = (p + (z * z) / (2 * n)) / denom;
+      const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+      return [Math.max(0, center - half), Math.min(1, center + half)];
+    }
+
+    function summarizeEVGuesses(records, fallbackNeg = 0.25, fallbackOpts = 4) {
+      const guesses = (records || []).filter(r => r && r.conf === 'guess');
+      const count = guesses.length;
+      if (count < 20) return { ready: false, count, needed: 20 - count };
+      let okCount = 0, negSum = 0, optsSum = 0, beSum = 0;
+      const fbNeg = Number.isFinite(fallbackNeg) && fallbackNeg >= 0 ? fallbackNeg : 0.25;
+      const fbOpts = Number.isFinite(fallbackOpts) && fallbackOpts >= 2 ? fallbackOpts : 4;
+      guesses.forEach(r => {
+        if (r.ok) okCount++;
+        const rNeg = (typeof r.neg === 'number' && Number.isFinite(r.neg) && r.neg >= 0) ? r.neg : fbNeg;
+        const rOpts = (typeof r.opts === 'number' && Number.isFinite(r.opts) && r.opts >= 2) ? r.opts : fbOpts;
+        negSum += rNeg;
+        optsSum += rOpts;
+        beSum += rNeg / (1 + rNeg);
+      });
+      const actualAcc = okCount / count;
+      const avgNeg = negSum / count;
+      const avgOpts = optsSum / count;
+      const breakEven = beSum / count;
+      const randomBaseline = 1 / avgOpts;
+      const evPerGuess = actualAcc * 1 - (1 - actualAcc) * avgNeg;
+      const [wilsonLo, wilsonHi] = _wilson95(okCount, count);
+      const verdict = wilsonLo > breakEven ? 'positive' : (wilsonHi < breakEven ? 'negative' : 'uncertain');
+      return { ready: true, count, okCount, actualAcc, avgNeg, avgOpts, breakEven, randomBaseline, evPerGuess, wilsonLo, wilsonHi, verdict };
+    }
+
+    async function renderEVGuessAudit() {
+      const lbl = $('pr-ev-count-lbl');
+      const body = $('pr-ev-audit-body');
+      if (!body) return;
+      const records = await _getAllAttempts();
+      const _cfgNeg = parseFloat($('cfg-negative')?.value);
+      const s = summarizeEVGuesses(records, Number.isFinite(_cfgNeg) ? _cfgNeg : 0.25, 4);
+      if (lbl) lbl.textContent = `${s.count}টি অনুমান`;
+      if (!s.ready) {
+        body.innerHTML = `<div>অনুমান EV বিশ্লেষণের জন্য অন্তত ২০টি অনুমান-চিহ্নিত (Guess) উত্তর দরকার। আরও <strong>${s.needed}টি</strong> হলে আসল ফলাফল দেখাবে।</div>`;
+        return;
+      }
+      const accPct = (s.actualAcc * 100).toFixed(1);
+      const ciStr = `${(s.wilsonLo * 100).toFixed(1)}–${(s.wilsonHi * 100).toFixed(1)}%`;
+      const bePct = (s.breakEven * 100).toFixed(1);
+      const randPct = (s.randomBaseline * 100).toFixed(1);
+      const evStr = (s.evPerGuess >= 0 ? '+' : '') + s.evPerGuess.toFixed(3);
+      const verdictColor = s.verdict === 'positive' ? '#166534' : (s.verdict === 'negative' ? '#991b1b' : '#92400e');
+      const verdictText = s.verdict === 'positive'
+        ? 'ধনাত্মক EV — আপনার অনুমান লাভজনক'
+        : (s.verdict === 'negative' ? 'ঋণাত্মক EV — অনিশ্চিত প্রশ্ন ছেড়ে দেওয়াই ভালো' : 'এখনও অনিশ্চিত — আরও অনুমান ডেটা লাগবে');
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+          <div class="stat-mini"><div class="stat-mini-val">${accPct}%</div><div class="stat-mini-lbl">আসল সঠিকতা (৯৫% CI: ${ciStr})</div></div>
+          <div class="stat-mini"><div class="stat-mini-val">${bePct}%</div><div class="stat-mini-lbl">ব্রেক-ইভেন (neg/(1+neg))</div></div>
+          <div class="stat-mini"><div class="stat-mini-val">${evStr}</div><div class="stat-mini-lbl">গড় EV / অনুমান</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text,#334155);">
+          গড় অপশন: <strong>${s.avgOpts.toFixed(1)}</strong> (র‍্যান্ডম বেসলাইন ${randPct}%) • গড় নেগেটিভ: <strong>-${s.avgNeg.toFixed(2)}</strong> •
+          <strong style="color:${verdictColor};">${verdictText}</strong>
+        </div>`;
+    }
+
+    function computeMomentumRadar(allQs, syllabusYear = 2021) {
+      const sy = Number(syllabusYear) || 2021;
+      const recentSittings = new Set();
+      const priorSittings = new Set();
+      const topicMap = {};
+      (allQs || []).forEach((q, idx) => {
+        const topic = q.topic || q.chapter || 'General';
+        let sittings = Array.isArray(q._examSittings) && q._examSittings.length
+          ? q._examSittings.filter(s => s && s.varsity && s.year > 0)
+          : [];
+        if (!sittings.length && q.varsity) {
+          const y = _extractYear4(q);
+          if (y > 0) sittings = [{ varsity: q.varsity, year: y, unit: _extractUnitShift(q) }];
+        }
+        if (!sittings.length) return;
+        if (!topicMap[topic]) topicMap[topic] = { topic, recentSet: new Set(), priorSet: new Set() };
+        sittings.forEach(s => {
+          const key = `${s.varsity || 'V'}|${s.year}|${s.unit || ''}`;
+          if (s.year >= sy) {
+            recentSittings.add(key);
+            topicMap[topic].recentSet.add(key);
+          } else {
+            priorSittings.add(key);
+            topicMap[topic].priorSet.add(key);
+          }
+        });
+      });
+      const totalRecent = recentSittings.size;
+      const totalPrior = priorSittings.size;
+      const rows = Object.values(topicMap).map(t => {
+        const recent = t.recentSet.size;
+        const prior = t.priorSet.size;
+        const total = recent + prior;
+        const recentShare = totalRecent > 0 ? recent / totalRecent : 0;
+        const priorShare = totalPrior > 0 ? prior / totalPrior : 0;
+        const [rLo, rHi] = _wilson95(recent, totalRecent);
+        const [pLo, pHi] = _wilson95(prior, totalPrior);
+        let trend = 'uncertain';
+        if (totalRecent > 0 && totalPrior > 0) {
+          if (rLo > pHi) trend = 'up';
+          else if (rHi < pLo) trend = 'down';
+        }
+        const diffPts = (recentShare - priorShare) * 100;
+        return { topic: t.topic, recent, prior, total, recentShare, priorShare, rLo, rHi, pLo, pHi, trend, diffPts };
+      }).filter(r => r.total >= 2);
+      rows.sort((a, b) => {
+        const aSig = a.trend === 'uncertain' ? 0 : 1;
+        const bSig = b.trend === 'uncertain' ? 0 : 1;
+        if (bSig !== aSig) return bSig - aSig;
+        return Math.abs(b.diffPts) - Math.abs(a.diffPts);
+      });
+      return { syllabusYear: sy, totalRecent, totalPrior, rows: rows.slice(0, 6) };
+    }
+
+    function renderMomentumRadar(allQs) {
+      const body = $('pr-momentum-body');
+      const syInp = $('pr-syllabus-year');
+      if (syInp) syInp.value = String(_memState.syllabusYear || 2021);
+      if (!body) return;
+      const res = computeMomentumRadar(allQs, _memState.syllabusYear || 2021);
+      if (!res.rows.length) {
+        body.innerHTML = '<div>সিটিং ও বছরভিত্তিক পর্যাপ্ত টপিক ডেটা পাওয়া যায়নি।</div>';
+        return;
+      }
+      body.innerHTML = `<div class="muted" style="font-size:11px;margin-bottom:6px;">স্বতন্ত্র সিটিং: সাম্প্রতিক (≥${res.syllabusYear}): ${res.totalRecent}টি • পূর্ববর্তী (&lt;${res.syllabusYear}): ${res.totalPrior}টি</div>` +
+        res.rows.map(r => {
+          const shareText = `${(r.priorShare * 100).toFixed(1)}% → ${(r.recentShare * 100).toFixed(1)}%`;
+          const badgeColor = r.trend === 'up' ? '#166534' : (r.trend === 'down' ? '#991b1b' : '#64748b');
+          const badgeText = r.trend === 'up' ? 'উর্ধ্বমুখী ↑' : (r.trend === 'down' ? 'নিম্নমুখী ↓' : 'অনিশ্চিত');
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border,rgba(128,128,128,.15));font-size:12px;">
+            <div><strong>${escapeHtml(r.topic)}</strong> <span class="muted" style="font-size:10px;">(${r.prior}→${r.recent} সিটিং • ${shareText})</span></div>
+            <span style="font-weight:700;color:${badgeColor};">${badgeText}</span>
+          </div>`;
+        }).join('');
+    }
+
     function renderProgressTab() {
       const allQs = getAllDedupedQuestions();
       const prog = loadProgressMap();
-      const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+      const hist = _memState.history;
       const { daily, points, streak } = computeStreakAndPoints();
 
       let seen = 0, correct = 0;
@@ -3102,7 +4128,7 @@
         const s = q.subject || 'Other';
         if (!subStats[s]) subStats[s] = { total: 0, seen: 0, correct: 0 };
         subStats[s].total++;
-        const st = prog[q._fp || getQuestionFingerprint(q)];
+        const st = getProgStatus(prog, q);
         if (st) {
           seen++; subStats[s].seen++;
           if (st === 'correct') { correct++; subStats[s].correct++; }
@@ -3149,6 +4175,8 @@
       }).join('') || '<div class="muted">কোনো ডেটা নেই</div>';
 
       renderAnalyticsCharts();
+      renderEVGuessAudit();
+      renderMomentumRadar(allQs);
     }
 
     function populateAnalyticsDropdowns() {
@@ -3172,37 +4200,147 @@
 
     $('ana-qb').addEventListener('change', updateAnalyticsFilters);
     $('ana-subject').addEventListener('change', updateAnalyticsFilters);
-    ['ana-source', 'ana-chapter'].forEach(id => $(id).addEventListener('change', renderAnalyticsCharts));
+    ['ana-source', 'ana-chapter', 'ana-mode', 'ana-years'].forEach(id => $(id).addEventListener('change', renderAnalyticsCharts));
+
+    function isAdmissionVarsity(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (!s) return false;
+      return !/^(practice|board|hsc|ssc|model\s*test|general|other|custom)$/i.test(s) && !s.includes('board') && !s.includes('practice');
+    }
+
+    function _filterAnalyticsMode(rawQs, mode) {
+      const kept = [];
+      if (mode === 'frequency') {
+        const buckets = new Map();
+        for (const q of rawQs) {
+          const yr = _extractYear4(q);
+          const srcGuard = yr === 0 ? bnNorm(q.source || '') : '';
+          const bk = `${_bnKey(q.subject || '')}::${_bnKey(q.varsity || '')}::${yr}::${_extractUnitShift(q)}::${srcGuard}`;
+          if (!buckets.has(bk)) buckets.set(bk, []);
+          const list = buckets.get(bk);
+          const normStem = bnNorm(q.question);
+          let dup = false;
+          for (const ex of list) {
+            if (bnNorm(ex.question) === normStem || _safeFuzzyMatch(ex, q, 0.78)) { dup = true; break; }
+          }
+          if (!dup) { list.push(q); kept.push(q); }
+        }
+      } else {
+        const seenExact = new Set();
+        const bySub = new Map();
+        for (const q of rawQs) {
+          const ns = bnNorm(q.question);
+          const exactKey = `${_bnKey(q.subject || '')}::${ns}`;
+          if (seenExact.has(exactKey)) continue;
+          const sk = _bnKey(q.subject || '');
+          if (!bySub.has(sk)) bySub.set(sk, { list: [], idx: new Map() });
+          const bObj = bySub.get(sk);
+          const grams = new Set(_char3Grams(q.question || ''));
+          let cands;
+          if (bObj.list.length <= 25) cands = bObj.list.map((_, i) => i);
+          else {
+            const hits = new Map();
+            grams.forEach(g => { const s = bObj.idx.get(g); if (s) s.forEach(i => hits.set(i, (hits.get(i) || 0) + 1)); });
+            const minH = Math.max(1, Math.floor(grams.size * 0.25));
+            cands = [...hits.entries()].filter(([, c]) => c >= minH).map(([i]) => i);
+          }
+          let dup = false;
+          for (const i of cands) {
+            if (_safeFuzzyMatch(bObj.list[i], q, 0.78)) { dup = true; break; }
+          }
+          if (!dup) {
+            seenExact.add(exactKey);
+            const ni = bObj.list.length;
+            bObj.list.push(q);
+            grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+            kept.push(q);
+          }
+        }
+      }
+      return kept;
+    }
 
     function renderAnalyticsCharts() {
       const id = $('ana-qb').value;
       const srcMode = $('ana-source').value;
       const sub = $('ana-subject').value;
       const chap = $('ana-chapter').value;
+      const anaMode = $('ana-mode') ? $('ana-mode').value : 'frequency';
+      const yearWin = $('ana-years') ? $('ana-years').value : 'all';
       const qbList = id === '__ALL__' ? state.qbs : state.qbs.filter(x => x.id === id);
 
       const varCounts = {}, topCounts = {};
       let total = 0;
 
+      // Always exclude Practice & Board from Admission Analytics
+      let rawQs = qbList.flatMap(x => x.questions).filter(q => isAdmissionVarsity(q.varsity));
+      if (sub !== 'all') rawQs = rawQs.filter(q => q.subject === sub);
+      if (chap !== 'all') rawQs = rawQs.filter(q => q.chapter === chap);
+      if (yearWin === 'recent5') {
+        const minYr = new Date().getFullYear() - 5;
+        rawQs = rawQs.filter(q => { const y = _extractYear4(q); return y === 0 || y >= minYr; });
+      }
+
+      const freqQs = _filterAnalyticsMode(rawQs, 'frequency');
+      const uniqQs = _filterAnalyticsMode(rawQs, 'unique');
+      const activeQs = anaMode === 'unique' ? uniqQs : freqQs;
+
+      // Track extracted counts per (chapter, varsity) for Math.max(extracted, bookAnalysis)
+      const extChapVar = {};
       if (srcMode !== 'book') {
-        let qs = id === '__ALL__' ? getAllDedupedQuestions() : qbList.flatMap(x => x.questions);
-        if (sub !== 'all') qs = qs.filter(q => q.subject === sub);
-        if (chap !== 'all') qs = qs.filter(q => q.chapter === chap);
-        qs.forEach(q => {
-          const v = q.varsity || 'Practice';
+        activeQs.forEach(q => {
+          const v = q.varsity;
           varCounts[v] = (varCounts[v] || 0) + 1;
           const t = q.topic || 'General';
           topCounts[t] = (topCounts[t] || 0) + 1;
+          const cvKey = `${normalizeChapterName(q.chapter || 'General')}::${v}`;
+          extChapVar[cvKey] = (extChapVar[cvKey] || 0) + 1;
           total++;
         });
       }
       if (srcMode !== 'extracted') {
+        // Aggregate bookAnalysis max per (chapter, varsity)
+        const baChapVar = {};
         qbList.flatMap(x => x.bookAnalysis || []).forEach(b => {
+          const v = b.varsity || '';
+          if (!isAdmissionVarsity(v)) return;
+          if (sub !== 'all' && b.subject && b.subject !== sub) return;
           if (chap !== 'all' && normalizeChapterName(b.chapter) !== chap) return;
-          const v = b.varsity || 'Practice';
-          if (srcMode === 'book' || !varCounts[v]) varCounts[v] = (varCounts[v] || 0) + (b.count || 0);
-          if (srcMode === 'book') total += (b.count || 0);
+          const cvKey = `${normalizeChapterName(b.chapter || 'General')}::${v}`;
+          baChapVar[cvKey] = Math.max(baChapVar[cvKey] || 0, Number(b.count || 0));
+          if (b.topic && srcMode === 'book') {
+            topCounts[b.topic] = Math.max(topCounts[b.topic] || 0, Number(b.count || 0));
+          }
         });
+        Object.entries(baChapVar).forEach(([cvKey, bCnt]) => {
+          const v = cvKey.split('::')[1];
+          const eCnt = extChapVar[cvKey] || 0;
+          if (srcMode === 'book') {
+            varCounts[v] = (varCounts[v] || 0) + bCnt;
+            total += bCnt;
+          } else if (bCnt > eCnt) {
+            const diff = bCnt - eCnt;
+            varCounts[v] = (varCounts[v] || 0) + diff;
+            total += diff;
+          }
+        });
+      }
+
+      // Compute Smart Metrics (Repeat Factor, Variety %, Shannon H')
+      const fLen = freqQs.length, uLen = uniqQs.length;
+      const repFactor = uLen > 0 ? (fLen / uLen).toFixed(2) + 'x' : '0x';
+      const varietyPct = fLen > 0 ? Math.round((uLen / fLen) * 100) + '%' : '0%';
+      const tVals = Object.values(topCounts);
+      const tSum = tVals.reduce((a, b) => a + b, 0) || 1;
+      let shannon = 0;
+      tVals.forEach(c => { if (c > 0) { const p = c / tSum; shannon -= p * Math.log(p); } });
+      if ($('ana-insights')) {
+        $('ana-insights').innerHTML = `
+          <div class="stat-mini"><div class="stat-mini-val">${fLen}</div><div class="stat-mini-lbl">মোট আসা</div></div>
+          <div class="stat-mini"><div class="stat-mini-val">${uLen}</div><div class="stat-mini-lbl">ইউনিক প্রশ্ন</div></div>
+          <div class="stat-mini"><div class="stat-mini-val">${repFactor}</div><div class="stat-mini-lbl">রিপিট ফ্যাক্টর</div></div>
+          <div class="stat-mini"><div class="stat-mini-val">${varietyPct}</div><div class="stat-mini-lbl">বৈচিত্র্য (H':${shannon.toFixed(1)})</div></div>
+        `;
       }
 
       const vEntries = Object.entries(varCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -3248,8 +4386,115 @@
       `).join('');
     }
 
+    // Exam Date & Backup Export/Import
+    if ($('pr-exam-date')) {
+      $('pr-exam-date').value = _memState.examDate || '';
+      $('pr-exam-date').addEventListener('change', e => {
+        _memState.examDate = e.target.value; scheduleUserStateFlush(false, 'examDate');
+        showToast('পরীক্ষার তারিখ সেভ হয়েছে');
+      });
+    }
+    if ($('pr-syllabus-year')) {
+      $('pr-syllabus-year').value = String(_memState.syllabusYear || 2021);
+      $('pr-syllabus-year').addEventListener('change', e => {
+        const y = Math.min(2030, Math.max(2005, parseInt(e.target.value, 10) || 2021));
+        _memState.syllabusYear = y;
+        scheduleUserStateFlush(false, 'syllabusYear');
+        renderMomentumRadar(getAllDedupedQuestions());
+        showToast('সিলেবাস পরিবর্তনের বছর সেভ হয়েছে');
+      });
+    }
+    if ($('cfg-preset')) {
+      $('cfg-preset').addEventListener('change', e => applySelectedPreset(e.target.value));
+    }
+    if ($('btn-edit-preset')) {
+      $('btn-edit-preset').addEventListener('click', () => {
+        const id = $('cfg-preset')?.value;
+        const p = getMergedPresets().find(x => x.id === id);
+        if (!p) return showToast('আগে একটি প্রিসেট সিলেক্ট করুন');
+        $('pe-count').value = p.count;
+        $('pe-time').value = p.time_min;
+        $('pe-neg').value = p.neg;
+        $('pe-verified').checked = Boolean(p.verified);
+        $('preset-editor').classList.toggle('hidden');
+      });
+    }
+    if ($('btn-save-preset')) {
+      $('btn-save-preset').addEventListener('click', () => {
+        const id = $('cfg-preset')?.value;
+        if (!id) return;
+        const verified = Boolean($('pe-verified').checked);
+        _memState.customPresets[id] = {
+          count: Math.max(1, parseInt($('pe-count').value, 10) || 60),
+          time_min: Math.max(1, parseInt($('pe-time').value, 10) || 45),
+          neg: Number.isFinite(parseFloat($('pe-neg').value)) ? Math.max(0, parseFloat($('pe-neg').value)) : 0.25,
+          verified,
+          verified_on: verified ? _localDateStr() : null
+        };
+        scheduleUserStateFlush(true, 'customPresets');
+        $('preset-editor').classList.add('hidden');
+        renderPresetDropdown();
+        applySelectedPreset(id);
+        showToast('প্রিসেট সেভ হয়েছে');
+      });
+    }
+    if ($('btn-reset-preset')) {
+      $('btn-reset-preset').addEventListener('click', () => {
+        const id = $('cfg-preset')?.value;
+        if (!id) return;
+        delete _memState.customPresets[id];
+        scheduleUserStateFlush(true, 'customPresets');
+        $('preset-editor').classList.add('hidden');
+        renderPresetDropdown();
+        applySelectedPreset(id);
+        showToast('প্রিসেট ডিফল্টে রিসেট হয়েছে');
+      });
+    }
+    if ($('btn-export-prog')) {
+      $('btn-export-prog').addEventListener('click', () => {
+        const payload = {
+          version: '4.7.2',
+          exportedAt: _localDateStr(),
+          progress: loadProgressMap(),
+          bookmarks: loadBookmarks(),
+          daily: _memState.daily,
+          history: _memState.history,
+          examDate: _memState.examDate || '',
+          customPresets: _memState.customPresets || {},
+          syllabusYear: _memState.syllabusYear || 2021
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `qb_master_backup_${_localDateStr()}.json`;
+        a.click();
+      });
+    }
+    if ($('inp-import-prog')) {
+      $('inp-import-prog').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data.progress) _memState.progress = _migrateProgressMap(data.progress, false);
+          if (data.bookmarks) _memState.bookmarks = data.bookmarks;
+          if (data.daily) _memState.daily = data.daily;
+          if (data.history) _memState.history = data.history;
+          if (data.examDate !== undefined) _memState.examDate = data.examDate || '';
+          if (data.customPresets && typeof data.customPresets === 'object') _memState.customPresets = data.customPresets;
+          if (data.syllabusYear) _memState.syllabusYear = Number(data.syllabusYear) || 2021;
+          await flushUserStateNow(true);
+          refreshQBs();
+          showToast('ব্যাকআপ রিস্টোর সফল হয়েছে ✓');
+        } catch (err) { showToast('রিস্টোর ব্যর্থ: ' + err.message); }
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushUserStateNow(); });
+    window.addEventListener('pagehide', () => flushUserStateNow());
+
     // Boot
-    initDB().then(loadBuiltinDefaultQB).then(refreshQBs).catch(err => showToast('DB Error: ' + err.message));
+    initDB().then(loadPresetsCatalog).then(loadBuiltinDefaultQB).then(refreshQBs).catch(err => showToast('DB Error: ' + err.message));
   </script>
 </body>
 </html>

@@ -1,0 +1,1282 @@
+[
+  {
+    "name": "1_minus_vs_plus",
+    "q1": {
+      "question": "x এর মান -3 হলে y কত?",
+      "options": [
+        "-3",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "x এর মান 3 হলে y কত?",
+      "options": [
+        "-3",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "2_unicode_minus",
+    "q1": {
+      "question": "মান হলো −5",
+      "options": [
+        "−5",
+        "5"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "মান হলো -5",
+      "options": [
+        "-5",
+        "5"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "3_sup_x2_vs_x3",
+    "q1": {
+      "question": "f(x) = x² + 1 এর মান কত?",
+      "options": [
+        "2",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "f(x) = x³ + 1 এর মান কত?",
+      "options": [
+        "2",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "4_sub_h2o_vs_h2o2",
+    "q1": {
+      "question": "H₂O এর আণবিক ভর কত?",
+      "options": [
+        "18",
+        "34"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "H₂O₂ এর আণবিক ভর কত?",
+      "options": [
+        "18",
+        "34"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "5_ion_fe2_vs_fe3",
+    "q1": {
+      "question": "Fe²⁺ আয়নে ইলেকট্রন কয়টি?",
+      "options": [
+        "24",
+        "23"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "Fe³⁺ আয়নে ইলেকট্রন কয়টি?",
+      "options": [
+        "24",
+        "23"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "6_ordered_nums_2x3y",
+    "q1": {
+      "question": "2x + 3y = 12 সমীকরণের ঢাল কত?",
+      "options": [
+        "-2/3",
+        "2/3"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "3x + 2y = 12 সমীকরণের ঢাল কত?",
+      "options": [
+        "-2/3",
+        "2/3"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "7_sin_vs_cos",
+    "q1": {
+      "question": "sinθ = 1/2 হলে θ কত?",
+      "options": [
+        "30°",
+        "60°"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "cosθ = 1/2 হলে θ কত?",
+      "options": [
+        "30°",
+        "60°"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "8_lt_vs_gt",
+    "q1": {
+      "question": "x < 5 শর্তে কোনটি সত্য?",
+      "options": [
+        "4",
+        "6"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "x > 5 শর্তে কোনটি সত্য?",
+      "options": [
+        "4",
+        "6"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "9_ans_120_vs_12",
+    "q1": {
+      "question": "একটি গাড়ির বেগ কত হবে?",
+      "options": [
+        "120 m/s",
+        "10 m/s"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "একটি গাড়ির বেগ কত হবে?",
+      "options": [
+        "12 m/s",
+        "10 m/s"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "10_negation_noy",
+    "q1": {
+      "question": "নিচের কোনটি সংরক্ষণশীল বল?",
+      "options": [
+        "মহাকর্ষ",
+        "ঘর্ষণ"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিচের কোনটি সংরক্ষণশীল বল নয়?",
+      "options": [
+        "মহাকর্ষ",
+        "ঘর্ষণ"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "11_zwj_strip",
+    "q1": {
+      "question": "নিউট‍নীয় বলবিদ্যার প্রথম সূত্র কী?",
+      "options": [
+        "জড়তা",
+        "ভরবেগ"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিউটনীয় বলবিদ্যার প্রথম সূত্র কী?",
+      "options": [
+        "ভরবেগ",
+        "জড়তা"
+      ],
+      "correct_index": 1
+    },
+    "expected": true
+  },
+  {
+    "name": "12_bn_digits",
+    "q1": {
+      "question": "৫ কেজি ভরের বস্তুতে ১০ নিউটন বল দিলে ত্বরণ কত?",
+      "options": [
+        "2",
+        "5"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "5 কেজি ভরের বস্তুতে 10 নিউটন বল দিলে ত্বরণ কত?",
+      "options": [
+        "2",
+        "5"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "13_short_stem_same",
+    "q1": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "আলোর বেগ 3×10^8 m/s",
+        "শব্দের বেগ 300 m/s"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "শব্দের বেগ 300 m/s",
+        "আলোর বেগ 3×10^8 m/s"
+      ],
+      "correct_index": 1
+    },
+    "expected": true
+  },
+  {
+    "name": "14_short_stem_diff",
+    "q1": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "পানির স্ফুটনাঙ্ক 100°C",
+        "বরফের গলনাঙ্ক 0°C"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "তাপের একক জুল",
+        "বলের একক নিউটন"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "15_memory_repeat",
+    "q1": {
+      "question": "কোনটি মৌলিক একক এবং ভরের একক হিসেবে ব্যবহৃত হয়?",
+      "options": [
+        "কিলোগ্রাম",
+        "নিউটন"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "কোনটি মৌলিক একক ও ভরের একক হিসেবে ব্যবহৃত হয়?",
+      "options": [
+        "কিলোগ্রাম",
+        "নিউটন"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "16_even_dup",
+    "q1": {
+      "question": "অধ্যায় 16 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 16 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "17_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 17 এ ত্বরণ a = 17 m/s² হলে বল কত?",
+      "options": [
+        "34 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 17 এ ত্বরণ a = 18 m/s² হলে বল কত?",
+      "options": [
+        "34 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "18_even_dup",
+    "q1": {
+      "question": "অধ্যায় 18 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 18 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "19_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 19 এ ত্বরণ a = 19 m/s² হলে বল কত?",
+      "options": [
+        "38 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 19 এ ত্বরণ a = 20 m/s² হলে বল কত?",
+      "options": [
+        "38 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "20_even_dup",
+    "q1": {
+      "question": "অধ্যায় 20 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 20 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "21_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 21 এ ত্বরণ a = 21 m/s² হলে বল কত?",
+      "options": [
+        "42 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 21 এ ত্বরণ a = 22 m/s² হলে বল কত?",
+      "options": [
+        "42 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "22_even_dup",
+    "q1": {
+      "question": "অধ্যায় 22 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 22 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "23_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 23 এ ত্বরণ a = 23 m/s² হলে বল কত?",
+      "options": [
+        "46 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 23 এ ত্বরণ a = 24 m/s² হলে বল কত?",
+      "options": [
+        "46 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "24_even_dup",
+    "q1": {
+      "question": "অধ্যায় 24 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 24 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "25_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 25 এ ত্বরণ a = 25 m/s² হলে বল কত?",
+      "options": [
+        "50 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 25 এ ত্বরণ a = 26 m/s² হলে বল কত?",
+      "options": [
+        "50 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "26_even_dup",
+    "q1": {
+      "question": "অধ্যায় 26 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 26 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "27_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 27 এ ত্বরণ a = 27 m/s² হলে বল কত?",
+      "options": [
+        "54 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 27 এ ত্বরণ a = 28 m/s² হলে বল কত?",
+      "options": [
+        "54 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "28_even_dup",
+    "q1": {
+      "question": "অধ্যায় 28 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 28 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "29_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 29 এ ত্বরণ a = 29 m/s² হলে বল কত?",
+      "options": [
+        "58 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 29 এ ত্বরণ a = 30 m/s² হলে বল কত?",
+      "options": [
+        "58 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "30_even_dup",
+    "q1": {
+      "question": "অধ্যায় 30 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 30 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "31_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 31 এ ত্বরণ a = 31 m/s² হলে বল কত?",
+      "options": [
+        "62 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 31 এ ত্বরণ a = 32 m/s² হলে বল কত?",
+      "options": [
+        "62 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "32_even_dup",
+    "q1": {
+      "question": "অধ্যায় 32 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 32 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "33_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 33 এ ত্বরণ a = 33 m/s² হলে বল কত?",
+      "options": [
+        "66 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 33 এ ত্বরণ a = 34 m/s² হলে বল কত?",
+      "options": [
+        "66 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "34_even_dup",
+    "q1": {
+      "question": "অধ্যায় 34 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 34 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "35_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 35 এ ত্বরণ a = 35 m/s² হলে বল কত?",
+      "options": [
+        "70 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 35 এ ত্বরণ a = 36 m/s² হলে বল কত?",
+      "options": [
+        "70 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "36_even_dup",
+    "q1": {
+      "question": "অধ্যায় 36 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 36 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "37_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 37 এ ত্বরণ a = 37 m/s² হলে বল কত?",
+      "options": [
+        "74 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 37 এ ত্বরণ a = 38 m/s² হলে বল কত?",
+      "options": [
+        "74 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "38_even_dup",
+    "q1": {
+      "question": "অধ্যায় 38 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 38 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "39_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 39 এ ত্বরণ a = 39 m/s² হলে বল কত?",
+      "options": [
+        "78 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 39 এ ত্বরণ a = 40 m/s² হলে বল কত?",
+      "options": [
+        "78 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "40_even_dup",
+    "q1": {
+      "question": "অধ্যায় 40 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 40 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "41_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 41 এ ত্বরণ a = 41 m/s² হলে বল কত?",
+      "options": [
+        "82 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 41 এ ত্বরণ a = 42 m/s² হলে বল কত?",
+      "options": [
+        "82 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "42_even_dup",
+    "q1": {
+      "question": "অধ্যায় 42 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 42 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "43_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 43 এ ত্বরণ a = 43 m/s² হলে বল কত?",
+      "options": [
+        "86 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 43 এ ত্বরণ a = 44 m/s² হলে বল কত?",
+      "options": [
+        "86 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "44_even_dup",
+    "q1": {
+      "question": "অধ্যায় 44 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 44 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "45_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 45 এ ত্বরণ a = 45 m/s² হলে বল কত?",
+      "options": [
+        "90 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 45 এ ত্বরণ a = 46 m/s² হলে বল কত?",
+      "options": [
+        "90 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "46_even_dup",
+    "q1": {
+      "question": "অধ্যায় 46 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 46 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "47_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 47 এ ত্বরণ a = 47 m/s² হলে বল কত?",
+      "options": [
+        "94 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 47 এ ত্বরণ a = 48 m/s² হলে বল কত?",
+      "options": [
+        "94 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "48_even_dup",
+    "q1": {
+      "question": "অধ্যায় 48 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 48 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "49_odd_twist",
+    "q1": {
+      "question": "অধ্যায় 49 এ ত্বরণ a = 49 m/s² হলে বল কত?",
+      "options": [
+        "98 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 49 এ ত্বরণ a = 50 m/s² হলে বল কত?",
+      "options": [
+        "98 N",
+        "10 N"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "50_even_dup",
+    "q1": {
+      "question": "অধ্যায় 50 এর বেগের মাত্রা সমীকরণ কোনটি সঠিক?",
+      "options": [
+        "LT⁻¹",
+        "LT⁻²"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "অধ্যায় 50 এর বেগের মাত্রা সমীকরণ কোনটি ঠিক?",
+      "options": [
+        "LT^-1",
+        "LT^-2"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "51_mul_vs_div",
+    "q1": {
+      "question": "6×2 এর মান কত?",
+      "options": [
+        "12",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "6÷2 এর মান কত?",
+      "options": [
+        "12",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "52_eps_vs_rho",
+    "q1": {
+      "question": "মাধ্যমের ε বৃদ্ধি পেলে বল কী হয়?",
+      "options": [
+        "কমে",
+        "বাড়ে"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "মাধ্যমের ρ বৃদ্ধি পেলে বল কী হয়?",
+      "options": [
+        "কমে",
+        "বাড়ে"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "53_hyphen_bn_word",
+    "q1": {
+      "question": "সম-সংখ্যক ইলেকট্রন থাকলে কী ঘটে?",
+      "options": [
+        "নিরপেক্ষ",
+        "আয়নিক"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "সমসংখ্যক ইলেকট্রন থাকলে কী ঘটে?",
+      "options": [
+        "নিরপেক্ষ",
+        "আয়নিক"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "54_serial_prefix_strip",
+    "q1": {
+      "question": "১২। একটি বস্তুর বেগ দ্বিগুণ করলে গতিশক্তি কত গুণ হবে?",
+      "options": [
+        "৪ গুণ",
+        "২ গুণ"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "৫। একটি বস্তুর বেগ দ্বিগুণ করলে গতিশক্তি কত গুণ হবে?",
+      "options": [
+        "৪ গুণ",
+        "২ গুণ"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "55_short_stem_diff_opts",
+    "q1": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "সঠিক উত্তর ক",
+        "ভুল খ"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিচের কোনটি সঠিক?",
+      "options": [
+        "সঠিক উত্তর ক",
+        "সম্পূর্ণ ভিন্ন অপশন গ"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "56_paren_q_prefix",
+    "q1": {
+      "question": "(12) একটি বস্তুর ভরবেগ কাকে বলে?",
+      "options": [
+        "mv",
+        "ma"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "Q12) একটি বস্তুর ভরবেগ কাকে বলে?",
+      "options": [
+        "mv",
+        "ma"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "57_leading_num_2mol_3mol",
+    "q1": {
+      "question": "2 মোল অক্সিজেনের ভর কত?",
+      "options": [
+        "64 g",
+        "32 g"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "3 মোল অক্সিজেনের ভর কত?",
+      "options": [
+        "64 g",
+        "32 g"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "58_Q1_charge_vs_Q3_charge",
+    "q1": {
+      "question": "Q1 চার্জের মান কত হলে বল শূন্য হবে?",
+      "options": [
+        "0 C",
+        "1 C"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "Q3 চার্জের মান কত হলে বল শূন্য হবে?",
+      "options": [
+        "0 C",
+        "1 C"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "59_latex_half_eq_unicode",
+    "q1": {
+      "question": "সঠিক মান $\\frac{1}{2}$ হবে কি?",
+      "options": [
+        "হ্যাঁ",
+        "না"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "সঠিক মান ½ হবে কি?",
+      "options": [
+        "হ্যাঁ",
+        "না"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "60_latex_half_eq_ascii",
+    "q1": {
+      "question": "সঠিক মান $\\frac{1}{2}$ হবে কি?",
+      "options": [
+        "হ্যাঁ",
+        "না"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "সঠিক মান 1/2 হবে কি?",
+      "options": [
+        "হ্যাঁ",
+        "না"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "61_frac_parens_matter",
+    "q1": {
+      "question": "রাশিটির মান $\\frac{a+b}{c}$ কত?",
+      "options": [
+        "1",
+        "2"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "রাশিটির মান a+b/c কত?",
+      "options": [
+        "1",
+        "2"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "62_latex_times_vs_div",
+    "q1": {
+      "question": "মান $6 \\times 2$ কত?",
+      "options": [
+        "12",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "মান $6 \\div 2$ কত?",
+      "options": [
+        "12",
+        "3"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  },
+  {
+    "name": "63_same_opts_diff_key_merges",
+    "q1": {
+      "question": "নিচের কোনটি সঠিক মৌল?",
+      "options": [
+        "অক্সিজেন",
+        "নাইট্রোজেন"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "নিচের কোনটি সঠিক মৌল?",
+      "options": [
+        "নাইট্রোজেন",
+        "অক্সিজেন"
+      ],
+      "correct_index": 0
+    },
+    "expected": true
+  },
+  {
+    "name": "64_diff_num_opts_no_merge",
+    "q1": {
+      "question": "গাড়ির বেগ কত?",
+      "options": [
+        "120 m/s",
+        "10 m/s"
+      ],
+      "correct_index": 0
+    },
+    "q2": {
+      "question": "গাড়ির বেগ কত?",
+      "options": [
+        "12 m/s",
+        "10 m/s"
+      ],
+      "correct_index": 0
+    },
+    "expected": false
+  }
+]
