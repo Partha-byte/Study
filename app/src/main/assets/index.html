@@ -1610,11 +1610,11 @@
       } catch (e) {}
     };
     window.onerror = function(msg, src, line, col) {
-      window.__qbSetSub('JS Error L' + (line || '?') + ': ' + msg);
+      if (window.__qbSetSub) window.__qbSetSub('JS Error L' + (line || '?') + ': ' + msg);
     };
     window.addEventListener('unhandledrejection', function(e) {
       var r = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise Error';
-      window.__qbSetSub('Async Error: ' + r);
+      if (window.__qbSetSub) window.__qbSetSub('Async Error: ' + r);
     });
   </script>
   <script>
@@ -1770,14 +1770,21 @@
         .toLowerCase();
     }
 
+    const _bnKeyCache = new Map();
     function _bnKey(s) {
-      return _cleanBn(s)
+      const raw = String(s || '');
+      const hit = _bnKeyCache.get(raw);
+      if (hit !== undefined) return hit;
+      const val = _cleanBn(raw)
         .replace(/এবং/g, 'ও')
         .replace(/নিউটনীয়/g, 'নিউটনিয়ান')
         .replace(/চৌম্বকত্ব/g, 'চুম্বকত্ব')
         .replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/ণ/g, 'ন')
         .replace(/[শষ]/g, 'স').replace(/ৎ/g, 'ত').replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়')
         .replace(/\s+/g, '');
+      if (_bnKeyCache.size >= 4000) _bnKeyCache.delete(_bnKeyCache.keys().next().value);
+      _bnKeyCache.set(raw, val);
+      return val;
     }
 
     const CHAPTER_ALIASES = new Map([
@@ -1812,18 +1819,23 @@
       });
     }
 
+    let _nctbKeyMap = null;
+    function _getNctbKeyMap() {
+      if (!_nctbKeyMap) {
+        _nctbKeyMap = new Map();
+        for (const sub of Object.keys(NCTB_SYLLABUS)) {
+          for (const ch of NCTB_SYLLABUS[sub]) _nctbKeyMap.set(_bnKey(ch), ch);
+        }
+      }
+      return _nctbKeyMap;
+    }
     function normalizeChapterName(raw) {
       if (!raw) return 'General';
       const cleaned = _cleanBn(raw);
       if (!cleaned) return 'General';
       const bk = _bnKey(raw);
       if (CHAPTER_ALIASES.has(bk)) return CHAPTER_ALIASES.get(bk);
-      for (const sub of Object.keys(NCTB_SYLLABUS)) {
-        for (const ch of NCTB_SYLLABUS[sub]) {
-          if (_bnKey(ch) === bk) return ch;
-        }
-      }
-      return String(raw).trim();
+      return _getNctbKeyMap().get(bk) || String(raw).trim();
     }
 
     function normalizeTopicsForQB(questions, bookAnalysis) {
@@ -1995,15 +2007,16 @@
       }
       return _latexTokenRegexCache;
     }
-    // PERF (v4.7.3): bounded memo for pure string normalizers.
+    // PERF (v4.7.5): compact hash-keyed LRU memo (4k cap) to prevent GC/RAM bloat.
     function _memoize2(fn) {
-      let cache = new Map();
+      const cache = new Map();
       return function (text, useLatex = true) {
-        const key = (useLatex ? '1' : '0') + String(text == null ? '' : text);
+        const s = String(text == null ? '' : text);
+        const key = (useLatex ? '1:' : '0:') + (s.length <= 64 ? s : (s.length + ':' + fnv1a64(s)));
         const hit = cache.get(key);
         if (hit !== undefined) return hit;
         const val = fn(text, useLatex);
-        if (cache.size >= 60000) cache = new Map();
+        if (cache.size >= 4000) cache.delete(cache.keys().next().value);
         cache.set(key, val);
         return val;
       };
@@ -2347,6 +2360,10 @@
     }
 
     function getProgEntry(prog, q) {
+      if (!prog) return null;
+      let hasProg = false;
+      for (const _k in prog) { hasProg = true; break; }
+      if (!hasProg) return null;
       const sh = q._stableHash || getStableHash(q);
       if (prog[sh]) return prog[sh];
       if (Array.isArray(q.hash_aliases)) {
@@ -2359,12 +2376,15 @@
           }
         }
       }
-      const v1 = getLegacyV1Hash(q);
-      if (prog[v1]) {
-        prog[sh] = prog[v1];
-        delete prog[v1];
-        scheduleUserStateFlush(false, 'progress');
-        return prog[sh];
+      if (!q._v1Checked) {
+        const v1 = getLegacyV1Hash(q);
+        q._v1Checked = true;
+        if (prog[v1]) {
+          prog[sh] = prog[v1];
+          delete prog[v1];
+          scheduleUserStateFlush(false, 'progress');
+          return prog[sh];
+        }
       }
       const fp = q._fp || getQuestionFingerprint(q);
       if (prog[fp]) {
@@ -2669,6 +2689,14 @@
         req.onerror = () => rej(req.error);
       });
     }
+    function dbCountQBs() {
+      return new Promise((res, rej) => {
+        const tx = state.db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).count();
+        req.onsuccess = () => res(req.result || 0);
+        req.onerror = () => rej(req.error);
+      });
+    }
     function dbGetAllQBs() {
       return new Promise((res, rej) => {
         const tx = state.db.transaction(STORE_NAME, 'readonly');
@@ -2747,6 +2775,7 @@
       }).filter(q => q.question);
 
       normalizeTopicsForQB(questions, bookAnalysis);
+      questions.forEach(q => { if (!q.content_hash) q.content_hash = getStableHash(q); });
       return {
         id: 'qb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: raw.book_name || raw.chapter || fallbackName || 'Question Bank',
@@ -2757,8 +2786,8 @@
     }
 
     async function loadBuiltinDefaultQB() {
-      const existing = await dbGetAllQBs();
-      if (existing.length > 0) return;
+      const existingCount = await dbCountQBs();
+      if (existingCount > 0) return;
       try {
         const res = await fetch('default_qb.json');
         if (!res.ok) return;
@@ -2769,16 +2798,26 @@
     }
 
     async function refreshQBs() {
-      window.__qbSetSub('লোড হচ্ছে... (ব্যাংক পড়া হচ্ছে)');
+      if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (ব্যাংক পড়া হচ্ছে)');
       await new Promise(r => setTimeout(r, 0));
-      state.qbs = (await dbGetAllQBs()).map(qb => {
-        if (Array.isArray(qb.questions)) qb.questions.forEach(q => { q.chapter = normalizeChapterName(q.chapter); });
+      const allQbs = await dbGetAllQBs();
+      state.qbs = [];
+      for (const qb of allQbs) {
+        if (Array.isArray(qb.questions)) {
+          for (let i = 0; i < qb.questions.length; i++) {
+            qb.questions[i].chapter = normalizeChapterName(qb.questions[i].chapter);
+            if (i > 0 && i % 400 === 0) await new Promise(r => setTimeout(r, 0));
+          }
+        }
         if (Array.isArray(qb.bookAnalysis)) qb.bookAnalysis.forEach(b => { b.chapter = normalizeChapterName(b.chapter); });
-        normalizeTopicsForQB(qb.questions, qb.bookAnalysis);
-        return qb;
-      });
+        if (!qb._topicsNormalized) {
+          normalizeTopicsForQB(qb.questions, qb.bookAnalysis);
+          qb._topicsNormalized = true;
+        }
+        state.qbs.push(qb);
+      }
       state._dedupAllCache = null;
-      window.__qbSetSub('লোড হচ্ছে... (হোম সাজানো হচ্ছে)');
+      if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (হোম সাজানো হচ্ছে)');
       await new Promise(r => setTimeout(r, 0));
       renderHeaderAndHome();
       renderQBList();
@@ -2980,7 +3019,7 @@
     function getAllDedupedQuestions() {
       if (!state._dedupAllCache) {
         const qs = deduplicateQuestions(state.qbs.flatMap(b => b.questions.map(q => ({ ...q, _guideName: b.name || b.id }))));
-        normalizeTopicsForQB(qs, state.qbs.flatMap(q => q.bookAnalysis || []));
+        if (state.qbs.length > 1) normalizeTopicsForQB(qs, state.qbs.flatMap(q => q.bookAnalysis || []));
         state._dedupAllCache = qs;
       }
       return state._dedupAllCache;
@@ -4511,7 +4550,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.7.4',
+          version: '4.7.5',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),
@@ -4552,14 +4591,14 @@
     window.addEventListener('pagehide', () => flushUserStateNow());
 
     // Boot
-    window.__qbSetSub('লোড হচ্ছে... (DB খুলছে)');
+    if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (DB খুলছে)');
     initDB()
-      .then(() => { window.__qbSetSub('লোড হচ্ছে... (প্রিসেট)'); return loadPresetsCatalog(); })
-      .then(() => { window.__qbSetSub('লোড হচ্ছে... (ডিফল্ট ব্যাংক)'); return loadBuiltinDefaultQB(); })
+      .then(() => { if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (প্রিসেট)'); return loadPresetsCatalog(); })
+      .then(() => { if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (ডিফল্ট ব্যাংক)'); return loadBuiltinDefaultQB(); })
       .then(refreshQBs)
       .catch(err => {
         const msg = 'DB Error: ' + (err && err.message ? err.message : String(err));
-        window.__qbSetSub(msg);
+        if (window.__qbSetSub) window.__qbSetSub(msg);
         showToast(msg);
       });
   </script>
