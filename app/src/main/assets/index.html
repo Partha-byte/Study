@@ -1603,13 +1603,22 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const $ = id => document.getElementById(id);
-    window.addEventListener('error', e => {
+    window.__qbSetSub = function(msg) {
       try {
-        const sub = $('header-bank-sub');
-        if (sub && sub.textContent === 'লোড হচ্ছে...') sub.textContent = 'JS Error: ' + (e.message || 'Unknown');
-      } catch (_) {}
+        var el = document.getElementById('header-bank-sub');
+        if (el) el.textContent = msg;
+      } catch (e) {}
+    };
+    window.onerror = function(msg, src, line, col) {
+      window.__qbSetSub('JS Error L' + (line || '?') + ': ' + msg);
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      var r = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise Error';
+      window.__qbSetSub('Async Error: ' + r);
     });
+  </script>
+  <script>
+    const $ = id => document.getElementById(id);
     const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const STORAGE_KEY_HIST = 'qb_master_history_v1';
     const STORAGE_KEY_PROG = 'qb_master_progress_v1';
@@ -2243,7 +2252,7 @@
           cands = [...hits.entries()].filter(([, c]) => c >= minH).map(([i]) => i);
         }
         let merged = false;
-        for (const i of cands) {
+        if (bObj.list.length < 250) for (const i of cands) {
           const ex = bObj.list[i];
           if (_safeFuzzyMatch(ex, q, 0.78)) {
             ex._repeatCount += q._repeatCount;
@@ -2261,7 +2270,9 @@
         if (!merged) {
           const ni = bObj.list.length;
           bObj.list.push(q);
-          grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+          if (bObj.list.length <= 250) {
+            grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+          }
         }
       }
       const outList = [];
@@ -2758,6 +2769,8 @@
     }
 
     async function refreshQBs() {
+      window.__qbSetSub('লোড হচ্ছে... (ব্যাংক পড়া হচ্ছে)');
+      await new Promise(r => setTimeout(r, 0));
       state.qbs = (await dbGetAllQBs()).map(qb => {
         if (Array.isArray(qb.questions)) qb.questions.forEach(q => { q.chapter = normalizeChapterName(q.chapter); });
         if (Array.isArray(qb.bookAnalysis)) qb.bookAnalysis.forEach(b => { b.chapter = normalizeChapterName(b.chapter); });
@@ -2765,6 +2778,8 @@
         return qb;
       });
       state._dedupAllCache = null;
+      window.__qbSetSub('লোড হচ্ছে... (হোম সাজানো হচ্ছে)');
+      await new Promise(r => setTimeout(r, 0));
       renderHeaderAndHome();
       renderQBList();
       renderQBankTab();
@@ -2772,7 +2787,7 @@
       populateExamDropdowns();
       populateAnalyticsDropdowns();
       renderHistory();
-      renderProgressTab();
+      if (state.activeTab === 'progress') renderProgressTab();
     }
 
     // ==========================================
@@ -4496,7 +4511,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.7.3',
+          version: '4.7.4',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),
@@ -4537,7 +4552,16 @@
     window.addEventListener('pagehide', () => flushUserStateNow());
 
     // Boot
-    initDB().then(loadPresetsCatalog).then(loadBuiltinDefaultQB).then(refreshQBs).catch(err => showToast('DB Error: ' + err.message));
+    window.__qbSetSub('লোড হচ্ছে... (DB খুলছে)');
+    initDB()
+      .then(() => { window.__qbSetSub('লোড হচ্ছে... (প্রিসেট)'); return loadPresetsCatalog(); })
+      .then(() => { window.__qbSetSub('লোড হচ্ছে... (ডিফল্ট ব্যাংক)'); return loadBuiltinDefaultQB(); })
+      .then(refreshQBs)
+      .catch(err => {
+        const msg = 'DB Error: ' + (err && err.message ? err.message : String(err));
+        window.__qbSetSub(msg);
+        showToast(msg);
+      });
   </script>
 </body>
 </html>
