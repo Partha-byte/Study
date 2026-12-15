@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#00684A" />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <title>QB Master</title>
   <style>
     :root {
@@ -1604,6 +1604,12 @@
 
   <script>
     const $ = id => document.getElementById(id);
+    window.addEventListener('error', e => {
+      try {
+        const sub = $('header-bank-sub');
+        if (sub && sub.textContent === 'লোড হচ্ছে...') sub.textContent = 'JS Error: ' + (e.message || 'Unknown');
+      } catch (_) {}
+    });
     const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const STORAGE_KEY_HIST = 'qb_master_history_v1';
     const STORAGE_KEY_PROG = 'qb_master_progress_v1';
@@ -1726,19 +1732,23 @@
     function applyTheme(theme) {
       const t = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem(STORAGE_KEY_THEME, t);
-      $('btn-theme-toggle').textContent = t === 'dark' ? '☀️' : '🌙';
+      try { localStorage.setItem(STORAGE_KEY_THEME, t); } catch (_) {}
+      if ($('btn-theme-toggle')) $('btn-theme-toggle').textContent = t === 'dark' ? '☀️' : '🌙';
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', t === 'dark' ? '#0B1220' : '#00684A');
       if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === 'function') {
         try { window.AndroidBridge.setTheme(t === 'dark'); } catch (_) {}
       }
     }
-    $('btn-theme-toggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    });
-    applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'light');
+    if ($('btn-theme-toggle')) {
+      $('btn-theme-toggle').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+    }
+    let _savedTheme = 'light';
+    try { _savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'light'; } catch (_) {}
+    applyTheme(_savedTheme);
 
     // ==========================================
     // NORMALIZATION & DEDUP (v3.15 PRESERVED)
@@ -1882,6 +1892,10 @@
       return s;
     }
 
+    const _RE_ALIAS_0 = new RegExp('নিউটনীয়'.normalize('NFC'), 'g');
+    const _STR_ALIAS_0 = 'নিউটনিয়ান'.normalize('NFC');
+    const _RE_ALIAS_1 = new RegExp('চৌম্বকত্ব'.normalize('NFC'), 'g');
+    const _STR_ALIAS_1 = 'চুম্বকত্ব'.normalize('NFC');
     const _BN_DIGITS_MAP = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
     const _SUP_MAP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
     const _SUB_MAP = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-'};
@@ -1960,6 +1974,32 @@
       return s;
     }
 
+    // PERF (v4.7.3): token regexes are compiled once instead of ~45 new RegExp() per call.
+    let _latexTokenRegexCache = null;
+    function _getLatexTokenRegexes() {
+      if (!_latexTokenRegexCache) {
+        const cmds = Object.keys(_NORMALIZE_RULES.latex_tokens).sort((a, b) => b.length - a.length);
+        _latexTokenRegexCache = cmds.map(cmd => {
+          const esc = cmd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return [new RegExp(esc + '(?![a-zA-Z])', 'g'), _NORMALIZE_RULES.latex_tokens[cmd]];
+        });
+      }
+      return _latexTokenRegexCache;
+    }
+    // PERF (v4.7.3): bounded memo for pure string normalizers.
+    function _memoize2(fn) {
+      let cache = new Map();
+      return function (text, useLatex = true) {
+        const key = (useLatex ? '1' : '0') + String(text == null ? '' : text);
+        const hit = cache.get(key);
+        if (hit !== undefined) return hit;
+        const val = fn(text, useLatex);
+        if (cache.size >= 60000) cache = new Map();
+        cache.set(key, val);
+        return val;
+      };
+    }
+
     function canonicalizeLatex(text) {
       if (!text) return '';
       let s = String(text).replace(/\\\$/g, '__CUR_DOLLAR__');
@@ -1967,15 +2007,11 @@
       s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g, '$1');
       s = _convertLatexFracs(s);
       s = _convertLatexSupSub(s);
-      const cmds = Object.keys(_NORMALIZE_RULES.latex_tokens).sort((a, b) => b.length - a.length);
-      for (const cmd of cmds) {
-        const esc = cmd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        s = s.replace(new RegExp(esc + '(?![a-zA-Z])', 'g'), _NORMALIZE_RULES.latex_tokens[cmd]);
-      }
+      for (const [re, rep] of _getLatexTokenRegexes()) s = s.replace(re, rep);
       return s.replace(/[$\{\}]/g, ' ').replace(/__CUR_DOLLAR__/g, '$');
     }
 
-    function normalizeMathUnicode(text, useLatex = true) {
+    function _normalizeMathUnicode_impl(text, useLatex = true) {
       if (!text) return '';
       let s = String(text).normalize('NFC')
         .replace(/[\u200b-\u200d\ufeff\u00ad]/g, '')
@@ -1991,20 +2027,27 @@
       return s.replace(/\s+/g, ' ').trim();
     }
 
+    const _memoNormalizeMathUnicode = _memoize2(_normalizeMathUnicode_impl);
+    const _memoBnNorm = _memoize2(_bnNorm_impl);
+    const _memoTwistSig = _memoize2(_extractOrderedTwistSig_impl);
+    function normalizeMathUnicode(text, useLatex = true) { return _memoNormalizeMathUnicode(text, useLatex); }
+    function bnNorm(text, useLatex = true) { return _memoBnNorm(text, useLatex); }
+    function extractOrderedTwistSig(text, useLatex = true) { return _memoTwistSig(text, useLatex); }
+
     function stripSerialPrefix(text) {
       return String(text || '').replace(/^\s*(?:\([০-৯0-9]+\)|Q[০-৯0-9]+[.):]|(?:[০-৯0-9]+|[ক-ঘa-d])[।.)\-:])\s+/i, '');
     }
 
-    function bnNorm(text, useLatex = true) {
+    function _bnNorm_impl(text, useLatex = true) {
       let s = normalizeMathUnicode(stripSerialPrefix(text), useLatex).trim().toLowerCase()
-        .replace(new RegExp('নিউটনীয়'.normalize('NFC'), 'g'), 'নিউটনিয়ান'.normalize('NFC'))
-        .replace(new RegExp('চৌম্বকত্ব'.normalize('NFC'), 'g'), 'চুম্বকত্ব'.normalize('NFC'))
+        .replace(_RE_ALIAS_0, _STR_ALIAS_0)
+        .replace(_RE_ALIAS_1, _STR_ALIAS_1)
         .replace(/এবং/g, 'ও');
       const m = s.match(/[\u0980-\u09ffa-z0-9\^_]+/gi);
       return m ? m.join(' ') : '';
     }
 
-    function extractOrderedTwistSig(text, useLatex = true) {
+    function _extractOrderedTwistSig_impl(text, useLatex = true) {
       const s = normalizeMathUnicode(stripSerialPrefix(text), useLatex).toLowerCase();
       const re = /([\^_]\([^()]+\)|[\^_][+-]?[a-z0-9]+|(?:(?<=^)|(?<=[\s(\[,=<>+\-*/×÷]))-\d+(?:\.\d+)?|\d+(?:\.\d+)?|<=|>=|!=|==|[<>≤≥≠=+*/×÷√°%∝≈→⇌∫∑()]|(?<=[\d\s(=<>+×÷*/^_])-(?=[\d\s(])|(?<![a-z])(?:sin|cos|tan|cot|sec|csc|log|ln)(?![a-z])|[θαβγλμπωδσερτφηνκψ])/gi;
       const items = [];
@@ -2111,8 +2154,8 @@
     }
     function _legacyV1BnNorm(text) {
       const s = _legacyV1NormMath(stripSerialPrefix(text)).trim().toLowerCase()
-        .replace(new RegExp('নিউটনীয়'.normalize('NFC'), 'g'), 'নিউটনিয়ান'.normalize('NFC'))
-        .replace(new RegExp('চৌম্বকত্ব'.normalize('NFC'), 'g'), 'চুম্বকত্ব'.normalize('NFC'))
+        .replace(_RE_ALIAS_0, _STR_ALIAS_0)
+        .replace(_RE_ALIAS_1, _STR_ALIAS_1)
         .replace(/এবং/g, 'ও');
       const m = s.match(/[\u0980-\u09ffa-z0-9\^_]+/gi);
       return m ? m.join(' ') : '';
@@ -4453,7 +4496,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.7.2',
+          version: '4.7.3',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),

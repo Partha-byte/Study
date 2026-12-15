@@ -11,8 +11,8 @@ android {
         applicationId = "com.qbquiz.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 34
-        versionName = "4.7.2"
+        versionCode = 35
+        versionName = "4.7.3"
     }
 
     signingConfigs {

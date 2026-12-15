@@ -1,0 +1,19 @@
+## QB Master Node.js Test Report
+
+- [x] **JS Syntax Check** — node --check passed
+- [x] **presets.json Schema** — 5 entries, all unverified with source_url
+- [x] **normalize_rules.json Parity** — matches JS _NORMALIZE_RULES
+- [x] **IDB 5-Store Migration & Idempotency** — migrated=true, survives localStorage clear
+- [x] **Flush Failure Recovery** — restoreDirty restores keys on tx.onerror and persists on retry
+- [x] **Attempt Neg Logging** — reads state.negMark and preserves neg=0
+- [x] **Preset Application** — custom neg 0.3, cfg-minutes=42, cfg-count=55
+- [x] **EV Guessing Audit** — 19 gated, 6/20 uncertain, 16/20 positive, mixed-neg exact breakEven
+- [x] **Momentum Radar** — _examSittings split, 80 untagged excluded, flat 10%->10% uncertain
+- [x] **Golden Hash Export** — 64 pairs computed
+
+## QB Master Python Test Report
+
+- [x] **Python py_compile (-W error)** — 0 warnings
+- [x] **Python NORMALIZE_RULES == normalize_rules.json** — exact match
+- [x] **Python safe_is_duplicate** — 64/64 pairs
+- [x] **Python <-> JS Golden Parity** — 64/64 pairs (v2, v1, twist_sig)
