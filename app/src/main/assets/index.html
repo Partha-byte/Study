@@ -2904,7 +2904,7 @@
             if (!next) break;
             attempted.add(next.id);
             const did = await migrateQBImagesToStore(next);
-            if (did) state._dedupAllCache = null;
+            if (did) { state._dedupAllCache = null; state._dedupSig = null; }
           }
         } while (_imgMigQueued);
       } finally {
@@ -3316,6 +3316,104 @@
       ? /[?&]safe=1(?:&|$)/.test(window.location.search)
       : false;
 
+    // ==========================================
+    // INSTANT COLD-BOOT CACHE (v4.10.0)
+    // ==========================================
+    const _HOME_SNAP_KEY = 'qb_home_snapshot_v1';
+    const _DEDUP_CACHE_KEY = 'dedup_cache_v1';
+
+    function _qbsSignature(qbs) {
+      if (!Array.isArray(qbs) || !qbs.length) return 'empty';
+      return qbs.map(b => {
+        const qs = Array.isArray(b.questions) ? b.questions : [];
+        const h0 = qs.length ? String(qs[0].content_hash || qs[0].id || '') : '';
+        const hN = qs.length ? String(qs[qs.length - 1].content_hash || qs[qs.length - 1].id || '') : '';
+        return `${b.id}:${qs.length}:${b._imagesMigrated ? 1 : 0}:${b.cloud_version || ''}:${b.cloud_sha256 || ''}:${h0}:${hN}`;
+      }).join('|');
+    }
+
+    function _dbGetUserStateRaw(key) {
+      if (!state.db || !state.db.objectStoreNames.contains(USER_STATE_STORE)) return Promise.resolve(null);
+      return new Promise((res) => {
+        try {
+          const tx = state.db.transaction(USER_STATE_STORE, 'readonly');
+          const req = tx.objectStore(USER_STATE_STORE).get(key);
+          req.onsuccess = () => res(req.result ? req.result.value : null);
+          req.onerror = () => res(null);
+        } catch { res(null); }
+      });
+    }
+
+    function _dbPutUserStateRaw(key, value) {
+      if (!state.db || !state.db.objectStoreNames.contains(USER_STATE_STORE)) return Promise.resolve();
+      return new Promise((res) => {
+        try {
+          const tx = state.db.transaction(USER_STATE_STORE, 'readwrite');
+          tx.objectStore(USER_STATE_STORE).put({ key, value });
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+          tx.onabort = () => res();
+        } catch { res(); }
+      });
+    }
+
+    function _saveHomeSnapshot(snap) {
+      try { localStorage.setItem(_HOME_SNAP_KEY, JSON.stringify(snap)); } catch {}
+    }
+
+    function _applyHomeSnapshot() {
+      try {
+        const raw = localStorage.getItem(_HOME_SNAP_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || typeof s.totalQs !== 'number') return false;
+        if ($('header-bank-sub')) $('header-bank-sub').textContent = s.headerSub || '';
+        if ($('hero-bank-summary')) $('hero-bank-summary').textContent = s.heroSub || '';
+        if ($('hero-streak-pill')) $('hero-streak-pill').textContent = `🔥 ${s.streak || 0} দিন`;
+        if ($('home-total-qs')) $('home-total-qs').textContent = s.totalQs;
+        if ($('home-solved-qs')) $('home-solved-qs').textContent = s.seen || 0;
+        if ($('home-acc-pct')) $('home-acc-pct').textContent = `${s.acc || 0}%`;
+        if ($('qa-leitner-count')) $('qa-leitner-count').textContent = `${s.dueLeitner || 0}টি বাকি`;
+        if ($('qa-wrong-count')) $('qa-wrong-count').textContent = `${s.wrong || 0}টি ভুল প্রশ্ন`;
+        if ($('qa-bm-count')) $('qa-bm-count').textContent = `${s.bmCount || 0}টি সেভ করা`;
+        if ($('qa-bank-count')) $('qa-bank-count').textContent = `${s.qbsCount || 0}টি বই যুক্ত`;
+        if (s.tc) {
+          for (const k of Object.keys(s.tc)) {
+            const el = $('trk-cnt-' + k);
+            if (el) el.textContent = `${s.tc[k]} প্রশ্ন`;
+          }
+        }
+        return true;
+      } catch { return false; }
+    }
+
+    function _restoreDedupCacheFromPtrs(cacheObj, sig) {
+      if (!cacheObj || cacheObj.sig !== sig || !Array.isArray(cacheObj.ptrs)) return null;
+      const out = new Array(cacheObj.ptrs.length);
+      const qbs = state.qbs;
+      for (let i = 0; i < cacheObj.ptrs.length; i++) {
+        const pair = cacheObj.ptrs[i];
+        const b = qbs[pair[0]];
+        if (!b || !Array.isArray(b.questions)) return null;
+        const q = b.questions[pair[1]];
+        if (!q) return null;
+        const copy = { ...q, _guideName: b.name || b.id };
+        const m = cacheObj.meta && cacheObj.meta[i];
+        if (m) {
+          if (m.g) copy.guides = m.g;
+          if (m.gc) copy._guideCount = m.gc;
+          if (m.src !== undefined) copy.source = m.src;
+          if (m.es) copy._examSittings = m.es;
+          if (m.ec !== undefined) copy._examCount = m.ec;
+          if (m.s) copy.sources = m.s;
+          if (m.c) copy.guide_merge_count = m.c;
+          if (m.t) copy.topic = m.t;
+        }
+        out[i] = copy;
+      }
+      return out;
+    }
+
     async function refreshQBs() {
       if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (ব্যাংক পড়া হচ্ছে)');
       await new Promise(r => setTimeout(r, 0));
@@ -3323,21 +3421,34 @@
       state.qbs = [];
       for (const qb of allQbs) {
         if (!IS_SAFE_MODE) {
-          if (Array.isArray(qb.questions)) {
-            for (let i = 0; i < qb.questions.length; i++) {
-              qb.questions[i].chapter = normalizeChapterName(qb.questions[i].chapter);
-              if (i > 0 && i % 400 === 0) await new Promise(r => setTimeout(r, 0));
+          let dirtyMeta = false;
+          if (!qb._chaptersNormalized) {
+            if (Array.isArray(qb.questions)) {
+              for (let i = 0; i < qb.questions.length; i++) {
+                qb.questions[i].chapter = normalizeChapterName(qb.questions[i].chapter);
+                if (i > 0 && i % 400 === 0) await new Promise(r => setTimeout(r, 0));
+              }
             }
+            if (Array.isArray(qb.bookAnalysis)) qb.bookAnalysis.forEach(b => { b.chapter = normalizeChapterName(b.chapter); });
+            qb._chaptersNormalized = true;
+            dirtyMeta = true;
           }
-          if (Array.isArray(qb.bookAnalysis)) qb.bookAnalysis.forEach(b => { b.chapter = normalizeChapterName(b.chapter); });
           if (!qb._topicsNormalized) {
             normalizeTopicsForQB(qb.questions, qb.bookAnalysis);
             qb._topicsNormalized = true;
+            dirtyMeta = true;
           }
+          if (dirtyMeta) dbSaveQB(qb).catch(() => {});
         }
         state.qbs.push(qb);
       }
       state._dedupAllCache = null;
+      state._dedupSig = _qbsSignature(state.qbs);
+      if (!IS_SAFE_MODE && state.qbs.length) {
+        const cachedDedup = await _dbGetUserStateRaw(_DEDUP_CACHE_KEY);
+        const restored = _restoreDedupCacheFromPtrs(cachedDedup, state._dedupSig);
+        if (restored) state._dedupAllCache = restored;
+      }
       if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (হোম সাজানো হচ্ছে)');
       await new Promise(r => setTimeout(r, 0));
       renderHeaderAndHome();
@@ -3549,8 +3660,50 @@
         if (IS_SAFE_MODE) {
           state._dedupAllCache = state.qbs.flatMap(b => Array.isArray(b.questions) ? b.questions : []);
         } else {
-          const qs = deduplicateQuestions(state.qbs.flatMap(b => b.questions.map(q => ({ ...q, _guideName: b.name || b.id }))));
+          const tagged = [];
+          for (let bi = 0; bi < state.qbs.length; bi++) {
+            const b = state.qbs[bi];
+            const arr = Array.isArray(b.questions) ? b.questions : [];
+            const gName = b.name || b.id;
+            for (let qi = 0; qi < arr.length; qi++) {
+              tagged.push({ ...arr[qi], _guideName: gName, _bi: bi, _qi: qi });
+            }
+          }
+          const qs = deduplicateQuestions(tagged);
           if (state.qbs.length > 1) normalizeTopicsForQB(qs, state.qbs.flatMap(q => q.bookAnalysis || []));
+          const ptrs = new Array(qs.length);
+          const meta = {};
+          let canCache = true;
+          for (let i = 0; i < qs.length; i++) {
+            const q = qs[i];
+            if (typeof q._bi !== 'number' || typeof q._qi !== 'number') { canCache = false; break; }
+            ptrs[i] = [q._bi, q._qi];
+            const srcQ = state.qbs[q._bi].questions[q._qi];
+            const m = {};
+            if (q.guide_merge_count && q.guide_merge_count > 1) {
+              m.c = q.guide_merge_count;
+              if (q.guides) m.g = q.guides;
+              if (q.sources) m.s = q.sources;
+            }
+            if ((q._guideCount && q._guideCount > 1) || (Array.isArray(q.guides) && q.guides.length > 1)) {
+              if (q._guideCount) m.gc = q._guideCount;
+              if (Array.isArray(q.guides)) m.g = q.guides;
+            }
+            if (srcQ && q.source !== undefined && q.source !== srcQ.source) m.src = q.source;
+            if (Array.isArray(q._examSittings) && q._examSittings.length > 0) {
+              m.es = q._examSittings;
+              if (q._examCount !== undefined) m.ec = q._examCount;
+            }
+            if (srcQ && q.topic !== srcQ.topic) m.t = q.topic;
+            if (Object.keys(m).length) meta[i] = m;
+            delete q._bi;
+            delete q._qi;
+          }
+          if (canCache && state.qbs.length) {
+            const sig = _qbsSignature(state.qbs);
+            state._dedupSig = sig;
+            _dbPutUserStateRaw(_DEDUP_CACHE_KEY, { sig, ptrs, meta });
+          }
           state._dedupAllCache = qs;
         }
       }
@@ -3592,6 +3745,21 @@
       for (const k of Object.keys(tc)) {
         const el = $('trk-cnt-' + k);
         if (el) el.textContent = `${tc[k]} প্রশ্ন`;
+      }
+      if (!IS_SAFE_MODE) {
+        _saveHomeSnapshot({
+          headerSub: state.qbs.length ? `${state.qbs.length}টি ব্যাংক • ${allQs.length} প্রশ্ন` : 'কোনো ব্যাংক নেই',
+          heroSub: state.qbs.length ? `${state.qbs.length}টি বই থেকে বাছাইকৃত প্রশ্ন` : 'শুরু করতে নিচে থেকে JSON ইমপোর্ট করুন',
+          streak,
+          totalQs: allQs.length,
+          seen,
+          acc,
+          dueLeitner: dueLeitner.length,
+          wrong,
+          bmCount: Object.keys(bms).length,
+          qbsCount: state.qbs.length,
+          tc
+        });
       }
     }
 
@@ -5216,7 +5384,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.9.1',
+          version: '4.10.1',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),
@@ -5296,6 +5464,7 @@
     });
 
     // Boot
+    if (!IS_SAFE_MODE) _applyHomeSnapshot();
     if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (DB খুলছে)');
     initDB()
       .then(() => { if (window.__qbSetSub) window.__qbSetSub('লোড হচ্ছে... (প্রিসেট)'); return loadPresetsCatalog(); })
