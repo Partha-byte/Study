@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+tests/test-report.txt
+tests/_js_golden_out.json
+tests/_extracted_app.js
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+.DS_Store

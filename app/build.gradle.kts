@@ -11,16 +11,16 @@ android {
         applicationId = "com.qbquiz.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 37
-        versionName = "4.7.5"
+        versionCode = 44
+        versionName = "4.8.1"
     }
 
     signingConfigs {
         create("fixed") {
             storeFile = file("qb-update.jks")
-            storePassword = "qbquiz123"
-            keyAlias = "qbquiz"
-            keyPassword = "qbquiz123"
+            storePassword = System.getenv("QB_STORE_PASSWORD").takeIf { !it.isNullOrBlank() } ?: "qbquiz123"
+            keyAlias = System.getenv("QB_KEY_ALIAS").takeIf { !it.isNullOrBlank() } ?: "qbquiz"
+            keyPassword = System.getenv("QB_KEY_PASSWORD").takeIf { !it.isNullOrBlank() } ?: "qbquiz123"
         }
     }
 

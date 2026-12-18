@@ -1,28 +1,43 @@
 package com.qbquiz.app
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var webView: WebView
+    private var webView: WebView? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var rendererLostInBackground = false
+
+    companion object {
+        private const val PREF_GUARD = "qb_render_guard"
+        private const val KEY_CRASH_TIMES = "crash_times"
+        private const val CRASH_WINDOW_MS = 60_000L
+        private const val MAX_AUTO_RECREATES = 2
+        private const val EXTRA_SAFE_MODE = "safe_mode"
+    }
 
     override fun attachBaseContext(newBase: Context) {
         val config = Configuration(newBase.resources.configuration)
@@ -66,19 +81,57 @@ class MainActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = !isDark
     }
 
+    private fun recordRenderCrashAndCheckGuard(): Int {
+        val prefs = getSharedPreferences(PREF_GUARD, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val raw = prefs.getString(KEY_CRASH_TIMES, "") ?: ""
+        val recent = raw.split(",")
+            .mapNotNull { it.toLongOrNull() }
+            .filter { now - it <= CRASH_WINDOW_MS }
+            .toMutableList()
+        recent.add(now)
+        prefs.edit().putString(KEY_CRASH_TIMES, recent.joinToString(",")).apply()
+        return recent.size
+    }
+
+    private fun clearRenderCrashGuard() {
+        getSharedPreferences(PREF_GUARD, Context.MODE_PRIVATE)
+            .edit().remove(KEY_CRASH_TIMES).apply()
+    }
+
+    private fun showRenderCrashDialog() {
+        if (isFinishing || isDestroyed) return
+        AlertDialog.Builder(this)
+            .setTitle("অ্যাপ লোড হতে সমস্যা হচ্ছে")
+            .setMessage("মেমরি বা রেন্ডারিং সমস্যার কারণে পেজটি বারবার বন্ধ হচ্ছে। সেফ মোডে খুলে ভারী ডিডুপ ছাড়াই ব্যাংক ম্যানেজ বা এক্সপোর্ট করতে পারেন।")
+            .setCancelable(false)
+            .setPositiveButton("পুনরায় চেষ্টা") { _, _ ->
+                clearRenderCrashGuard()
+                intent.removeExtra(EXTRA_SAFE_MODE)
+                recreate()
+            }
+            .setNegativeButton("সেফ মোড") { _, _ ->
+                clearRenderCrashGuard()
+                intent.putExtra(EXTRA_SAFE_MODE, true)
+                recreate()
+            }
+            .show()
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, true)
         applySystemBars(false)
 
-        webView = WebView(this)
-        webView.overScrollMode = View.OVER_SCROLL_NEVER
-        webView.isVerticalScrollBarEnabled = false
-        webView.isHorizontalScrollBarEnabled = false
-        setContentView(webView)
+        val wv = WebView(this)
+        webView = wv
+        wv.overScrollMode = View.OVER_SCROLL_NEVER
+        wv.isVerticalScrollBarEnabled = false
+        wv.isHorizontalScrollBarEnabled = false
+        setContentView(wv)
 
-        webView.settings.apply {
+        wv.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
@@ -90,9 +143,35 @@ class MainActivity : AppCompatActivity() {
             allowFileAccessFromFileURLs = true
         }
 
-        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-        webView.webViewClient = WebViewClient()
-        webView.webChromeClient = object : WebChromeClient() {
+        wv.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+        wv.webViewClient = object : WebViewClient() {
+            @RequiresApi(Build.VERSION_CODES.O)
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+            ): Boolean {
+                val didCrash = detail?.didCrash() ?: false
+                Log.e("QBWebView", "Render process gone. didCrash=$didCrash")
+                (view?.parent as? ViewGroup)?.removeView(view)
+                view?.destroy()
+                if (this@MainActivity.webView === view) this@MainActivity.webView = null
+                if (isFinishing || isDestroyed) return true
+
+                if (!didCrash && !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                    // OS memory reclaim while stopped: defer recreate until user returns without burning crash-loop guard
+                    rendererLostInBackground = true
+                    return true
+                }
+                val count = recordRenderCrashAndCheckGuard()
+                if (count > MAX_AUTO_RECREATES) {
+                    showRenderCrashDialog()
+                } else {
+                    recreate()
+                }
+                return true
+            }
+        }
+        wv.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
                 filePathCallback: ValueCallback<Array<Uri>>?,
@@ -112,14 +191,30 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                webView.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false") { res ->
+                val activeWv = webView ?: run { finish(); return }
+                activeWv.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false") { res ->
+                    val currentWv = webView
                     if (res != "true") {
-                        if (webView.canGoBack()) webView.goBack() else finish()
+                        if (currentWv != null && currentWv.canGoBack()) currentWv.goBack() else finish()
                     }
                 }
             }
         })
 
-        webView.loadUrl("file:///android_asset/index.html")
+        val isSafeMode = intent.getBooleanExtra(EXTRA_SAFE_MODE, false)
+        val startUrl = if (isSafeMode) {
+            "file:///android_asset/index.html?safe=1"
+        } else {
+            "file:///android_asset/index.html"
+        }
+        wv.loadUrl(startUrl)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (rendererLostInBackground) {
+            rendererLostInBackground = false
+            recreate()
+        }
     }
 }
