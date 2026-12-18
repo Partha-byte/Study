@@ -1368,6 +1368,38 @@
         </div>
       </div>
 
+      <div class="card" id="google-sync-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">☁️ Google Drive ব্যাকআপ (ফ্রি ওপেন-সোর্স)</h3>
+          <span class="muted" id="gsync-badge" style="font-size:11px;">অফলাইন</span>
+        </div>
+        <div id="gsync-status" class="muted" style="font-size:12px;margin-bottom:8px;">Google অ্যাকাউন্ট যুক্ত করলে আপনার সব রিপোর্ট, ভুল প্রশ্ন, বুকমার্ক ও হিস্ট্রি আপনার নিজের Google Drive-এর গোপন অ্যাপ ফোল্ডারে ($0 খরচ) সুরক্ষিত থাকবে।</div>
+        <div id="gsync-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-gsign-in">Google দিয়ে সাইন ইন</button>
+          <button class="btn btn-primary btn-sm hidden" id="btn-gsync-up">⬆️ এখনই ব্যাকআপ</button>
+          <button class="btn btn-outline btn-sm hidden" id="btn-gsync-down">⬇️ Drive থেকে রিস্টোর</button>
+          <button class="btn btn-outline btn-sm hidden" id="btn-gsign-out">সাইন আউট</button>
+        </div>
+      </div>
+
+      <div class="card" id="leaderboard-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">🏆 গ্লোবাল লিডারবোর্ড ($0 ফ্রি)</h3>
+          <span class="muted" id="lb-badge" style="font-size:11px;">ক্যাশড</span>
+        </div>
+        <div id="lb-status" class="muted" style="font-size:12px;margin-bottom:8px;">প্রতিদিন সর্বোচ্চ ১ বার স্কোর সিঙ্ক হয়; টপ ১০০ তালিকা প্রতি ১৫ মিনিটে CDN ক্যাশ থেকে লোড হয়।</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="inp-lb-url" type="url" placeholder="https://lb.example.com (ঐচ্ছিক Worker URL)" style="flex:1;min-width:180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;">
+          <button class="btn btn-outline btn-sm" id="btn-lb-save">সেভ</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-lb-submit">⬆️ আজকের স্কোর পাঠান</button>
+          <button class="btn btn-outline btn-sm" id="btn-lb-refresh">🔄 তালিকা রিফ্রেশ</button>
+        </div>
+        <div id="lb-percentile" class="muted" style="font-size:12px;margin-bottom:6px;"></div>
+        <div id="lb-list" style="font-size:12px;"></div>
+      </div>
+
       <div class="card" id="pr-ev-audit-card">
         <div class="sec-head" style="margin:0 0 8px;">
           <h3 class="sec-title">🎲 অনুমান (Guessing) EV অডিট</h3>
@@ -3622,6 +3654,8 @@
       if (tab === 'exam' && state._examDirty) { renderExamSubjectGrid(); populateExamDropdowns(); state._examDirty = false; }
       if (tab === 'progress') {
         if (state._analyticsDirty) { populateAnalyticsDropdowns(false); state._analyticsDirty = false; }
+        refreshGoogleAuthUI();
+        refreshLeaderboardUI();
         renderProgressTab();
       }
       if (tab === 'history') renderHistory();
@@ -5522,19 +5556,382 @@
         showToast('প্রিসেট ডিফল্টে রিসেট হয়েছে');
       });
     }
+    function _buildPersonalBackupPayload() {
+      return {
+        version: '4.12.1',
+        exportedAt: _localDateStr(),
+        progress: loadProgressMap(),
+        bookmarks: loadBookmarks(),
+        daily: _memState.daily,
+        history: _memState.history,
+        examDate: _memState.examDate || '',
+        customPresets: _memState.customPresets || {},
+        syllabusYear: _memState.syllabusYear || 2021
+      };
+    }
+
+    let _gsyncBusy = false;
+    function _setGsyncBusy(busy) {
+      _gsyncBusy = !!busy;
+      const btnUp = $('btn-gsync-up');
+      const btnDown = $('btn-gsync-down');
+      if (btnUp) btnUp.disabled = _gsyncBusy;
+      if (btnDown) btnDown.disabled = _gsyncBusy;
+    }
+
+    async function _applyPersonalBackupPayload(d) {
+      if (!d || typeof d !== 'object') return false;
+      if (d.progress && typeof d.progress === 'object') _memState.progress = _migrateProgressMap(d.progress, false);
+      if (d.bookmarks && typeof d.bookmarks === 'object') _memState.bookmarks = d.bookmarks;
+      if (d.daily && typeof d.daily === 'object') _memState.daily = d.daily;
+      if (Array.isArray(d.history)) _memState.history = d.history;
+      if (typeof d.examDate === 'string') _memState.examDate = d.examDate;
+      if (d.customPresets && typeof d.customPresets === 'object') _memState.customPresets = d.customPresets;
+      if (d.syllabusYear) _memState.syllabusYear = Number(d.syllabusYear) || 2021;
+      await flushUserStateNow(true);
+      renderHeaderAndHome();
+      if (state.activeTab === 'progress') renderProgressTab();
+      if (state.activeTab === 'history') renderHistory();
+      return true;
+    }
+
+    function _hasGoogleBridge() {
+      return typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.getCloudAuthState === 'function';
+    }
+
+    function _renderGoogleAuthState(st) {
+      const badge = $('gsync-badge');
+      const status = $('gsync-status');
+      const btnIn = $('btn-gsign-in');
+      const btnUp = $('btn-gsync-up');
+      const btnDown = $('btn-gsync-down');
+      const btnOut = $('btn-gsign-out');
+      if (!badge || !status || !btnIn || !btnUp || !btnDown || !btnOut) return;
+
+      if (!st || !st.configured) {
+        badge.textContent = 'সেটআপ বাকি';
+        status.textContent = (st && st.error) || 'Google Drive ব্যাকআপ সক্রিয় করতে Google Cloud Console-এ OAuth (drive.appdata) সেটআপ সম্পন্ন করুন।';
+        btnIn.classList.remove('hidden');
+        btnIn.disabled = true;
+        btnUp.classList.add('hidden');
+        btnDown.classList.add('hidden');
+        btnOut.classList.add('hidden');
+        return;
+      }
+
+      btnIn.disabled = false;
+      if (st.signedIn) {
+        badge.textContent = 'যুক্ত';
+        const label = st.displayName ? `${st.displayName} (${st.email || ''})` : (st.email || 'Google অ্যাকাউন্ট');
+        status.textContent = `সাইন ইন: ${label}${st.error ? ' · ' + st.error : ''}`;
+        btnIn.classList.add('hidden');
+        btnUp.classList.remove('hidden');
+        btnDown.classList.remove('hidden');
+        btnOut.classList.remove('hidden');
+      } else {
+        badge.textContent = 'সাইন আউট';
+        status.textContent = st.error || 'Google অ্যাকাউন্ট যুক্ত করলে আপনার সব রিপোর্ট, ভুল প্রশ্ন, বুকমার্ক ও হিস্ট্রি আপনার নিজের Google Drive-এর গোপন অ্যাপ ফোল্ডারে ($0 খরচ) সুরক্ষিত থাকবে।';
+        btnIn.classList.remove('hidden');
+        btnUp.classList.add('hidden');
+        btnDown.classList.add('hidden');
+        btnOut.classList.add('hidden');
+      }
+    }
+
+    function refreshGoogleAuthUI() {
+      if (!_hasGoogleBridge()) {
+        _renderGoogleAuthState({ configured: false, error: 'এই ব্রাউজারে Google Drive ব্যাকআপ শুধু Android APK-তে চলে।' });
+        return;
+      }
+      try {
+        const raw = window.AndroidBridge.getCloudAuthState();
+        _renderGoogleAuthState(JSON.parse(raw));
+      } catch {
+        _renderGoogleAuthState({ configured: false });
+      }
+    }
+
+    window.__onGoogleAuthState = function(st) {
+      _renderGoogleAuthState(st);
+      if (st && st.signedIn && !st.error) showToast('Google অ্যাকাউন্ট যুক্ত হয়েছে!');
+      else if (st && st.error) showToast(st.error);
+    };
+
+    window.__onCloudSyncDone = function(res) {
+      _setGsyncBusy(false);
+      const status = $('gsync-status');
+      if (res && res.ok) {
+        const kb = ((res.sizeBytes || 0) / 1024).toFixed(1);
+        if (status) status.textContent = `সর্বশেষ Drive ব্যাকআপ সম্পন্ন (${kb} KB)।`;
+        showToast(`Drive ব্যাকআপ সফল (${kb} KB)`);
+      } else {
+        const msg = (res && res.error) || 'Drive ব্যাকআপ ব্যর্থ হয়েছে';
+        if (status) status.textContent = msg;
+        showToast(msg);
+      }
+    };
+
+    window.__onCloudRestoreDone = async function(res) {
+      _setGsyncBusy(false);
+      const status = $('gsync-status');
+      if (res && res.ok && res.data) {
+        try {
+          const parsed = JSON.parse(res.data);
+          const ok = await _applyPersonalBackupPayload(parsed);
+          if (!ok) throw new Error('invalid payload');
+          if (status) status.textContent = 'Google Drive থেকে সব রিপোর্ট রিস্টোর হয়েছে।';
+          showToast('Drive থেকে প্রোগ্রেস রিস্টোর সম্পন্ন!');
+        } catch {
+          if (status) status.textContent = 'Drive ব্যাকআপ ফাইলটি পড়া যায়নি।';
+          showToast('রিস্টোর ব্যর্থ হয়েছে');
+        }
+      } else {
+        const msg = (res && res.error) || 'Drive থেকে রিস্টোর ব্যর্থ হয়েছে';
+        if (status) status.textContent = msg;
+        showToast(msg);
+      }
+    };
+
+    if ($('btn-gsign-in')) $('btn-gsign-in').addEventListener('click', () => {
+      if (_hasGoogleBridge()) window.AndroidBridge.signInWithGoogle();
+    });
+    if ($('btn-gsign-out')) $('btn-gsign-out').addEventListener('click', () => {
+      if (_hasGoogleBridge()) window.AndroidBridge.signOutGoogle();
+    });
+    if ($('btn-gsync-up')) $('btn-gsync-up').addEventListener('click', () => {
+      if (!_hasGoogleBridge() || _gsyncBusy) return;
+      _setGsyncBusy(true);
+      const status = $('gsync-status');
+      if (status) status.textContent = 'Google Drive-এ ব্যাকআপ হচ্ছে...';
+      window.AndroidBridge.syncPersonalBackupToCloud(JSON.stringify(_buildPersonalBackupPayload()));
+    });
+    if ($('btn-gsync-down')) $('btn-gsync-down').addEventListener('click', () => {
+      if (!_hasGoogleBridge() || _gsyncBusy) return;
+      _setGsyncBusy(true);
+      const status = $('gsync-status');
+      if (status) status.textContent = 'Google Drive থেকে রিস্টোর হচ্ছে...';
+      window.AndroidBridge.restorePersonalBackupFromCloud();
+    });
+
+    const _LB_URL_KEY = 'qb_lb_worker_url_v1';
+    const _LB_SYNC_KEY = 'qb_lb_sync_meta_v1';
+
+    function _isHttpsLbUrl(u) {
+      try {
+        const parsed = new URL(String(u || '').trim());
+        return parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    function _getLbWorkerUrl() {
+      try {
+        const raw = localStorage.getItem(_LB_URL_KEY) || '';
+        return _isHttpsLbUrl(raw) ? raw.replace(/\/+$/, '') : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function _getLbSyncMeta() {
+      try {
+        return JSON.parse(localStorage.getItem(_LB_SYNC_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function _saveLbSyncMeta(meta) {
+      try { localStorage.setItem(_LB_SYNC_KEY, JSON.stringify(meta)); } catch {}
+    }
+
+    function _shouldThrottleLbSync(lastMeta, nextSolved, nowMs, todayStr) {
+      if (!lastMeta || !lastMeta.lastSyncDate) return { throttled: false, reason: '' };
+      if (lastMeta.lastSyncDate === todayStr) {
+        return { throttled: true, reason: 'আজকে ইতিমধ্যে একবার স্কোর সিঙ্ক হয়েছে (ফ্রি কোটা সুরক্ষা)।' };
+      }
+      const nextAt = Number(lastMeta.nextAllowedMs || 0);
+      if (nextAt > nowMs) {
+        return { throttled: true, reason: 'পরবর্তী সিঙ্কের জন্য কিছুক্ষণ অপেক্ষা করুন।' };
+      }
+      const delta = Number(nextSolved || 0) - Number(lastMeta.lastSolved || 0);
+      if (delta < 20 && (nowMs - Number(lastMeta.lastSyncMs || 0)) < 24 * 3600 * 1000) {
+        return { throttled: true, reason: 'নতুন কমপক্ষে ২০টি প্রশ্ন সমাধান হলে বা ২৪ ঘণ্টা পর সিঙ্ক হবে।' };
+      }
+      return { throttled: false, reason: '' };
+    }
+
+    function _computeLocalLbStats() {
+      const prog = _memState.progress || {};
+      let solved = 0;
+      let correct = 0;
+      for (const k of Object.keys(prog)) {
+        const e = prog[k];
+        if (!e || typeof e !== 'object') continue;
+        if (e.status === 'correct') {
+          solved++;
+          correct++;
+        } else if (e.status === 'wrong') {
+          solved++;
+        } else {
+          const ok = Number(e.ok || e.c || 0);
+          const wr = Number(e.wrong || e.w || 0);
+          if (ok > 0 || wr > 0) {
+            solved += ok + wr;
+            correct += ok;
+          }
+        }
+      }
+      const stInfo = typeof computeStreakAndPoints === 'function' ? computeStreakAndPoints() : { streak: 0 };
+      const streak = Number((stInfo && stInfo.streak) || 0);
+      return { solved: Math.max(0, solved), correct: Math.max(0, Math.min(solved, correct)), streak: Math.max(0, streak) };
+    }
+
+    function _estimatePercentileFromBuckets(buckets, myScore) {
+      if (!Array.isArray(buckets) || buckets.length !== 100) return null;
+      const total = buckets.reduce((a, b) => a + Math.max(0, Number(b) || 0), 0);
+      if (total <= 0) return null;
+      const myBucket = Math.max(0, Math.min(99, Math.floor(Math.max(0, Number(myScore) || 0) / 100)));
+      let below = 0;
+      for (let i = 0; i < myBucket; i++) below += Math.max(0, Number(buckets[i]) || 0);
+      return Math.round((below / total) * 100);
+    }
+
+    function _renderLeaderboardData(snap) {
+      const listEl = $('lb-list');
+      const pctEl = $('lb-percentile');
+      const badgeEl = $('lb-badge');
+      if (!listEl) return;
+      const rows = (snap && Array.isArray(snap.top100)) ? snap.top100.slice(0, 20) : [];
+      if (badgeEl) badgeEl.textContent = snap && snap.totalUsers ? `${snap.totalUsers} জন` : 'খালি';
+      if (pctEl && snap && Array.isArray(snap.buckets)) {
+        const st = _computeLocalLbStats();
+        const acc = st.solved > 0 ? st.correct / st.solved : 0;
+        const myScore = st.solved > 0 ? (acc * 6000 + Math.min(3000, Math.log10(st.solved + 1) * 900) + Math.min(1000, st.streak * 20)) : 0;
+        const pct = _estimatePercentileFromBuckets(snap.buckets, myScore);
+        pctEl.textContent = pct === null ? '' : `আনুমানিক পার্সেন্টাইল: Top ${Math.max(1, 100 - pct)}%`;
+      }
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="muted">এখনো কোনো স্কোর প্রকাশিত হয়নি (টপ ১০০-এর জন্য ন্যূনতম ১০০ প্রশ্ন সমাধান প্রয়োজন)।</div>';
+        return;
+      }
+      const html = rows.map(r => {
+        const nm = escapeHtml(String(r.name || 'শিক্ষার্থী').slice(0, 24));
+        const rank = Number(r.rank) || 0;
+        const sc = Number(r.score) || 0;
+        const sv = Number(r.solved) || 0;
+        const ac = Number(r.accuracy) || 0;
+        return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);"><span>#${rank} ${nm}</span><span class="muted">${sc.toFixed(0)} পয়েন্ট · ${sv} প্রশ্ন (${ac}%)</span></div>`;
+      }).join('');
+      listEl.innerHTML = html;
+    }
+
+    async function refreshLeaderboardUI() {
+      const inp = $('inp-lb-url');
+      const status = $('lb-status');
+      const baseUrl = _getLbWorkerUrl();
+      if (inp && !inp.value && baseUrl) inp.value = baseUrl;
+      if (!baseUrl) {
+        if (status) status.textContent = 'গ্লোবাল লিডারবোর্ড চালু করতে HTTPS Worker URL সেভ করুন।';
+        return;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/leaderboard.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const snap = await res.json();
+        _renderLeaderboardData(snap);
+        if (status) status.textContent = `সর্বশেষ আপডেট: ${(snap && snap.generatedAt) ? String(snap.generatedAt).slice(0, 16).replace('T', ' ') : 'এইমাত্র'}`;
+      } catch (err) {
+        if (status) status.textContent = `লিডারবোর্ড লোড ব্যর্থ: ${err.message || err}`;
+      }
+    }
+
+    async function submitLeaderboardScore() {
+      const status = $('lb-status');
+      const baseUrl = _getLbWorkerUrl();
+      if (!baseUrl) {
+        if (status) status.textContent = 'আগে HTTPS Worker URL সেভ করুন।';
+        return;
+      }
+      const todayStr = _localDateStr();
+      const nowMs = Date.now();
+      const stats = _computeLocalLbStats();
+      const lastMeta = _getLbSyncMeta();
+      const thr = _shouldThrottleLbSync(lastMeta, stats.solved, nowMs, todayStr);
+      if (thr.throttled) {
+        if (status) status.textContent = thr.reason;
+        showToast(thr.reason);
+        return;
+      }
+      if (!window.AndroidBridge || typeof window.AndroidBridge.getGoogleIdToken !== 'function') {
+        if (status) status.textContent = 'স্কোর পাঠাতে Android APK-তে Google সাইন-ইন প্রয়োজন।';
+        return;
+      }
+      const idToken = window.AndroidBridge.getGoogleIdToken();
+      if (!idToken) {
+        if (status) status.textContent = 'Google ID Token পাওয়া যায়নি (OAuth Web Client ID সেটআপ বাকি)।';
+        return;
+      }
+      const btn = $('btn-lb-submit');
+      if (btn) btn.disabled = true;
+      try {
+        let displayName = 'শিক্ষার্থী';
+        try {
+          const st = JSON.parse(window.AndroidBridge.getCloudAuthState());
+          if (st && st.displayName) displayName = String(st.displayName).slice(0, 24);
+        } catch {}
+        const res = await fetch(`${baseUrl}/api/score`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          },
+          body: JSON.stringify({
+            displayName,
+            solved: stats.solved,
+            correct: stats.correct,
+            streak: stats.streak
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        const jitterMs = Math.floor(Math.random() * 15 * 60 * 1000);
+        _saveLbSyncMeta({
+          lastSyncDate: todayStr,
+          lastSyncMs: nowMs,
+          lastSolved: stats.solved,
+          nextAllowedMs: nowMs + 24 * 3600 * 1000 + jitterMs
+        });
+        if (status) status.textContent = `স্কোর সিঙ্ক সফল! (${Number(data.score || 0).toFixed(0)} পয়েন্ট)`;
+        showToast('লিডারবোর্ডে স্কোর আপডেট হয়েছে!');
+      } catch (err) {
+        if (status) status.textContent = `স্কোর সিঙ্ক ব্যর্থ: ${err.message || err}`;
+        showToast('স্কোর সিঙ্ক ব্যর্থ');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    if ($('btn-lb-save')) $('btn-lb-save').addEventListener('click', () => {
+      const inp = $('inp-lb-url');
+      const val = inp ? inp.value.trim() : '';
+      if (val && !_isHttpsLbUrl(val)) {
+        showToast('শুধু https:// URL ব্যবহার করুন');
+        return;
+      }
+      try { localStorage.setItem(_LB_URL_KEY, val); } catch {}
+      showToast(val ? 'লিডারবোর্ড URL সেভ হয়েছে' : 'লিডারবোর্ড URL মুছে ফেলা হয়েছে');
+      refreshLeaderboardUI();
+    });
+    if ($('btn-lb-refresh')) $('btn-lb-refresh').addEventListener('click', () => refreshLeaderboardUI());
+    if ($('btn-lb-submit')) $('btn-lb-submit').addEventListener('click', () => submitLeaderboardScore());
+
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
-        const payload = {
-          version: '4.10.2',
-          exportedAt: _localDateStr(),
-          progress: loadProgressMap(),
-          bookmarks: loadBookmarks(),
-          daily: _memState.daily,
-          history: _memState.history,
-          examDate: _memState.examDate || '',
-          customPresets: _memState.customPresets || {},
-          syllabusYear: _memState.syllabusYear || 2021
-        };
+        const payload = _buildPersonalBackupPayload();
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');

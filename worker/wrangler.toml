@@ -1,0 +1,20 @@
+name = "qb-master-leaderboard"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qb-master-lb"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "LB_BUCKET"
+bucket_name = "qb-master-catalog"
+
+[vars]
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_WEB_CLIENT_ID"
+LB_OBJECT_KEY = "leaderboard.json"
+# Set WORKER_SALT via: wrangler secret put WORKER_SALT

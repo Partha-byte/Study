@@ -11,8 +11,14 @@ android {
         applicationId = "com.qbquiz.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 49
-        versionName = "4.10.2"
+        versionCode = 54
+        versionName = "4.12.1"
+        val webClientId = System.getenv("QB_GOOGLE_WEB_CLIENT_ID").orEmpty().replace("\"", "")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -45,4 +51,5 @@ android {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.2")
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
 }

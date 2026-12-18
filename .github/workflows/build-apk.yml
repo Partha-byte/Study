@@ -29,6 +29,7 @@ jobs:
           QB_STORE_PASSWORD: ${{ secrets.QB_STORE_PASSWORD }}
           QB_KEY_ALIAS: ${{ secrets.QB_KEY_ALIAS }}
           QB_KEY_PASSWORD: ${{ secrets.QB_KEY_PASSWORD }}
+          QB_GOOGLE_WEB_CLIENT_ID: ${{ secrets.QB_GOOGLE_WEB_CLIENT_ID }}
         run: gradle assembleRelease --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
