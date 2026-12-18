@@ -3612,6 +3612,7 @@
     // ==========================================
     function switchTab(tab) {
       state.activeTab = tab;
+      if (tab !== 'progress') _anaRenderToken++;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       ['home', 'qbank', 'exam', 'history', 'progress'].forEach(t => {
         const el = $('tab-' + t);
@@ -5191,7 +5192,127 @@
       return kept;
     }
 
-    function renderAnalyticsCharts() {
+    const _anaModeCache = new Map();
+    let _anaCacheSig = '';
+    let _anaRenderToken = 0;
+
+    async function _filterAnalyticsModeAsync(rawQs, mode, isCancelled) {
+      const kept = [];
+      const YIELD_EVERY = 150;
+      if (mode === 'frequency') {
+        const buckets = new Map();
+        for (let idxQ = 0; idxQ < rawQs.length; idxQ++) {
+          if (idxQ > 0 && idxQ % YIELD_EVERY === 0) {
+            await new Promise(r => setTimeout(r, 0));
+            if (isCancelled && isCancelled()) return null;
+          }
+          const q = rawQs[idxQ];
+          const qStr = q.question || '';
+          const yr = _extractYear4(q);
+          const srcGuard = yr === 0 ? bnNorm(q.source || '') : '';
+          const tSig = extractOrderedTwistSig(qStr);
+          const negBit = _hasNegation(qStr) ? '1' : '0';
+          const bk = `${_bnKey(q.subject || '')}::${_bnKey(q.varsity || '')}::${yr}::${_extractUnitShift(q)}::${srcGuard}::${tSig}::${negBit}`;
+          if (!buckets.has(bk)) buckets.set(bk, { list: [], exact: new Set(), idx: new Map() });
+          const bObj = buckets.get(bk);
+          const normStem = bnNorm(qStr);
+          if (bObj.exact.has(normStem)) continue;
+          let dup = false;
+          let grams = null;
+          if (bObj.list.length > 0) {
+            let cands;
+            if (bObj.list.length <= 25) {
+              cands = bObj.list.map((_, i) => i);
+            } else {
+              grams = new Set(_char3Grams(qStr));
+              const hits = new Map();
+              grams.forEach(g => { const s = bObj.idx.get(g); if (s) s.forEach(i => hits.set(i, (hits.get(i) || 0) + 1)); });
+              const minH = Math.max(1, Math.floor(grams.size * 0.25));
+              cands = [...hits.entries()].filter(([, c]) => c >= minH).map(([i]) => i);
+            }
+            for (const i of cands) {
+              if (_safeFuzzyMatch(bObj.list[i], q, 0.78)) { dup = true; break; }
+            }
+          }
+          if (!dup) {
+            bObj.exact.add(normStem);
+            const ni = bObj.list.length;
+            bObj.list.push(q);
+            if (bObj.list.length > 25) {
+              if (bObj.idx.size === 0) {
+                for (let j = 0; j < bObj.list.length; j++) {
+                  const gs = new Set(_char3Grams(bObj.list[j].question || ''));
+                  gs.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(j); });
+                }
+              } else {
+                if (!grams) grams = new Set(_char3Grams(qStr));
+                grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+              }
+            }
+            kept.push(q);
+          }
+        }
+      } else {
+        const seenExact = new Set();
+        const bySub = new Map();
+        for (let idxQ = 0; idxQ < rawQs.length; idxQ++) {
+          if (idxQ > 0 && idxQ % YIELD_EVERY === 0) {
+            await new Promise(r => setTimeout(r, 0));
+            if (isCancelled && isCancelled()) return null;
+          }
+          const q = rawQs[idxQ];
+          const qStr = q.question || '';
+          const ns = bnNorm(qStr);
+          const subKey = _bnKey(q.subject || '');
+          const exactKey = `${subKey}::${ns}`;
+          if (seenExact.has(exactKey)) continue;
+          const tSig = extractOrderedTwistSig(qStr);
+          const negBit = _hasNegation(qStr) ? '1' : '0';
+          const sk = `${subKey}::${tSig}::${negBit}`;
+          if (!bySub.has(sk)) bySub.set(sk, { list: [], idx: new Map() });
+          const bObj = bySub.get(sk);
+          let dup = false;
+          let grams = null;
+          if (bObj.list.length > 0) {
+            let cands;
+            if (bObj.list.length <= 25) {
+              cands = bObj.list.map((_, i) => i);
+            } else {
+              grams = new Set(_char3Grams(qStr));
+              const hits = new Map();
+              grams.forEach(g => { const s = bObj.idx.get(g); if (s) s.forEach(i => hits.set(i, (hits.get(i) || 0) + 1)); });
+              const minH = Math.max(1, Math.floor(grams.size * 0.25));
+              cands = [...hits.entries()].filter(([, c]) => c >= minH).map(([i]) => i);
+            }
+            for (const i of cands) {
+              if (_safeFuzzyMatch(bObj.list[i], q, 0.78)) { dup = true; break; }
+            }
+          }
+          if (!dup) {
+            seenExact.add(exactKey);
+            const ni = bObj.list.length;
+            bObj.list.push(q);
+            if (bObj.list.length > 25) {
+              if (bObj.idx.size === 0) {
+                for (let j = 0; j < bObj.list.length; j++) {
+                  const gs = new Set(_char3Grams(bObj.list[j].question || ''));
+                  gs.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(j); });
+                }
+              } else {
+                if (!grams) grams = new Set(_char3Grams(qStr));
+                grams.forEach(g => { if (!bObj.idx.has(g)) bObj.idx.set(g, new Set()); bObj.idx.get(g).add(ni); });
+              }
+            }
+            kept.push(q);
+          }
+        }
+      }
+      return kept;
+    }
+
+    async function renderAnalyticsCharts() {
+      const myToken = ++_anaRenderToken;
+      const isCancelled = () => myToken !== _anaRenderToken;
       const id = $('ana-qb').value;
       const srcMode = $('ana-source').value;
       const sub = $('ana-subject').value;
@@ -5212,8 +5333,28 @@
         rawQs = rawQs.filter(q => { const y = _extractYear4(q); return y === 0 || y >= minYr; });
       }
 
-      const freqQs = _filterAnalyticsMode(rawQs, 'frequency');
-      const uniqQs = _filterAnalyticsMode(rawQs, 'unique');
+      const curSig = state._dedupSig || _qbsSignature(state.qbs);
+      if (_anaCacheSig !== curSig) { _anaModeCache.clear(); _anaCacheSig = curSig; }
+      const cKeyBase = `${id}|${sub}|${chap}|${yearWin}`;
+      const fKey = `${cKeyBase}|frequency`;
+      const uKey = `${cKeyBase}|unique`;
+      let freqQs = _anaModeCache.get(fKey);
+      let uniqQs = _anaModeCache.get(uKey);
+      if (!freqQs || !uniqQs) {
+        if ($('ana-donut-wrap')) $('ana-donut-wrap').innerHTML = '<div class="muted">অ্যানালিটিক্স হিসাব হচ্ছে...</div>';
+        await new Promise(r => setTimeout(r, 0));
+        if (isCancelled()) return;
+      }
+      if (!freqQs) {
+        freqQs = await _filterAnalyticsModeAsync(rawQs, 'frequency', isCancelled);
+        if (!freqQs || isCancelled()) return;
+        _anaModeCache.set(fKey, freqQs);
+      }
+      if (!uniqQs) {
+        uniqQs = await _filterAnalyticsModeAsync(rawQs, 'unique', isCancelled);
+        if (!uniqQs || isCancelled()) return;
+        _anaModeCache.set(uKey, uniqQs);
+      }
       const activeQs = anaMode === 'unique' ? uniqQs : freqQs;
 
       // Track extracted counts per (chapter, varsity) for Math.max(extracted, bookAnalysis)
@@ -5384,7 +5525,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.10.1',
+          version: '4.10.2',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),
