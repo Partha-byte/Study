@@ -1552,9 +1552,19 @@
         <div class="muted">একসাথে একাধিক বই সিলেক্ট করা যাবে</div>
         <input type="file" id="file-input" accept=".json,application/json" multiple class="hidden" />
       </div>
-      <div style="display:flex; gap:8px; margin:10px 0;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">
         <button class="btn btn-outline btn-sm" id="btn-toggle-paste">📋 JSON পেস্ট করুন</button>
+        <button class="btn btn-outline btn-sm" id="btn-toggle-cloud">☁️ ক্লাউড ক্যাটালগ</button>
         <button class="btn btn-primary btn-sm" id="btn-combine-selected" disabled>🔗 সিলেক্টেড কম্বাইন করুন</button>
+      </div>
+      <div id="cloud-panel" class="hidden" style="margin-bottom:12px; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2);">
+        <div style="font-weight:800; font-size:0.86rem; margin-bottom:6px;">Cloudflare R2 অনলাইন ক্যাটালগ</div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="url" id="cloud-manifest-inp" placeholder="https://your-r2-domain/manifest.json" style="flex:1;" />
+          <button class="btn btn-primary btn-sm" id="btn-load-cloud">লোড</button>
+        </div>
+        <div id="cloud-status" class="muted" style="font-size:0.78rem; margin-bottom:6px;">ম্যানিফেস্ট URL দিয়ে ক্যাটালগ লোড করুন (ডাউনলোডের পর ১০০% অফলাইনে চলবে)।</div>
+        <div id="cloud-book-list"></div>
       </div>
       <div id="paste-area" class="hidden" style="margin-bottom:12px;">
         <input type="text" id="paste-name" placeholder="বইয়ের নাম লিখুন..." style="margin-bottom:6px;" />
@@ -2922,6 +2932,274 @@
       }
       return { book_name: qb.name, questions: outQs, book_analysis: qb.bookAnalysis || [] };
     }
+    // ==========================================
+    // OPTION A: CLOUDFLARE R2 + MANIFEST + SHA-256
+    // ==========================================
+    const _CLOUD_MANIFEST_KEY = 'qb_cloud_manifest_url';
+    const _SAFE_REL_IMG_RX = /^[A-Za-z0-9_.\-/]+$/;
+    const _SHA256_RX = /^[0-9a-f]{64}$/i;
+    let _cloudCatalogCache = [];
+    let _cloudBusyId = null;
+
+    function _validateHttpsUrl(u) {
+      if (typeof u !== 'string') return '';
+      const s = u.trim();
+      if (!s.startsWith('https://')) return '';
+      try {
+        const parsed = new URL(s);
+        return parsed.protocol === 'https:' ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function _isSafeRelImagePath(p) {
+      if (typeof p !== 'string') return false;
+      const s = p.trim();
+      if (!s || s.startsWith('/') || s.includes('..') || s.includes('\\')) return false;
+      return _SAFE_REL_IMG_RX.test(s);
+    }
+
+    function _mimeFromImgFile(name) {
+      const lower = String(name || '').toLowerCase();
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+      if (lower.endsWith('.gif')) return 'image/gif';
+      return 'image/webp';
+    }
+
+    function _sha256Js(bytes) {
+      const K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      const rrot = (x, n) => (x >>> n) | (x << (32 - n));
+      const len = bytes.length;
+      const bitLen = len * 8;
+      const paddedLen = Math.ceil((len + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes);
+      padded[len] = 0x80;
+      const view = new DataView(padded.buffer);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const w = new Uint32Array(64);
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rrot(w[i - 15], 7) ^ rrot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rrot(w[i - 2], 17) ^ rrot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      }
+      return [h0, h1, h2, h3, h4, h5, h6, h7].map(v => v.toString(16).padStart(8, '0')).join('');
+    }
+
+    async function _sha256Hex(arrayBuffer) {
+      if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+        try {
+          const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
+          const bytes = new Uint8Array(digest);
+          let hex = '';
+          for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+          return hex;
+        } catch {}
+      }
+      return _sha256Js(new Uint8Array(arrayBuffer));
+    }
+
+    function dbDeleteOrphanImagesForQB(qbId, keepKeysSet) {
+      if (!qbId || !state.db || !state.db.objectStoreNames.contains(IMAGES_STORE)) return Promise.resolve();
+      const prefix = `${qbId}:`;
+      return new Promise((res) => {
+        try {
+          const tx = state.db.transaction(IMAGES_STORE, 'readwrite');
+          const store = tx.objectStore(IMAGES_STORE);
+          const req = typeof IDBKeyRange !== 'undefined'
+            ? store.openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'))
+            : store.openCursor();
+          req.onsuccess = e => {
+            const cur = e.target.result;
+            if (!cur) return;
+            const k = String(cur.key || '');
+            if (k.startsWith(prefix) && (!keepKeysSet || !keepKeysSet.has(k))) cur.delete();
+            cur.continue();
+          };
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+          tx.onabort = () => res();
+        } catch { res(); }
+      });
+    }
+
+    async function _fetchArrayBuffer(url) {
+      const safeUrl = _validateHttpsUrl(url);
+      if (!safeUrl) throw new Error('শুধু HTTPS URL অনুমোদিত');
+      const res = await fetch(safeUrl, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ত্রুটি`);
+      return await res.arrayBuffer();
+    }
+
+    async function fetchCloudManifest(manifestUrl) {
+      const safeUrl = _validateHttpsUrl(manifestUrl);
+      if (!safeUrl) throw new Error('সঠিক https:// ম্যানিফেস্ট URL দিন');
+      const buf = await _fetchArrayBuffer(safeUrl);
+      const text = new TextDecoder('utf-8').decode(buf);
+      const parsed = JSON.parse(text);
+      if (!parsed || !Array.isArray(parsed.books)) {
+        throw new Error('manifest.json ফরম্যাট সঠিক নয়');
+      }
+      const validBooks = parsed.books.filter(b =>
+        b && typeof b.id === 'string' && b.id.trim() &&
+        typeof b.name === 'string' && b.name.trim() &&
+        _SHA256_RX.test(String(b.sha256 || '')) &&
+        Boolean(_validateHttpsUrl(b.json_url))
+      ).map(b => ({
+        id: b.id.trim().replace(/[^A-Za-z0-9_-]/g, '_'),
+        name: b.name.trim(),
+        version: String(b.version || '1.0.0'),
+        question_count: Number(b.question_count) || 0,
+        image_count: Number(b.image_count) || 0,
+        size_bytes: Number(b.size_bytes) || 0,
+        sha256: String(b.sha256).toLowerCase(),
+        json_url: _validateHttpsUrl(b.json_url),
+        images_base_url: b.images_base_url ? _validateHttpsUrl(b.images_base_url) : ''
+      }));
+      _cloudCatalogCache = validBooks;
+      return validBooks;
+    }
+
+    async function downloadCloudBook(entry, onProgress) {
+      if (!entry || !_SHA256_RX.test(entry.sha256) || !_validateHttpsUrl(entry.json_url)) {
+        throw new Error('বইয়ের ম্যানিফেস্ট তথ্য সঠিক নয়');
+      }
+      const notify = msg => { if (typeof onProgress === 'function') onProgress(msg); };
+      notify('বই ডাউনলোড হচ্ছে...');
+      const bookBuf = await _fetchArrayBuffer(entry.json_url);
+      notify('SHA-256 যাচাই হচ্ছে...');
+      const actualHash = await _sha256Hex(bookBuf);
+      if (actualHash !== entry.sha256.toLowerCase()) {
+        throw new Error('SHA-256 মিলেনি—ফাইল বাতিল করা হয়েছে');
+      }
+      const rawJson = JSON.parse(new TextDecoder('utf-8').decode(bookBuf));
+      const cloudQbId = 'qb_cloud_' + entry.id;
+      const qb = normalizeAndBuildQB(rawJson, entry.name);
+      qb.id = cloudQbId;
+      qb.name = entry.name || qb.name;
+      qb.cloud_id = entry.id;
+      qb.cloud_version = entry.version;
+      qb.cloud_sha256 = actualHash;
+
+      // Strip any foreign image_ref carried inside downloaded JSON
+      for (const q of qb.questions) {
+        if (q.image_ref && !String(q.image_ref).startsWith(`${cloudQbId}:`)) delete q.image_ref;
+        if (q.solve_image_ref && !String(q.solve_image_ref).startsWith(`${cloudQbId}:`)) delete q.solve_image_ref;
+      }
+
+      // Download separate .webp image pack into Blob store (using arrayBuffer, never fetch().blob())
+      const imgBase = entry.images_base_url ? entry.images_base_url.replace(/\/+$/, '') : '';
+      let imgTasks = [];
+      if (imgBase) {
+        for (let i = 0; i < qb.questions.length; i++) {
+          const q = qb.questions[i];
+          if (!q.image && _isSafeRelImagePath(q.image_file)) imgTasks.push({ q, idx: i, field: 'image', refField: 'image_ref', fileField: 'image_file', file: q.image_file.trim() });
+          if (!q.solve_image && _isSafeRelImagePath(q.solve_image_file)) imgTasks.push({ q, idx: i, field: 'solve_image', refField: 'solve_image_ref', fileField: 'solve_image_file', file: q.solve_image_file.trim() });
+        }
+      }
+
+      const stagePuts = new Array(imgTasks.length);
+      const stageRefs = new Array(imgTasks.length);
+      if (imgTasks.length) {
+        const CONCURRENCY = 4;
+        const verTag = String(entry.version || '1').replace(/[^A-Za-z0-9_-]/g, '_');
+        let nextIdx = 0;
+        let doneCount = 0;
+        const worker = async () => {
+          while (nextIdx < imgTasks.length) {
+            const t = nextIdx++;
+            const task = imgTasks[t];
+            const imgUrl = `${imgBase}/${task.file}`;
+            const imgBuf = await _fetchArrayBuffer(imgUrl);
+            const blob = new Blob([imgBuf], { type: _mimeFromImgFile(task.file) });
+            const key = `${_makeImgKey(cloudQbId, task.q, task.field, task.idx)}:${verTag}`;
+            stagePuts[t] = { key, blob };
+            stageRefs[t] = { q: task.q, field: task.field, refField: task.refField, fileField: task.fileField, key };
+            doneCount++;
+            notify(`ছবি ডাউনলোড হচ্ছে (${doneCount}/${imgTasks.length})...`);
+          }
+        };
+        const workers = [];
+        for (let w = 0; w < Math.min(CONCURRENCY, imgTasks.length); w++) workers.push(worker());
+        await Promise.all(workers);
+      }
+
+      // Atomic update: write new blobs -> save updated QB -> prune old obsolete blobs
+      const BATCH = 50;
+      const newKeys = new Set();
+      for (let i = 0; i < stagePuts.length; i += BATCH) {
+        const end = Math.min(i + BATCH, stagePuts.length);
+        await dbPutImagesBatch(stagePuts.slice(i, end));
+        for (let j = i; j < end; j++) {
+          const r = stageRefs[j];
+          r.q[r.refField] = r.key;
+          r.q[r.field] = null;
+          r.q[r.fileField] = null;
+          newKeys.add(r.key);
+        }
+        if (end < stagePuts.length) await new Promise(r => setTimeout(r, 0));
+      }
+
+      const hasInlineRemaining = qb.questions.some(q => q.image || q.solve_image);
+      qb._imagesMigrated = !hasInlineRemaining;
+      await dbSaveQB(qb);
+      await dbDeleteOrphanImagesForQB(cloudQbId, newKeys);
+      return qb;
+    }
+
+    function renderCloudCatalog() {
+      const list = $('cloud-book-list');
+      if (!list) return;
+      if (!_cloudCatalogCache.length) {
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = _cloudCatalogCache.map(b => {
+        const existing = state.qbs.find(x => x.cloud_id === b.id || x.id === 'qb_cloud_' + b.id);
+        const isUpToDate = existing && existing.cloud_version === b.version && existing.cloud_sha256 === b.sha256;
+        const sizeMb = b.size_bytes > 0 ? (b.size_bytes / (1024 * 1024)).toFixed(2) + ' MB' : '—';
+        const btnLabel = _cloudBusyId === b.id ? 'হচ্ছে...' : (isUpToDate ? 'পুনরায় ডাউনলোড' : (existing ? 'আপডেট' : 'ডাউনলোড'));
+        const badge = isUpToDate ? 'ইনস্টলড' : (existing ? 'আপডেট আছে' : 'নতুন');
+        return `
+          <div class="list-row" style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:0.86rem;">${escapeHtml(b.name)}</div>
+              <div class="muted" style="font-size:0.74rem;">v${escapeHtml(b.version)} · ${b.question_count || 0} প্রশ্ন · ${b.image_count || 0} ছবি · ${escapeHtml(sizeMb)} · ${escapeHtml(badge)}</div>
+            </div>
+            <button class="btn ${isUpToDate ? 'btn-outline' : 'btn-primary'} btn-sm" data-act="cloud-dl" data-cid="${escapeHtml(b.id)}" ${_cloudBusyId ? 'disabled' : ''}>${escapeHtml(btnLabel)}</button>
+          </div>`;
+      }).join('');
+    }
     function dbCountQBs() {
       return new Promise((res, rej) => {
         const tx = state.db.transaction(STORE_NAME, 'readonly');
@@ -2993,7 +3271,9 @@
           solve_image: q.solve_image || null,
           image_ref: q.image_ref || null,
           solve_image_ref: q.solve_image_ref || null,
-          has_figure: Boolean(q.has_figure || q.image || q.image_ref),
+          image_file: q.image_file || null,
+          solve_image_file: q.solve_image_file || null,
+          has_figure: Boolean(q.has_figure || q.image || q.image_ref || q.image_file),
           pdf_page_range: q.pdf_page_range || null,
           practice_track: q.practice_track || null,
           topic_orig: q.topic_orig || null,
@@ -3377,6 +3657,32 @@
     }
 
     $('btn-toggle-paste').addEventListener('click', () => $('paste-area').classList.toggle('hidden'));
+    $('btn-toggle-cloud').addEventListener('click', () => {
+      const p = $('cloud-panel');
+      p.classList.toggle('hidden');
+      if (!p.classList.contains('hidden')) {
+        const inp = $('cloud-manifest-inp');
+        if (inp && !inp.value) {
+          try { inp.value = localStorage.getItem(_CLOUD_MANIFEST_KEY) || ''; } catch {}
+        }
+        renderCloudCatalog();
+      }
+    });
+    $('btn-load-cloud').addEventListener('click', async () => {
+      const inp = $('cloud-manifest-inp');
+      const st = $('cloud-status');
+      const url = (inp.value || '').trim();
+      if (!url) { st.textContent = 'প্রথমে https:// manifest.json URL দিন।'; return; }
+      st.textContent = 'ক্যাটালগ লোড হচ্ছে...';
+      try {
+        const books = await fetchCloudManifest(url);
+        try { localStorage.setItem(_CLOUD_MANIFEST_KEY, url); } catch {}
+        st.textContent = `${books.length}টি বই পাওয়া গেছে।`;
+        renderCloudCatalog();
+      } catch (err) {
+        st.textContent = `ক্যাটালগ লোড হয়নি: ${(err && err.message) || 'অফলাইন বা ভুল URL'}`;
+      }
+    });
     $('btn-parse-paste').addEventListener('click', async () => {
       try {
         const parsed = JSON.parse($('json-textarea').value);
@@ -4910,7 +5216,7 @@
     if ($('btn-export-prog')) {
       $('btn-export-prog').addEventListener('click', () => {
         const payload = {
-          version: '4.8.1',
+          version: '4.9.1',
           exportedAt: _localDateStr(),
           progress: loadProgressMap(),
           bookmarks: loadBookmarks(),
@@ -4962,6 +5268,31 @@
       else if (act === 'launch-drill') window.launchDrill(btn.dataset.v, btn.dataset.y, btn.dataset.mode);
       else if (act === 'launch-chapter') window.launchChapterDrill(btn.dataset.s, btn.dataset.c, btn.dataset.mode);
       else if (act === 'hist-sub') window.setHistSub(btn.dataset.s);
+      else if (act === 'cloud-dl') {
+        const cid = btn.dataset.cid;
+        const entry = _cloudCatalogCache.find(b => b.id === cid);
+        if (!entry || _cloudBusyId) return;
+        const st = $('cloud-status');
+        _cloudBusyId = cid;
+        renderCloudCatalog();
+        downloadCloudBook(entry, msg => { if (st) st.textContent = msg; })
+          .then(async qb => {
+            await refreshQBs();
+            if (st) st.textContent = `"${qb.name}" সফলভাবে ডাউনলোড হয়েছে।`;
+            showToast(`"${qb.name}" সেভ হয়েছে (অফলাইনে প্রস্তুত)`);
+          })
+          .catch(err => {
+            const msg = err && err.name === 'QuotaExceededError'
+              ? 'ফোনের স্টোরেজ কম—ডাউনলোড স্থগিত রাখা হয়েছে'
+              : `ডাউনলোড ব্যর্থ: ${(err && err.message) || 'ত্রুটি'}`;
+            if (st) st.textContent = msg;
+            showToast(msg);
+          })
+          .finally(() => {
+            _cloudBusyId = null;
+            renderCloudCatalog();
+          });
+      }
     });
 
     // Boot
