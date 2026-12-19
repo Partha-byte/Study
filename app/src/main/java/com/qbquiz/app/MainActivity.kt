@@ -4,6 +4,13 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import java.io.File
+import androidx.core.content.FileProvider
+import android.util.Base64
+import android.content.ClipData
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
+import android.Manifest
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
@@ -50,6 +57,17 @@ class MainActivity : AppCompatActivity() {
     private var rendererLostInBackground = false
     private var googleSignInClient: GoogleSignInClient? = null
     private val driveSyncInFlight = AtomicBoolean(false)
+    private var pendingReminderTime: Pair<Int, Int>? = null
+    private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val t = pendingReminderTime
+        pendingReminderTime = null
+        if (granted && t != null) {
+            ReminderReceiver.saveAndApply(this, true, t.first, t.second)
+            emitJs("__onReminderUpdated", JSONObject().put("enabled", true).put("hour", t.first).put("minute", t.second).put("supported", true).toString())
+        } else {
+            emitJs("__onReminderUpdated", JSONObject().put("enabled", false).put("hour", t?.first ?: 20).put("minute", t?.second ?: 0).put("supported", true).put("error", "নোটিফিকেশন অনুমতি দেওয়া হয়নি").toString())
+        }
+    }
 
     private class DriveAuthExpiredException(message: String) : RuntimeException(message)
 
@@ -401,6 +419,87 @@ class MainActivity : AppCompatActivity() {
                     emitJs("__onCloudRestoreDone", JSONObject().put("ok", false).put("error", t.message ?: "Drive থেকে রিস্টোর ব্যর্থ হয়েছে").toString())
                 } finally {
                     driveSyncInFlight.set(false)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun getDailyReminder(): String {
+            val prefs = getSharedPreferences(ReminderReceiver.PREF_NAME, Context.MODE_PRIVATE)
+            return JSONObject()
+                .put("supported", true)
+                .put("enabled", prefs.getBoolean(ReminderReceiver.KEY_ENABLED, false))
+                .put("hour", prefs.getInt(ReminderReceiver.KEY_HOUR, 20))
+                .put("minute", prefs.getInt(ReminderReceiver.KEY_MINUTE, 0))
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun setDailyReminder(enabled: Boolean, hour: Int, minute: Int) {
+            runOnUiThread {
+                val safeH = hour.coerceIn(0, 23)
+                val safeM = minute.coerceIn(0, 59)
+                if (!enabled) {
+                    ReminderReceiver.saveAndApply(this@MainActivity, false, safeH, safeM)
+                    emitJs("__onReminderUpdated", JSONObject().put("enabled", false).put("hour", safeH).put("minute", safeM).put("supported", true).toString())
+                    return@runOnUiThread
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    pendingReminderTime = Pair(safeH, safeM)
+                    notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    ReminderReceiver.saveAndApply(this@MainActivity, true, safeH, safeM)
+                    emitJs("__onReminderUpdated", JSONObject().put("enabled", true).put("hour", safeH).put("minute", safeM).put("supported", true).toString())
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareText(title: String, text: String) {
+            runOnUiThread {
+                try {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, title)
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(sendIntent, title))
+                } catch (t: Throwable) {
+                    Log.w("QBQuiz", "shareText failed", t)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareImage(base64Png: String, title: String, text: String) {
+            Thread {
+                try {
+                    val cleanB64 = base64Png.substringAfter("base64,", base64Png)
+                    val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
+                    val dir = File(cacheDir, "shared_cards").apply { mkdirs() }
+                    val file = File(dir, "qb-score-card.png")
+                    file.writeBytes(bytes)
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${packageName}.fileprovider",
+                        file
+                    )
+                    runOnUiThread {
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/png"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, title)
+                            putExtra(Intent.EXTRA_TEXT, text)
+                            clipData = ClipData.newUri(contentResolver, title, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(Intent.createChooser(sendIntent, title))
+                    }
+                } catch (t: Throwable) {
+                    Log.w("QBQuiz", "shareImage failed", t)
+                    shareText(title, text)
                 }
             }.start()
         }

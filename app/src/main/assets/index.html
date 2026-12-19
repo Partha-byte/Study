@@ -1020,6 +1020,28 @@
       border-radius: 3px;
       flex-shrink: 0;
     }
+
+    /* v4.13.0 additions */
+    .resume-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:14px; background:var(--warn-soft); border:1px solid var(--warn); margin-bottom:12px; flex-wrap:wrap; }
+    .heatmap-wrap { overflow-x:auto; padding-bottom:4px; }
+    .heatmap-grid { display:grid; grid-template-rows:repeat(7, 13px); grid-auto-flow:column; grid-auto-columns:13px; gap:3px; width:max-content; }
+    .hm-cell { width:13px; height:13px; border-radius:3px; background:var(--surface-2); border:1px solid var(--border); cursor:pointer; }
+    .hm-cell.l1 { background:#bbf7d0; border-color:#86efac; }
+    .hm-cell.l2 { background:#4ade80; border-color:#22c55e; }
+    .hm-cell.l3 { background:#16a34a; border-color:#15803d; }
+    .hm-cell.l4 { background:#14532d; border-color:#14532d; }
+    [data-theme="dark"] .hm-cell.l1 { background:#14532d; border-color:#166534; }
+    [data-theme="dark"] .hm-cell.l2 { background:#15803d; border-color:#16a34a; }
+    [data-theme="dark"] .hm-cell.l3 { background:#22c55e; border-color:#4ade80; }
+    [data-theme="dark"] .hm-cell.l4 { background:#86efac; border-color:#bbf7d0; }
+    .hm-legend { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); margin-top:8px; justify-content:flex-end; }
+    .hm-legend .hm-cell { width:10px; height:10px; cursor:default; }
+    .scratch-canvas { width:100%; height:300px; border:1px solid var(--border); border-radius:12px; background:var(--surface); touch-action:none; display:block; cursor:crosshair; }
+    .q-note-box { margin-top:10px; padding:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); }
+    .q-note-box textarea { width:100%; min-height:70px; resize:vertical; font-size:0.86rem; }
+    .q-note-view { margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--warn-soft); border-left:3px solid var(--warn); font-size:0.84rem; white-space:pre-wrap; }
+    .exam-topbar { flex-wrap:wrap; }
+    .challenge-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); margin-bottom:12px; }
   </style>
 </head>
 <body>
@@ -1080,6 +1102,22 @@
             <div class="hero-stat-lbl">সঠিকতার হার</div>
           </div>
         </div>
+      </div>
+
+      <div id="resume-exam-banner" class="resume-banner hidden">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:700; font-size:0.9rem;">⏸ অসমাপ্ত পরীক্ষা সেভ আছে</div>
+          <div class="muted" id="resume-exam-meta" style="font-size:0.78rem;"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary btn-sm" id="btn-resume-exam">চালু করুন</button>
+          <button class="btn btn-outline btn-sm" id="btn-discard-draft">মুছুন</button>
+        </div>
+      </div>
+
+      <div class="challenge-bar">
+        <span style="font-size:0.84rem; font-weight:600;">🤝 বন্ধুর চ্যালেঞ্জ কোড আছে?</span>
+        <button class="btn btn-outline btn-sm" id="btn-open-challenge">কোড দিন</button>
       </div>
 
       <div class="quick-grid">
@@ -1352,6 +1390,35 @@
         </div>
       </div>
 
+      <div class="card" id="heatmap-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">📅 ৯০ দিনের স্টাডি হিটম্যাপ</h3>
+          <span class="muted" id="hm-summary" style="font-size:11px;">০ দিন সক্রিয়</span>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-grid" id="study-heatmap"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
+          <span class="muted" id="hm-detail" style="font-size:11px;">কোনো দিনে ট্যাপ করে বিস্তারিত দেখুন</span>
+          <div class="hm-legend">কম <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span> বেশি</div>
+        </div>
+      </div>
+
+      <div class="card" id="reminder-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title">🔔 দৈনিক স্ট্রিক রিমাইন্ডার</h3>
+          <span class="muted" id="rem-badge" style="font-size:11px;">বন্ধ</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
+            <input type="checkbox" id="rem-enabled" /> চালু
+          </label>
+          <input type="time" id="rem-time" value="20:00" style="width:auto; padding:6px 10px;" />
+          <button class="btn btn-primary btn-sm" id="btn-rem-save">সেভ</button>
+        </div>
+        <div class="muted" id="rem-status" style="font-size:0.78rem; margin-top:6px;">সম্পূর্ণ অফলাইন AlarmManager নোটিফিকেশন ($0)।</div>
+      </div>
+
       <div class="card">
         <div class="sec-head" style="margin:0 0 8px;">
           <h3 class="sec-title">প্রস্তুতি ও ব্যাকআপ</h3>
@@ -1510,6 +1577,8 @@
   <section id="screen-exam" class="hidden">
     <div class="exam-topbar">
       <button class="btn btn-outline btn-sm" id="btn-exit-exam">← বের হন</button>
+      <button class="btn btn-outline btn-sm" id="btn-pause-exam" title="বিরতি">⏸</button>
+      <button class="btn btn-outline btn-sm" id="btn-open-scratch" title="রাফ প্যাড">✎ রাফ</button>
       <span class="badge badge-primary" id="exam-progress-badge">1 / 20</span>
       <span class="timer-pill" id="exam-timer">20:00</span>
       <button class="btn btn-primary btn-sm" id="btn-finish-early">সাবমিট</button>
@@ -1519,10 +1588,20 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
           <div class="badge-row" id="q-meta" style="margin:0;"></div>
-          <button class="icon-circle-btn" id="btn-bookmark-q" title="প্রশ্ন দাগান">🔖</button>
+          <div style="display:flex; gap:6px;">
+            <button class="icon-circle-btn" id="btn-note-q" title="ব্যক্তিগত নোট">📝</button>
+            <button class="icon-circle-btn" id="btn-bookmark-q" title="প্রশ্ন দাগান">🔖</button>
+          </div>
         </div>
         <div class="q-text" id="q-text"></div>
         <div id="q-body"></div>
+        <div id="q-note-box" class="q-note-box hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:0.82rem;">📝 নিজের শর্ট নোট / ট্রিক</strong>
+            <button class="btn btn-primary btn-sm" id="btn-save-q-note">সেভ</button>
+          </div>
+          <textarea id="q-note-input" placeholder="এখানে ফর্মুলা, ট্রিক বা মনে রাখার কথা লিখুন..."></textarea>
+        </div>
 
         <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px;">
           <button class="btn btn-outline btn-sm" id="btn-prev">← পূর্ববর্তী</button>
@@ -1555,6 +1634,8 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
         <button class="btn btn-primary btn-sm" id="btn-retake-wrong">🎯 ভুলগুলো আবার দিন</button>
+        <button class="btn btn-outline btn-sm" id="btn-share-card">🖼️ স্কোর কার্ড</button>
+        <button class="btn btn-outline btn-sm" id="btn-share-challenge">🤝 চ্যালেঞ্জ কোড</button>
         <button class="btn btn-outline btn-sm" id="btn-back-home">🏠 হোমে ফিরুন</button>
       </div>
     </div>
@@ -1638,6 +1719,47 @@
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn btn-outline btn-sm" id="btn-cancel-submit">না, ফিরে যান</button>
         <button class="btn btn-primary btn-sm" id="btn-confirm-submit">হ্যাঁ, সাবমিট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Exam Modal -->
+  <div class="modal-backdrop" id="pause-modal">
+    <div class="modal-sheet" style="text-align:center;">
+      <h3 class="sec-title" style="margin-bottom:6px;">⏸ পরীক্ষা বিরতিতে আছে</h3>
+      <p class="muted" id="pause-modal-meta" style="margin:0 0 14px;">আপনার উত্তর ও সময় অটো-সেভ হয়েছে।</p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="btn-resume-from-modal">▶ চালু রাখুন</button>
+        <button class="btn btn-outline btn-sm" id="btn-save-exit-exam">💾 সেভ করে বের হন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rough Scratchpad Modal -->
+  <div class="modal-backdrop" id="scratch-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <h3 class="sec-title" style="margin:0;">✎ রাফ প্যাড</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary btn-sm" id="btn-scratch-pen">পেন</button>
+          <button class="btn btn-outline btn-sm" id="btn-scratch-eraser">ইরেজার</button>
+          <button class="btn btn-outline btn-sm" id="btn-scratch-clear">ক্লিয়ার</button>
+          <button class="btn btn-outline btn-sm" id="btn-scratch-close">✕</button>
+        </div>
+      </div>
+      <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Challenge Code Modal -->
+  <div class="modal-backdrop" id="challenge-modal">
+    <div class="modal-sheet">
+      <h3 class="sec-title" style="margin-bottom:6px;">🤝 চ্যালেঞ্জ কোড চালু করুন</h3>
+      <p class="muted" style="margin:0 0 8px; font-size:0.8rem;">বন্ধুর কাছ থেকে পাওয়া <code>QBC1:...</code> কোড পেস্ট করুন।</p>
+      <textarea id="inp-challenge-code" rows="3" style="width:100%; font-size:0.8rem;" placeholder="QBC1:..."></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+        <button class="btn btn-outline btn-sm" id="btn-cancel-challenge">বাতিল</button>
+        <button class="btn btn-primary btn-sm" id="btn-start-challenge">শুরু করুন</button>
       </div>
     </div>
   </div>
@@ -2605,7 +2727,7 @@
     const USER_STATE_STORE = 'user_state';
     const ATTEMPTS_STORE = 'attempts';
     const IMAGES_STORE = 'images';
-    const _memState = { progress: {}, bookmarks: {}, daily: {}, history: [], examDate: '', customPresets: {}, syllabusYear: 2021, migrated: false };
+    const _memState = { progress: {}, bookmarks: {}, notes: {}, daily: {}, history: [], examDate: '', customPresets: {}, syllabusYear: 2021, migrated: false };
     const _dirtyKeys = new Set();
     let _flushTimer = null;
 
@@ -2640,7 +2762,7 @@
     function flushUserStateNow(forceAll = false) {
       if (_flushTimer) { clearTimeout(_flushTimer); _flushTimer = null; }
       if (!state.db) return Promise.resolve();
-      const keysToWrite = forceAll ? ['progress', 'bookmarks', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear', 'migrated'] : [..._dirtyKeys];
+      const keysToWrite = forceAll ? ['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear', 'migrated'] : [..._dirtyKeys];
       if (!keysToWrite.length) return Promise.resolve();
       _dirtyKeys.clear();
       return new Promise(res => {
@@ -2695,6 +2817,7 @@
       if (idbData.migrated === true) {
         _memState.progress = idbData.progress || {};
         _memState.bookmarks = idbData.bookmarks || {};
+        _memState.notes = (idbData.notes && typeof idbData.notes === 'object') ? idbData.notes : {};
         _memState.daily = idbData.daily || {};
         _memState.history = idbData.history || [];
         _memState.examDate = idbData.examDate || '';
@@ -2716,6 +2839,7 @@
 
       _memState.progress = lsProg;
       _memState.bookmarks = lsBm;
+      _memState.notes = _memState.notes || {};
       _memState.daily = lsDaily;
       _memState.history = lsHist;
       _memState.examDate = lsExamDate;
@@ -3666,8 +3790,13 @@
 
     // Android Hardware Back Handler
     window.onAndroidBack = function() {
-      for (const id of ['confirm-modal', 'combine-modal', 'drill-modal', 'banks-modal']) {
-        if ($(id).classList.contains('open')) { $(id).classList.remove('open'); return true; }
+      for (const id of ['scratch-modal', 'pause-modal', 'challenge-modal', 'confirm-modal', 'combine-modal', 'drill-modal', 'banks-modal']) {
+        const el = $(id);
+        if (el && el.classList.contains('open')) {
+          el.classList.remove('open');
+          if (id === 'pause-modal') state.isPaused = false;
+          return true;
+        }
       }
       if (!$('screen-exam').classList.contains('hidden')) {
         exitExamToHome();
@@ -4395,6 +4524,9 @@
       $('screen-result').classList.add('hidden');
       $('screen-exam').classList.remove('hidden');
 
+      state.isPaused = false;
+      _clearScratchpadCanvas();
+      _saveExamDraft();
       startTimer();
       renderQuestion();
       renderPalette();
@@ -4402,6 +4534,8 @@
     }
 
     function exitExamToHome() {
+      _saveExamDraft();
+      state.isPaused = false;
       _revokeUrlList(_activeQObjectUrls);
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
       $('screen-exam').classList.add('hidden');
@@ -4409,6 +4543,7 @@
       $('app-main').classList.remove('hidden');
       $('main-nav').classList.remove('hidden');
       renderHeaderAndHome();
+      renderResumeBanner();
     }
     $('btn-exit-exam').addEventListener('click', exitExamToHome);
 
@@ -4424,6 +4559,7 @@
       };
       upd();
       state.timerId = setInterval(() => {
+        if (state.isPaused) return;
         state.elapsedSeconds++;
         if (state.totalSeconds > 0) {
           state.remainingSeconds--;
@@ -4447,6 +4583,14 @@
       const isBm = !!bms[q._fp || getQuestionFingerprint(q)];
       $('btn-bookmark-q').style.background = isBm ? 'var(--warn-soft)' : 'var(--surface-2)';
       $('btn-bookmark-q').style.borderColor = isBm ? 'var(--warn)' : 'var(--border)';
+      const _nqKey = q._fp || getQuestionFingerprint(q);
+      const _nqText = (_memState.notes && _memState.notes[_nqKey]) || '';
+      if ($('btn-note-q')) {
+        $('btn-note-q').style.background = _nqText ? 'var(--warn-soft)' : 'var(--surface-2)';
+        $('btn-note-q').style.borderColor = _nqText ? 'var(--warn)' : 'var(--border)';
+      }
+      if ($('q-note-input')) $('q-note-input').value = _nqText;
+      if ($('q-note-box')) $('q-note-box').classList.add('hidden');
 
       const progNow = loadProgressMap();
       const peNow = getProgEntry(progNow, q);
@@ -4607,6 +4751,10 @@
 
     function finishExam() {
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      state.isPaused = false;
+      _clearExamDraft();
+      $('pause-modal').classList.remove('open');
+      $('scratch-modal').classList.remove('open');
       $('confirm-modal').classList.remove('open');
 
       let mcqTotal = 0, correct = 0, wrong = 0, skipped = 0;
@@ -4636,6 +4784,7 @@
       $('res-correct').textContent = correct;
       $('res-wrong').textContent = wrong;
       $('res-pct').textContent = `${pct}%`;
+      state.lastResultSummary = { title: state.examTitle, score: Number(net.toFixed(2)), correct, wrong, skipped, total: mcqTotal, pct, elapsedSeconds: state.elapsedSeconds, date: _localDateStr() };
 
       if (state.examMode === 'exam' && mcqTotal > 0) {
         _memState.history.unshift({ title: state.examTitle, date: _localDateStr(), score: Number(net.toFixed(2)), total: mcqTotal, pct, wrongQs: wrongQs.map(_stripImagesForStorage) });
@@ -4685,6 +4834,7 @@
             ${qImgTag}
             ${q.type === 'mcq' ? `<div class="muted" style="margin-bottom:6px;">সঠিক উত্তর: <strong>${OPT_LABELS[q.correct_index] || '-'}</strong> | আপনার উত্তর: <strong>${item.userAns !== undefined ? (OPT_LABELS[item.userAns] || '-') : 'নেই'}</strong></div>` : ''}
             ${(q.explanation || q.solve_image || q.solve_image_ref) ? `<div class="explanation-box">${escapeHtml(q.explanation || '')}${sImgTag}</div>` : ''}
+            ${((_memState.notes && _memState.notes[q._fp || getQuestionFingerprint(q)]) ? `<div class="q-note-view"><strong>📝 আমার নোট:</strong> ${escapeHtml(_memState.notes[q._fp || getQuestionFingerprint(q)])}</div>` : '')}
           </div>
         `;
       }).join('') || '<div class="empty-state">এই ফিল্টারে কোনো প্রশ্ন নেই</div>';
@@ -5054,6 +5204,8 @@
       $('pr-exams').textContent = hist.length;
       $('pr-acc').textContent = seen ? `${Math.round((correct / seen) * 100)}%` : '0%';
       $('pr-streak').textContent = streak;
+      renderStudyHeatmap(daily);
+      refreshReminderUI();
 
       // 7-day chart
       const days = [];
@@ -5558,10 +5710,11 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.12.1',
+        version: '4.13.1',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),
+        notes: _memState.notes || {},
         daily: _memState.daily,
         history: _memState.history,
         examDate: _memState.examDate || '',
@@ -5583,6 +5736,7 @@
       if (!d || typeof d !== 'object') return false;
       if (d.progress && typeof d.progress === 'object') _memState.progress = _migrateProgressMap(d.progress, false);
       if (d.bookmarks && typeof d.bookmarks === 'object') _memState.bookmarks = d.bookmarks;
+      if (d.notes && typeof d.notes === 'object') _memState.notes = d.notes;
       if (d.daily && typeof d.daily === 'object') _memState.daily = d.daily;
       if (Array.isArray(d.history)) _memState.history = d.history;
       if (typeof d.examDate === 'string') _memState.examDate = d.examDate;
@@ -5947,14 +6101,7 @@
         if (!file) return;
         try {
           const data = JSON.parse(await file.text());
-          if (data.progress) _memState.progress = _migrateProgressMap(data.progress, false);
-          if (data.bookmarks) _memState.bookmarks = data.bookmarks;
-          if (data.daily) _memState.daily = data.daily;
-          if (data.history) _memState.history = data.history;
-          if (data.examDate !== undefined) _memState.examDate = data.examDate || '';
-          if (data.customPresets && typeof data.customPresets === 'object') _memState.customPresets = data.customPresets;
-          if (data.syllabusYear) _memState.syllabusYear = Number(data.syllabusYear) || 2021;
-          await flushUserStateNow(true);
+          await _applyPersonalBackupPayload(data);
           refreshQBs();
           showToast('ব্যাকআপ রিস্টোর সফল হয়েছে ✓');
         } catch (err) { showToast('রিস্টোর ব্যর্থ: ' + err.message); }
@@ -6013,6 +6160,436 @@
         if (window.__qbSetSub) window.__qbSetSub(msg);
         showToast(msg);
       });
+
+    // ==========================================
+    // v4.13.0: AUTO-SAVE/PAUSE, SCRATCHPAD, HEATMAP, REMINDER, NOTES, SHARE/CHALLENGE
+    // ==========================================
+    const DRAFT_EXAM_KEY = 'qb_exam_draft_v1';
+
+    function _saveExamDraft() {
+      try {
+        if (!state.examQuestions || !state.examQuestions.length) return;
+        const scr = $('screen-exam');
+        if (!scr || scr.classList.contains('hidden')) return;
+        const draft = {
+          v: 1,
+          title: state.examTitle || 'মক পরীক্ষা',
+          mode: state.examMode || 'exam',
+          negMark: state.negMark || 0,
+          totalSeconds: state.totalSeconds || 0,
+          remainingSeconds: state.remainingSeconds || 0,
+          elapsedSeconds: state.elapsedSeconds || 0,
+          currentIdx: state.currentIdx || 0,
+          answers: state.answers || {},
+          flagged: state.flagged || {},
+          savedAt: Date.now(),
+          questions: state.examQuestions.map(_stripImagesForStorage)
+        };
+        localStorage.setItem(DRAFT_EXAM_KEY, JSON.stringify(draft));
+      } catch {}
+    }
+
+    function _loadExamDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_EXAM_KEY);
+        if (!raw) return null;
+        const d = JSON.parse(raw);
+        if (!d || !Array.isArray(d.questions) || !d.questions.length) return null;
+        return d;
+      } catch { return null; }
+    }
+
+    function _clearExamDraft() {
+      try { localStorage.removeItem(DRAFT_EXAM_KEY); } catch {}
+      renderResumeBanner();
+    }
+
+    function renderResumeBanner() {
+      const ban = $('resume-exam-banner');
+      if (!ban) return;
+      const d = _loadExamDraft();
+      if (!d) { ban.classList.add('hidden'); return; }
+      const ansCnt = d.answers ? Object.keys(d.answers).length : 0;
+      const timeTxt = d.mode === 'practice' ? 'Practice' : (d.totalSeconds > 0 ? `বাকি ${formatTime(d.remainingSeconds)}` : `সময় ${formatTime(d.elapsedSeconds)}`);
+      if ($('resume-exam-meta')) $('resume-exam-meta').textContent = `${d.title} • উত্তর: ${ansCnt}/${d.questions.length} • ${timeTxt}`;
+      ban.classList.remove('hidden');
+    }
+
+    function _resumeExamFromDraft(d) {
+      if (!d || !Array.isArray(d.questions) || !d.questions.length) return;
+      state.examQuestions = d.questions;
+      state.answers = d.answers || {};
+      state.flagged = d.flagged || {};
+      state.currentIdx = Math.min(d.questions.length - 1, Math.max(0, Number(d.currentIdx) || 0));
+      state.examMode = d.mode || 'exam';
+      state.negMark = Number(d.negMark) || 0;
+      state.examTitle = d.title || 'মক পরীক্ষা';
+      state.totalSeconds = Number(d.totalSeconds) || 0;
+      state.remainingSeconds = Number(d.remainingSeconds) || 0;
+      state.elapsedSeconds = Number(d.elapsedSeconds) || 0;
+      state.isPaused = false;
+
+      $('app-header').classList.add('hidden');
+      $('app-main').classList.add('hidden');
+      $('main-nav').classList.add('hidden');
+      $('screen-result').classList.add('hidden');
+      $('screen-exam').classList.remove('hidden');
+      startTimer();
+      renderQuestion();
+      renderPalette();
+      window.scrollTo(0, 0);
+    }
+
+    function _pauseExam() {
+      if ($('screen-exam').classList.contains('hidden')) return;
+      state.isPaused = true;
+      _saveExamDraft();
+      const ansCnt = Object.keys(state.answers || {}).length;
+      if ($('pause-modal-meta')) $('pause-modal-meta').textContent = `উত্তর: ${ansCnt}/${(state.examQuestions || []).length} • সময় অটো-সেভ হয়েছে।`;
+      $('pause-modal').classList.add('open');
+    }
+
+    if ($('btn-pause-exam')) $('btn-pause-exam').addEventListener('click', _pauseExam);
+    if ($('btn-resume-from-modal')) $('btn-resume-from-modal').addEventListener('click', () => {
+      state.isPaused = false;
+      $('pause-modal').classList.remove('open');
+    });
+    if ($('btn-save-exit-exam')) $('btn-save-exit-exam').addEventListener('click', () => {
+      _saveExamDraft();
+      state.isPaused = false;
+      $('pause-modal').classList.remove('open');
+      exitExamToHome();
+      renderResumeBanner();
+      showToast('পরীক্ষা সেভ হয়েছে — হোম থেকে পরে চালু করতে পারবেন');
+    });
+    if ($('btn-resume-exam')) $('btn-resume-exam').addEventListener('click', () => {
+      const d = _loadExamDraft();
+      if (d) _resumeExamFromDraft(d);
+    });
+    if ($('btn-discard-draft')) $('btn-discard-draft').addEventListener('click', () => {
+      _clearExamDraft();
+      showToast('সেভ করা পরীক্ষা মুছে ফেলা হয়েছে');
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !$('screen-exam').classList.contains('hidden')) _saveExamDraft();
+    });
+    window.addEventListener('pagehide', () => {
+      if (!$('screen-exam').classList.contains('hidden')) _saveExamDraft();
+    });
+    ['btn-prev', 'btn-next', 'btn-clear-ans', 'btn-flag'].forEach(id => {
+      if ($(id)) $(id).addEventListener('click', () => setTimeout(_saveExamDraft, 0));
+    });
+    if ($('q-body')) $('q-body').addEventListener('click', () => setTimeout(_saveExamDraft, 50));
+    if ($('palette')) $('palette').addEventListener('click', () => setTimeout(_saveExamDraft, 50));
+
+    // --- Rough Scratchpad Canvas ---
+    let _scratchEraser = false;
+    let _scratchDrawing = false;
+    let _scratchInited = false;
+
+    function _resizeScratchCanvas() {
+      const c = $('scratch-canvas');
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (c._initW === Math.round(rect.width) && c._initH === Math.round(rect.height)) return;
+      const dpr = window.devicePixelRatio || 1;
+      const prev = c.width && c.height ? c.toDataURL() : null;
+      c.width = Math.round(rect.width * dpr);
+      c.height = Math.round(rect.height * dpr);
+      c._initW = Math.round(rect.width);
+      c._initH = Math.round(rect.height);
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (prev) {
+        const im = new Image();
+        im.onload = () => ctx.drawImage(im, 0, 0, rect.width, rect.height);
+        im.src = prev;
+      }
+    }
+
+    function _clearScratchpadCanvas() {
+      const c = $('scratch-canvas');
+      if (!c || !c.width) return;
+      c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    }
+
+    function _initScratchEvents() {
+      if (_scratchInited) return;
+      const c = $('scratch-canvas');
+      if (!c) return;
+      _scratchInited = true;
+      const getPt = (e) => {
+        const r = c.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      c.addEventListener('pointerdown', (e) => {
+        _scratchDrawing = true;
+        c.setPointerCapture(e.pointerId);
+        const pt = getPt(e);
+        const ctx = c.getContext('2d');
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!_scratchDrawing) return;
+        const pt = getPt(e);
+        const ctx = c.getContext('2d');
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (_scratchEraser) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 20;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = isDark ? '#e2e8f0' : '#0f172a';
+          ctx.lineWidth = 2.4;
+        }
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      });
+      const stop = () => { _scratchDrawing = false; };
+      c.addEventListener('pointerup', stop);
+      c.addEventListener('pointercancel', stop);
+    }
+
+    if ($('btn-open-scratch')) $('btn-open-scratch').addEventListener('click', () => {
+      $('scratch-modal').classList.add('open');
+      _initScratchEvents();
+      setTimeout(_resizeScratchCanvas, 40);
+    });
+    if ($('btn-scratch-close')) $('btn-scratch-close').addEventListener('click', () => $('scratch-modal').classList.remove('open'));
+    if ($('btn-scratch-clear')) $('btn-scratch-clear').addEventListener('click', _clearScratchpadCanvas);
+    if ($('btn-scratch-pen')) $('btn-scratch-pen').addEventListener('click', () => {
+      _scratchEraser = false;
+      $('btn-scratch-pen').className = 'btn btn-primary btn-sm';
+      $('btn-scratch-eraser').className = 'btn btn-outline btn-sm';
+    });
+    if ($('btn-scratch-eraser')) $('btn-scratch-eraser').addEventListener('click', () => {
+      _scratchEraser = true;
+      $('btn-scratch-eraser').className = 'btn btn-primary btn-sm';
+      $('btn-scratch-pen').className = 'btn btn-outline btn-sm';
+    });
+
+    // --- 90-Day Study Heatmap ---
+    function renderStudyHeatmap(daily) {
+      const grid = $('study-heatmap');
+      if (!grid) return;
+      const dMap = daily || _memState.daily || {};
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const totalDays = 91;
+      let activeDays = 0, totalQs = 0, maxDay = 0;
+      const cells = [];
+      for (let i = totalDays - 1; i >= 0; i--) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const rec = dMap[key] || { q: 0, c: 0 };
+        const q = Number(rec.q || rec.count || 0);
+        const c = Number(rec.c || rec.correct || 0);
+        if (q > 0) { activeDays++; totalQs += q; if (q > maxDay) maxDay = q; }
+        const lvl = q === 0 ? '' : (q < 10 ? 'l1' : (q < 25 ? 'l2' : (q < 50 ? 'l3' : 'l4')));
+        const acc = q > 0 ? Math.round((c / q) * 100) : 0;
+        const tip = `${key}: ${q} প্রশ্ন${q > 0 ? ` (${acc}% সঠিক)` : ''}`;
+        cells.push(`<div class="hm-cell ${lvl}" title="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}"></div>`);
+      }
+      grid.innerHTML = cells.join('');
+      if ($('hm-summary')) $('hm-summary').textContent = `${activeDays} দিন সক্রিয় • ${totalQs} প্রশ্ন • সর্বোচ্চ ${maxDay}`;
+      grid.querySelectorAll('.hm-cell').forEach(el => {
+        el.addEventListener('click', () => {
+          if ($('hm-detail')) $('hm-detail').textContent = el.dataset.tip || '';
+        });
+      });
+    }
+
+    // --- Offline Daily Streak Reminder ---
+    function _hasReminderBridge() {
+      return typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.getDailyReminder === 'function';
+    }
+
+    function _renderReminderState(st) {
+      const badge = $('rem-badge'), en = $('rem-enabled'), tm = $('rem-time'), stat = $('rem-status');
+      if (!badge || !en || !tm || !stat) return;
+      if (!st || !st.supported) {
+        badge.textContent = 'অ্যাপে উপলব্ধ';
+        stat.textContent = 'রিমাইন্ডার নোটিফিকেশন Android APK ভার্সনে কাজ করে ($0 অফলাইন AlarmManager)।';
+        return;
+      }
+      en.checked = !!st.enabled;
+      tm.value = `${String(Number(st.hour) || 0).padStart(2, '0')}:${String(Number(st.minute) || 0).padStart(2, '0')}`;
+      badge.textContent = st.enabled ? `চালু (${tm.value})` : 'বন্ধ';
+      if (st.error) stat.textContent = st.error;
+      else stat.textContent = st.enabled ? `প্রতিদিন ${tm.value}-এ অফলাইন রিমাইন্ডার দেওয়া হবে।` : 'স্ট্রিক বজায় রাখতে রিমাইন্ডার চালু করুন।';
+    }
+
+    function refreshReminderUI() {
+      if (!_hasReminderBridge()) { _renderReminderState({ supported: false }); return; }
+      try { _renderReminderState(JSON.parse(window.AndroidBridge.getDailyReminder())); }
+      catch { _renderReminderState({ supported: false }); }
+    }
+
+    window.__onReminderUpdated = function(st) {
+      _renderReminderState(st);
+      if (st && st.error) showToast(st.error);
+      else showToast(st && st.enabled ? 'দৈনিক রিমাইন্ডার চালু হয়েছে' : 'রিমাইন্ডার বন্ধ হয়েছে');
+    };
+
+    if ($('btn-rem-save')) $('btn-rem-save').addEventListener('click', () => {
+      if (!_hasReminderBridge()) return showToast('রিমাইন্ডার Android অ্যাপে কাজ করবে');
+      const [hStr = '', mStr = ''] = (($('rem-time') && $('rem-time').value) || '20:00').split(':');
+      const h = /^\d+$/.test(hStr.trim()) ? Math.min(23, parseInt(hStr.trim(), 10)) : 20;
+      const m = /^\d+$/.test(mStr.trim()) ? Math.min(59, parseInt(mStr.trim(), 10)) : 0;
+      window.AndroidBridge.setDailyReminder(!!($('rem-enabled') && $('rem-enabled').checked), h, m);
+    });
+
+    // --- Question-wise Personal Notes ---
+    if ($('btn-note-q')) $('btn-note-q').addEventListener('click', () => {
+      const box = $('q-note-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && $('q-note-input')) $('q-note-input').focus();
+    });
+    if ($('btn-save-q-note')) $('btn-save-q-note').addEventListener('click', () => {
+      const q = state.examQuestions && state.examQuestions[state.currentIdx];
+      if (!q) return;
+      const key = q._fp || getQuestionFingerprint(q);
+      const val = ($('q-note-input') ? $('q-note-input').value : '').trim();
+      if (!_memState.notes || typeof _memState.notes !== 'object') _memState.notes = {};
+      if (val) _memState.notes[key] = val;
+      else delete _memState.notes[key];
+      scheduleUserStateFlush(false, 'notes');
+      if ($('btn-note-q')) {
+        $('btn-note-q').style.background = val ? 'var(--warn-soft)' : 'var(--surface-2)';
+        $('btn-note-q').style.borderColor = val ? 'var(--warn)' : 'var(--border)';
+      }
+      showToast(val ? 'নোট সেভ হয়েছে' : 'নোট মুছে ফেলা হয়েছে');
+    });
+
+    // --- Score Card PNG & Challenge Code (QBC1:...) ---
+    function _encodeChallengeCode() {
+      const qs = state.examQuestions || [];
+      const keys = qs.map(q => q.content_hash || q._fp || getQuestionFingerprint(q)).filter(Boolean).slice(0, 60);
+      const payload = {
+        v: 1,
+        t: state.examTitle || 'মক পরীক্ষা',
+        m: state.examMode || 'exam',
+        n: Number(state.negMark) || 0,
+        s: Number(state.totalSeconds) || 0,
+        k: keys
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'QBC1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function _decodeChallengeCode(code) {
+      const clean = String(code || '').trim();
+      const match = clean.match(/QBC1:[A-Za-z0-9_-]+/);
+      if (!match) return null;
+      const b64 = match[0].slice(5).replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const obj = JSON.parse(new TextDecoder().decode(bytes));
+      if (!obj || obj.v !== 1 || !Array.isArray(obj.k) || !obj.k.length) return null;
+      return obj;
+    }
+
+    async function _shareScoreCardImage() {
+      const sum = state.lastResultSummary;
+      if (!sum) return showToast('আগে একটি পরীক্ষা শেষ করুন');
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 400;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 720, 400);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 720, 400);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(28, 28, 664, 344);
+      ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('QB MASTER • SCORE CARD', 54, 74);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(String(sum.title || 'Mock Exam').slice(0, 32), 54, 118);
+
+      ctx.font = 'bold 72px sans-serif'; ctx.fillStyle = '#facc15';
+      ctx.fillText(`${sum.pct}%`, 54, 222);
+      ctx.font = '24px sans-serif'; ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`Score: ${sum.score} / ${sum.total}`, 54, 268);
+      ctx.fillText(`Correct: ${sum.correct}   Wrong: ${sum.wrong}   Skipped: ${sum.skipped}`, 54, 310);
+      ctx.font = '18px sans-serif'; ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`Date: ${sum.date}  •  Time: ${formatTime(sum.elapsedSeconds)}`, 54, 348);
+
+      const textSummary = `QB Master স্কোর কার্ড\n${sum.title}\nস্কোর: ${sum.score}/${sum.total} (${sum.pct}%)\nসঠিক: ${sum.correct}, ভুল: ${sum.wrong}, বাদ: ${sum.skipped}`;
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareImage === 'function') {
+        try {
+          window.AndroidBridge.shareImage(c.toDataURL('image/png'), 'QB Master স্কোর কার্ড', textSummary);
+          return;
+        } catch {}
+      }
+      try {
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        if (blob && navigator.canShare && navigator.share) {
+          const file = new File([blob], 'qb-score-card.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'QB Master Score Card', text: textSummary, files: [file] });
+            return;
+          }
+        }
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'qb-score-card.png'; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('স্কোর কার্ড PNG ডাউনলোড হয়েছে');
+        }
+      } catch {}
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+        window.AndroidBridge.shareText('QB Master স্কোর কার্ড', textSummary);
+      }
+    }
+
+    if ($('btn-share-card')) $('btn-share-card').addEventListener('click', _shareScoreCardImage);
+    if ($('btn-share-challenge')) $('btn-share-challenge').addEventListener('click', () => {
+      try {
+        const code = _encodeChallengeCode();
+        const msg = `আমার সাথে QB Master চ্যালেঞ্জ খেলো!\nপরীক্ষা: ${state.examTitle || 'মক পরীক্ষা'}\nকোড:\n${code}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(() => {});
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+          window.AndroidBridge.shareText('QB Master চ্যালেঞ্জ', msg);
+        } else {
+          showToast('চ্যালেঞ্জ কোড কপি হয়েছে!');
+        }
+      } catch { showToast('চ্যালেঞ্জ কোড তৈরি করা যায়নি'); }
+    });
+
+    if ($('btn-open-challenge')) $('btn-open-challenge').addEventListener('click', () => $('challenge-modal').classList.add('open'));
+    if ($('btn-cancel-challenge')) $('btn-cancel-challenge').addEventListener('click', () => $('challenge-modal').classList.remove('open'));
+    if ($('btn-start-challenge')) $('btn-start-challenge').addEventListener('click', () => {
+      const code = ($('inp-challenge-code') ? $('inp-challenge-code').value : '').trim();
+      let payload = null;
+      try { payload = _decodeChallengeCode(code); } catch { payload = null; }
+      if (!payload) return showToast('সঠিক QBC1:... চ্যালেঞ্জ কোড দিন');
+      const allQs = getAllDedupedQuestions();
+      const idxMap = new Map();
+      allQs.forEach(q => {
+        if (q.content_hash) idxMap.set(q.content_hash, q);
+        idxMap.set(q._fp || getQuestionFingerprint(q), q);
+      });
+      const matched = payload.k.map(k => idxMap.get(k)).filter(Boolean);
+      if (!matched.length) return showToast('আপনার প্রশ্নব্যাংকে এই চ্যালেঞ্জের প্রশ্ন পাওয়া যায়নি');
+      $('challenge-modal').classList.remove('open');
+      if ($('inp-challenge-code')) $('inp-challenge-code').value = '';
+      startExam(matched, `চ্যালেঞ্জ: ${payload.t || 'বন্ধু'}`, payload.m || 'exam');
+      if (typeof payload.s === 'number' && payload.s >= 0) { state.totalSeconds = payload.s; state.remainingSeconds = payload.s; startTimer(); }
+      state.negMark = Number(payload.n) || 0;
+      _saveExamDraft();
+      showToast(`${matched.length}/${payload.k.length}টি প্রশ্ন ম্যাচ হয়েছে!`);
+    });
+
+    setTimeout(renderResumeBanner, 250);
   </script>
 </body>
 </html>
