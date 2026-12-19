@@ -1042,6 +1042,13 @@
     .q-note-view { margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--warn-soft); border-left:3px solid var(--warn); font-size:0.84rem; white-space:pre-wrap; }
     .exam-topbar { flex-wrap:wrap; }
     .challenge-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); margin-bottom:12px; }
+    /* v4.14.0: Profile & Settings sheet */
+    .profile-avatar-btn { position:relative; width:38px; height:38px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--fg); font-weight:700; font-size:0.95rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+    .profile-avatar-btn.has-profile { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .profile-sheet-card { padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); margin-bottom:10px; }
+    .profile-hero-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .profile-hero-badge { width:42px; height:42px; border-radius:999px; background:var(--primary); color:#fff; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rem-controls-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:4px; }
   </style>
 </head>
 <body>
@@ -1071,7 +1078,7 @@
       <button class="icon-pill-btn" id="btn-open-banks" title="প্রশ্নব্যাংক ইমপোর্ট">
         <span>📥</span><span>ব্যাংক</span>
       </button>
-      <button class="icon-circle-btn" id="btn-theme-toggle" title="Dark / Light Theme">🌙</button>
+      <button class="profile-avatar-btn" id="btn-open-profile" title="প্রোফাইল ও সেটিংস" aria-label="প্রোফাইল ও সেটিংস">👤</button>
     </div>
   </header>
 
@@ -1404,61 +1411,12 @@
         </div>
       </div>
 
-      <div class="card" id="reminder-card">
-        <div class="sec-head" style="margin:0 0 8px;">
-          <h3 class="sec-title">🔔 দৈনিক স্ট্রিক রিমাইন্ডার</h3>
-          <span class="muted" id="rem-badge" style="font-size:11px;">বন্ধ</span>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
-            <input type="checkbox" id="rem-enabled" /> চালু
-          </label>
-          <input type="time" id="rem-time" value="20:00" style="width:auto; padding:6px 10px;" />
-          <button class="btn btn-primary btn-sm" id="btn-rem-save">সেভ</button>
-        </div>
-        <div class="muted" id="rem-status" style="font-size:0.78rem; margin-top:6px;">সম্পূর্ণ অফলাইন AlarmManager নোটিফিকেশন ($0)।</div>
-      </div>
-
-      <div class="card">
-        <div class="sec-head" style="margin:0 0 8px;">
-          <h3 class="sec-title">প্রস্তুতি ও ব্যাকআপ</h3>
-        </div>
-        <div class="form-grid" style="margin-bottom:8px;">
-          <div class="form-group full">
-            <label>ভর্তি পরীক্ষার সম্ভাব্য তারিখ (Leitner ক্যাপের জন্য)</label>
-            <input type="date" id="pr-exam-date" />
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" id="btn-export-prog">📤 প্রগ্রেস ব্যাকআপ (JSON)</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📥 ব্যাকআপ রিস্টোর<input type="file" id="inp-import-prog" accept=".json" class="hidden" /></label>
-        </div>
-      </div>
-
-      <div class="card" id="google-sync-card">
-        <div class="sec-head" style="margin:0 0 8px;">
-          <h3 class="sec-title">☁️ Google Drive ব্যাকআপ (ফ্রি ওপেন-সোর্স)</h3>
-          <span class="muted" id="gsync-badge" style="font-size:11px;">অফলাইন</span>
-        </div>
-        <div id="gsync-status" class="muted" style="font-size:12px;margin-bottom:8px;">Google অ্যাকাউন্ট যুক্ত করলে আপনার সব রিপোর্ট, ভুল প্রশ্ন, বুকমার্ক ও হিস্ট্রি আপনার নিজের Google Drive-এর গোপন অ্যাপ ফোল্ডারে ($0 খরচ) সুরক্ষিত থাকবে।</div>
-        <div id="gsync-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="btn-gsign-in">Google দিয়ে সাইন ইন</button>
-          <button class="btn btn-primary btn-sm hidden" id="btn-gsync-up">⬆️ এখনই ব্যাকআপ</button>
-          <button class="btn btn-outline btn-sm hidden" id="btn-gsync-down">⬇️ Drive থেকে রিস্টোর</button>
-          <button class="btn btn-outline btn-sm hidden" id="btn-gsign-out">সাইন আউট</button>
-        </div>
-      </div>
-
       <div class="card" id="leaderboard-card">
         <div class="sec-head" style="margin:0 0 8px;">
           <h3 class="sec-title">🏆 গ্লোবাল লিডারবোর্ড ($0 ফ্রি)</h3>
           <span class="muted" id="lb-badge" style="font-size:11px;">ক্যাশড</span>
         </div>
         <div id="lb-status" class="muted" style="font-size:12px;margin-bottom:8px;">প্রতিদিন সর্বোচ্চ ১ বার স্কোর সিঙ্ক হয়; টপ ১০০ তালিকা প্রতি ১৫ মিনিটে CDN ক্যাশ থেকে লোড হয়।</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <input id="inp-lb-url" type="url" placeholder="https://lb.example.com (ঐচ্ছিক Worker URL)" style="flex:1;min-width:180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;">
-          <button class="btn btn-outline btn-sm" id="btn-lb-save">সেভ</button>
-        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="btn btn-primary btn-sm" id="btn-lb-submit">⬆️ আজকের স্কোর পাঠান</button>
           <button class="btn btn-outline btn-sm" id="btn-lb-refresh">🔄 তালিকা রিফ্রেশ</button>
@@ -1760,6 +1718,89 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
         <button class="btn btn-outline btn-sm" id="btn-cancel-challenge">বাতিল</button>
         <button class="btn btn-primary btn-sm" id="btn-start-challenge">শুরু করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile, Settings & Cloud Modal -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-sheet" style="max-height:86vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <h3 class="sec-title" style="margin:0;">👤 প্রোফাইল ও সেটিংস</h3>
+        <button class="icon-circle-btn" id="btn-close-profile" aria-label="বন্ধ করুন">✕</button>
+      </div>
+
+      <div class="profile-sheet-card">
+        <div class="profile-hero-row">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <div class="profile-hero-badge" id="profile-modal-avatar">👤</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="profile-modal-name">শিক্ষার্থী</div>
+              <div class="muted" style="font-size:11px;" id="profile-modal-sub">লিডারবোর্ড প্রোফাইল নাম</div>
+            </div>
+          </div>
+          <button class="icon-circle-btn" id="btn-theme-toggle" title="Dark / Light Theme">🌙</button>
+        </div>
+        <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">প্রোফাইল নাম (লিডারবোর্ডে দেখাবে)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="inp-profile-name" maxlength="24" placeholder="যেমন: পার্থ / Partha" style="flex:1; min-width:0;" />
+          <button class="btn btn-primary btn-sm" id="btn-save-profile-name">সেভ</button>
+        </div>
+      </div>
+
+      <div class="profile-sheet-card" id="google-sync-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title" style="font-size:0.92rem;">☁️ Google Drive ব্যাকআপ ($0 ফ্রি)</h3>
+          <span class="muted" id="gsync-badge" style="font-size:11px;">অফলাইন</span>
+        </div>
+        <div id="gsync-status" class="muted" style="font-size:12px;margin-bottom:8px;">Google অ্যাকাউন্ট যুক্ত করলে আপনার সব রিপোর্ট, ভুল প্রশ্ন, নোট, বুকমার্ক ও হিস্ট্রি আপনার নিজের Google Drive-এর গোপন অ্যাপ ফোল্ডারে ($0 খরচ) সুরক্ষিত থাকবে।</div>
+        <div id="gsync-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-gsign-in">Google দিয়ে সাইন ইন</button>
+          <button class="btn btn-primary btn-sm hidden" id="btn-gsync-up">⬆️ এখনই ব্যাকআপ</button>
+          <button class="btn btn-outline btn-sm hidden" id="btn-gsync-down">⬇️ Drive থেকে রিস্টোর</button>
+          <button class="btn btn-outline btn-sm hidden" id="btn-gsign-out">সাইন আউট</button>
+        </div>
+      </div>
+
+      <div class="profile-sheet-card" id="reminder-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title" style="font-size:0.92rem;">🔔 দৈনিক স্ট্রিক রিমাইন্ডার</h3>
+          <span class="muted" id="rem-badge" style="font-size:11px;">বন্ধ</span>
+        </div>
+        <div class="rem-controls-row">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
+            <input type="checkbox" id="rem-enabled" /> চালু
+          </label>
+          <input type="time" id="rem-time" value="20:00" style="flex:1; min-width:120px; padding:7px 10px;" />
+          <button class="btn btn-primary btn-sm" id="btn-rem-save">সেভ</button>
+        </div>
+        <div class="muted" id="rem-status" style="font-size:0.78rem; margin-top:6px;">সম্পূর্ণ অফলাইন AlarmManager নোটিফিকেশন ($0)।</div>
+      </div>
+
+      <div class="profile-sheet-card">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title" style="font-size:0.92rem;">📅 প্রস্তুতি ও লোকাল ব্যাকআপ</h3>
+        </div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-group full">
+            <label>ভর্তি পরীক্ষার সম্ভাব্য তারিখ (Leitner ক্যাপের জন্য)</label>
+            <input type="date" id="pr-exam-date" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btn-export-prog">📤 প্রগ্রেস ব্যাকআপ (JSON)</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📥 ব্যাকআপ রিস্টোর<input type="file" id="inp-import-prog" accept=".json" class="hidden" /></label>
+        </div>
+      </div>
+
+      <div class="profile-sheet-card" style="margin-bottom:0;">
+        <div class="sec-head" style="margin:0 0 8px;">
+          <h3 class="sec-title" style="font-size:0.92rem;">🏆 লিডারবোর্ড সার্ভার URL</h3>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="inp-lb-url" type="url" placeholder="https://lb.example.com (Worker URL)" style="flex:1;min-width:160px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;">
+          <button class="btn btn-outline btn-sm" id="btn-lb-save">সেভ</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2727,7 +2768,7 @@
     const USER_STATE_STORE = 'user_state';
     const ATTEMPTS_STORE = 'attempts';
     const IMAGES_STORE = 'images';
-    const _memState = { progress: {}, bookmarks: {}, notes: {}, daily: {}, history: [], examDate: '', customPresets: {}, syllabusYear: 2021, migrated: false };
+    const _memState = { progress: {}, bookmarks: {}, notes: {}, daily: {}, history: [], examDate: '', profileName: '', customPresets: {}, syllabusYear: 2021, migrated: false };
     const _dirtyKeys = new Set();
     let _flushTimer = null;
 
@@ -2762,7 +2803,7 @@
     function flushUserStateNow(forceAll = false) {
       if (_flushTimer) { clearTimeout(_flushTimer); _flushTimer = null; }
       if (!state.db) return Promise.resolve();
-      const keysToWrite = forceAll ? ['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear', 'migrated'] : [..._dirtyKeys];
+      const keysToWrite = forceAll ? ['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'profileName', 'customPresets', 'syllabusYear', 'migrated'] : [..._dirtyKeys];
       if (!keysToWrite.length) return Promise.resolve();
       _dirtyKeys.clear();
       return new Promise(res => {
@@ -2821,6 +2862,7 @@
         _memState.daily = idbData.daily || {};
         _memState.history = idbData.history || [];
         _memState.examDate = idbData.examDate || '';
+        _memState.profileName = typeof idbData.profileName === 'string' ? idbData.profileName : '';
         _memState.customPresets = idbData.customPresets || {};
         _memState.syllabusYear = Number(idbData.syllabusYear) || 2021;
         _memState.migrated = true;
@@ -2843,6 +2885,7 @@
       _memState.daily = lsDaily;
       _memState.history = lsHist;
       _memState.examDate = lsExamDate;
+      _memState.profileName = _memState.profileName || '';
       _memState.customPresets = _memState.customPresets || {};
       _memState.syllabusYear = Number(_memState.syllabusYear) || 2021;
       await flushUserStateNow(true);
@@ -3614,6 +3657,7 @@
       if (state.activeTab === 'qbank') renderQBankTab();
       if (state.activeTab === 'exam') { renderExamSubjectGrid(); populateExamDropdowns(); state._examDirty = false; }
       if (state.activeTab === 'history') renderHistory();
+      renderProfileUI();
       if (state.activeTab === 'progress') { populateAnalyticsDropdowns(false); state._analyticsDirty = false; renderProgressTab(); }
       if (!IS_SAFE_MODE) {
         setTimeout(() => { _drainImageMigrationQueue(); }, 400);
@@ -3790,7 +3834,7 @@
 
     // Android Hardware Back Handler
     window.onAndroidBack = function() {
-      for (const id of ['scratch-modal', 'pause-modal', 'challenge-modal', 'confirm-modal', 'combine-modal', 'drill-modal', 'banks-modal']) {
+      for (const id of ['profile-modal', 'scratch-modal', 'pause-modal', 'challenge-modal', 'confirm-modal', 'combine-modal', 'drill-modal', 'banks-modal']) {
         const el = $(id);
         if (el && el.classList.contains('open')) {
           el.classList.remove('open');
@@ -5710,7 +5754,7 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.13.1',
+        version: '4.14.0',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),
@@ -5718,6 +5762,7 @@
         daily: _memState.daily,
         history: _memState.history,
         examDate: _memState.examDate || '',
+        profileName: _memState.profileName || '',
         customPresets: _memState.customPresets || {},
         syllabusYear: _memState.syllabusYear || 2021
       };
@@ -5740,6 +5785,7 @@
       if (d.daily && typeof d.daily === 'object') _memState.daily = d.daily;
       if (Array.isArray(d.history)) _memState.history = d.history;
       if (typeof d.examDate === 'string') _memState.examDate = d.examDate;
+      if (typeof d.profileName === 'string') _memState.profileName = _cleanProfileName(d.profileName);
       if (d.customPresets && typeof d.customPresets === 'object') _memState.customPresets = d.customPresets;
       if (d.syllabusYear) _memState.syllabusYear = Number(d.syllabusYear) || 2021;
       await flushUserStateNow(true);
@@ -6030,11 +6076,14 @@
       const btn = $('btn-lb-submit');
       if (btn) btn.disabled = true;
       try {
-        let displayName = 'শিক্ষার্থী';
-        try {
-          const st = JSON.parse(window.AndroidBridge.getCloudAuthState());
-          if (st && st.displayName) displayName = String(st.displayName).slice(0, 24);
-        } catch {}
+        let displayName = _cleanProfileName(_memState.profileName);
+        if (!displayName) {
+          try {
+            const st = JSON.parse(window.AndroidBridge.getCloudAuthState());
+            if (st && st.displayName) displayName = _cleanProfileName(String(st.displayName));
+          } catch {}
+        }
+        if (!displayName) displayName = 'শিক্ষার্থী';
         const res = await fetch(`${baseUrl}/api/score`, {
           method: 'POST',
           headers: {
@@ -6590,6 +6639,72 @@
     });
 
     setTimeout(renderResumeBanner, 250);
+
+    // ==========================================
+    // v4.14.0: PROFILE & SETTINGS DRAWER + LEADERBOARD DISPLAY NAME
+    // ==========================================
+    function _cleanProfileName(raw) {
+      if (typeof raw !== 'string') return '';
+      const cleaned = raw.replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029<>]/g, ' ').replace(/\s+/g, ' ').trim();
+      return cleaned ? [...cleaned].slice(0, 24).join('') : '';
+    }
+
+    function _getProfileInitial(name) {
+      const cleaned = _cleanProfileName(name);
+      if (!cleaned) return '👤';
+      return [...cleaned][0].toUpperCase();
+    }
+
+    function renderProfileUI() {
+      let name = _cleanProfileName(_memState.profileName);
+      let email = '';
+      if (_hasGoogleBridge()) {
+        try {
+          const st = JSON.parse(window.AndroidBridge.getCloudAuthState());
+          if (st && st.signedIn) {
+            if (!name && st.displayName) name = _cleanProfileName(String(st.displayName));
+            if (st.email) email = String(st.email);
+          }
+        } catch {}
+      }
+      const initial = _getProfileInitial(name);
+      const hasName = !!name;
+      const btn = $('btn-open-profile');
+      if (btn) {
+        btn.textContent = initial;
+        btn.classList.toggle('has-profile', hasName);
+      }
+      if ($('profile-modal-avatar')) $('profile-modal-avatar').textContent = initial;
+      if ($('profile-modal-name')) $('profile-modal-name').textContent = name || 'শিক্ষার্থী';
+      if ($('profile-modal-sub')) $('profile-modal-sub').textContent = email || 'লিডারবোর্ডে প্রদর্শিত নাম';
+      if ($('inp-profile-name')) $('inp-profile-name').value = _cleanProfileName(_memState.profileName);
+      if ($('pr-exam-date')) $('pr-exam-date').value = _memState.examDate || '';
+    }
+
+    function openProfileModal() {
+      renderProfileUI();
+      refreshReminderUI();
+      const inpLb = $('inp-lb-url');
+      if (inpLb && typeof _getLbWorkerUrl === 'function') inpLb.value = _getLbWorkerUrl();
+      if ($('profile-modal')) $('profile-modal').classList.add('open');
+    }
+
+    if ($('btn-open-profile')) $('btn-open-profile').addEventListener('click', openProfileModal);
+    if ($('btn-close-profile')) $('btn-close-profile').addEventListener('click', () => {
+      if ($('profile-modal')) $('profile-modal').classList.remove('open');
+    });
+    if ($('profile-modal')) $('profile-modal').addEventListener('click', (e) => {
+      if (e.target === $('profile-modal')) $('profile-modal').classList.remove('open');
+    });
+    if ($('btn-save-profile-name')) $('btn-save-profile-name').addEventListener('click', () => {
+      const val = _cleanProfileName($('inp-profile-name') ? $('inp-profile-name').value : '');
+      _memState.profileName = val;
+      scheduleUserStateFlush(false, 'profileName');
+      renderProfileUI();
+      showToast(val ? `প্রোফাইল নাম সেভ হয়েছে: ${val}` : 'প্রোফাইল নাম মুছে ফেলা হয়েছে (ডিফল্ট নাম ব্যবহার হবে)');
+    });
+
+    setTimeout(renderProfileUI, 300);
   </script>
 </body>
 </html>
