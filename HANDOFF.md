@@ -1,6 +1,6 @@
-# QB Master Handoff (`v4.14.9` / `versionCode = 66`)
+# QB Master Handoff (`v4.15.1` / `versionCode = 68`)
 
-- **Done:** Fixed `Retro OS` dark-mode `.streak-pill` / `.hero-streak` contrast (`color: #F5F5F5 !important; border-color: #F5F5F5 !important;`). Built on `v4.14.8` (`versionCode = 65`, audited `GO`, 5 one-click themes + both `v4.14.7` polish fixes). Zero known bugs.
+- **Done:** Fixed both `v4.15.0` audit contrast bugs: added `.hero-streak` class and stripped inline white-on-white styles on `#hero-streak-pill`, and changed `.v-name` from hardcoded `#0F172A` to `color: inherit;` so university names stay crisp across `Acid Brutalist` dark and `Bauhaus` red/blue cards. Built on `v4.15.0` (`versionCode = 67`, 5 structurally distinct themes + `visualViewport`-only keyboard nav restore fix).
 - **Open Bugs:** None confirmed.
-- **Pending Real-Device Smoke Tests:** One-click switching across all 5 themes in Light & Dark modes, keyboard open/close, landscape rotation, and `#btn-open-profile` SVG when signed out.
-- **Next Step:** Audit or push/release `v4.14.9` APK via Termux (`Partha-byte/Study`).
+- **Pending Real-Device Smoke Tests:** All 5 themes in Light & Dark modes (checking `#hero-streak-pill` & `.v-name` contrast) + soft-keyboard open/dismiss on QBank search.
+- **Next Step:** Push/release `v4.15.1` APK via Termux (`Partha-byte/Study`).
