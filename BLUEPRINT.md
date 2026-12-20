@@ -1,10 +1,10 @@
 # QB Master Blueprint (`com.qbquiz.app`)
 
-> **Read First:** Start any new audit, review, or Task Mode session by reading this file. Every contract below matches the live `v4.14.4` (`versionCode = 61`) codebase.
+> **Read First:** Start any new audit, review, or Task Mode session by reading this file. Every contract below matches the live `v4.14.6` (`versionCode = 63`) codebase.
 
 ## 1. File Map (Single Source of Truth)
 
-- `app/build.gradle.kts`: Android build config (`applicationId = "com.qbquiz.app"`, `versionCode = 61`, `versionName = "4.14.4"`, fixed keystore `app/qb-update.jks`, `QB_GOOGLE_WEB_CLIENT_ID` -> `BuildConfig.GOOGLE_WEB_CLIENT_ID`).
+- `app/build.gradle.kts`: Android build config (`applicationId = "com.qbquiz.app"`, `versionCode = 63`, `versionName = "4.14.6"`, fixed keystore `app/qb-update.jks`, `QB_GOOGLE_WEB_CLIENT_ID` -> `BuildConfig.GOOGLE_WEB_CLIENT_ID`).
 - `app/src/main/AndroidManifest.xml`: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `ReminderReceiver`, `BootReceiver`, and `FileProvider` (`${applicationId}.fileprovider`).
 - `app/src/main/java/com/qbquiz/app/MainActivity.kt`: WebView shell, Google OAuth (`drive.appdata`), Drive backup/restore REST v3, `AndroidBridge`, `onRenderProcessGone` crash guard, hardware back forwarding, `FileProvider` PNG sharing.
 - `app/src/main/java/com/qbquiz/app/ReminderReceiver.kt`: Offline daily streak notification via `AlarmManager.setAndAllowWhileIdle` (no `SCHEDULE_EXACT_ALARM`, API 33+ permission check).
@@ -17,7 +17,7 @@
 - `worker/schema.sql` & `worker/wrangler.toml`: D1 leaderboard schema and Worker bindings (`DB`, `WORKER_SALT`, `GOOGLE_CLIENT_ID`).
 - `scripts/qb_master_merger.py`: Offline Python merger emitting `schema_version=2`, `hash_version=2`, twist-safe dedup.
 - `scripts/build_r2_manifest.py`: Generates Option A catalog `manifest.json` with SHA-256 hashes and `.webp` packs.
-- `tests/run_tests.mjs` & `tests/run_python_tests.py`: 14-check CI suite (`10` Node + `4` Python + `64/64` golden dedup parity in `tests/golden_dedup_test.json`).
+- `tests/run_tests.mjs` & `tests/run_python_tests.py`: 15-check CI suite (`11` Node + `4` Python + `64/64` golden dedup parity in `tests/golden_dedup_test.json`).
 - `.github/workflows/build-apk.yml` & `test.yml`: GitHub Actions CI & signed APK build (`Partha-byte/Study`).
 
 ## 2. Exact Contracts (JS <-> Kotlin <-> Worker <-> Storage)
@@ -52,7 +52,7 @@
 - **Always bump** `versionCode` (and `versionName` + `_buildPersonalBackupPayload().version`) on every code release.
 - **$0 Free Rule:** No Firebase Blaze, no Firestore, no R2/`LB_BUCKET`, no credit-card services, no FCM.
 - **Security & UX:** Escape dynamic HTML (`escapeHtml()` / `_safeImgSrc()`), handle modals + `_combineBusy` lock inside `window.onAndroidBack()`, follow official Google Identity branding for `Login with Google` (`.btn-google-official`).
-- **Release Gate:** Run `node tests/run_tests.mjs && python3 -B tests/run_python_tests.py` (14/14 must pass) + `node --check worker/src/index.js`.
+- **Release Gate:** Run `node tests/run_tests.mjs && python3 -B tests/run_python_tests.py` (15/15 must pass) + `node --check worker/src/index.js`.
 - **ZIP Hygiene:** Root-level ZIP (no wrapper folder); exclude `node_modules/`, `.venv/`, `.git/`, `__pycache__/`, `*.pyc`, `*.apk`, large media files, `test-report.txt`, `_js_golden_out.json`, `_extracted_app.js`.
 - **Audit Protocol (Read-Only First):** Never edit code before listing findings. Check syntax (`py_compile`, `node --check`), `@JavascriptInterface` / Worker / JSON key mismatches, and new-feature regressions. Report file name, line number, root cause, and repro steps, ending with `GO` or `BLOCK`.
 

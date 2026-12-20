@@ -8,55 +8,55 @@
   <title>QB Master</title>
   <style>
     :root {
-      --bg: #F3F6F5;
+      --bg: #F4EFE6;
       --surface: #FFFFFF;
-      --surface-2: #EEF3F1;
-      --surface-3: #E2EBE7;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --text-2: #334155;
-      --muted: #64748B;
-      --primary: #00684A;
-      --primary-hover: #00543B;
-      --primary-soft: #DCEFE6;
-      --primary-text: #00684A;
-      --accent: #10B981;
-      --success: #059669;
-      --success-soft: rgba(5, 150, 105, 0.14);
-      --danger: #DC2626;
-      --danger-soft: rgba(220, 38, 38, 0.12);
-      --warn: #D97706;
-      --warn-soft: rgba(217, 119, 6, 0.14);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
-      --radius: 16px;
-      --radius-sm: 12px;
+      --surface-2: #ECE5D6;
+      --surface-3: #E2D9C5;
+      --border: #111111;
+      --text: #111111;
+      --text-2: #2A2825;
+      --muted: #5C574F;
+      --primary: #D62828;
+      --primary-hover: #B81F1F;
+      --primary-soft: #FDE8E8;
+      --primary-text: #B81F1F;
+      --accent: #F4A922;
+      --success: #15803D;
+      --success-soft: rgba(21, 128, 61, 0.14);
+      --danger: #D62828;
+      --danger-soft: rgba(214, 40, 40, 0.12);
+      --warn: #B45309;
+      --warn-soft: rgba(244, 169, 34, 0.22);
+      --shadow-sm: 3px 3px 0 #111111;
+      --shadow-md: 4px 4px 0 #111111;
+      --radius: 0px;
+      --radius-sm: 0px;
       --nav-h: 66px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html[data-theme="dark"] {
-      --bg: #0B1220;
-      --surface: #131C2E;
-      --surface-2: #1A253B;
-      --surface-3: #22304A;
-      --border: #24324D;
-      --text: #F1F5F9;
-      --text-2: #CBD5E1;
-      --muted: #94A3B8;
-      --primary: #10B981;
-      --primary-hover: #059669;
-      --primary-soft: rgba(16, 185, 129, 0.18);
-      --primary-text: #34D399;
-      --accent: #34D399;
-      --success: #10B981;
-      --success-soft: rgba(16, 185, 129, 0.18);
+      --bg: #141311;
+      --surface: #1F1D1A;
+      --surface-2: #282520;
+      --surface-3: #332F28;
+      --border: #EDE6D6;
+      --text: #F7F2E7;
+      --text-2: #D8D0C0;
+      --muted: #A39B8B;
+      --primary: #E63946;
+      --primary-hover: #C82834;
+      --primary-soft: rgba(230, 57, 70, 0.22);
+      --primary-text: #FF858D;
+      --accent: #F4A922;
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.18);
       --danger: #EF4444;
-      --danger-soft: rgba(239, 68, 68, 0.18);
-      --warn: #F59E0B;
-      --warn-soft: rgba(245, 158, 11, 0.18);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --danger-soft: rgba(239, 68, 68, 0.2);
+      --warn: #F4A922;
+      --warn-soft: rgba(244, 169, 34, 0.2);
+      --shadow-sm: 3px 3px 0 #000000;
+      --shadow-md: 4px 4px 0 #000000;
     }
 
     * {
@@ -1179,6 +1179,135 @@
       transform: translate(20px, -50%); width: 20px; height: 20px; background: #fff;
     }
     .ps-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* === Neo-Brutalist Retro Print Theme (v4.14.6) === */
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    html[data-theme="dark"] body {
+      background-image: radial-gradient(rgba(237, 230, 214, 0.05) 1px, transparent 1px);
+    }
+    #app-header, .app-header {
+      background: var(--surface) !important;
+      border-bottom: 2.5px solid var(--border) !important;
+      box-shadow: 0 3px 0 var(--border) !important;
+    }
+    .brand, .app-title {
+      font-weight: 900 !important;
+      letter-spacing: 0.02em;
+    }
+    .card, .stat-card, .q-card, .qb-card, .modal-card, .profile-sheet, .sheet-card, .bottom-sheet {
+      border: 2px solid var(--border) !important;
+      border-radius: 0px !important;
+      box-shadow: var(--shadow-md) !important;
+      background: var(--surface);
+    }
+    .btn, button.btn {
+      border: 2px solid var(--border) !important;
+      border-radius: 0px !important;
+      box-shadow: var(--shadow-sm) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.01em;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease !important;
+    }
+    .btn:active:not(:disabled), button.btn:active:not(:disabled) {
+      transform: translate(2px, 2px) !important;
+      box-shadow: 1px 1px 0 var(--border) !important;
+    }
+    .btn-primary {
+      background: var(--primary) !important;
+      color: #FFFFFF !important;
+      border-color: var(--border) !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover) !important;
+    }
+    .btn-outline {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+    }
+    .btn-ghost {
+      box-shadow: none !important;
+    }
+    .btn-google-official {
+      border-radius: 4px !important;
+      box-shadow: none !important;
+      border-width: 1px !important;
+      border-color: #747775 !important;
+      font-weight: 500 !important;
+    }
+    .badge, .chip, .pill, .tag {
+      border: 1.5px solid var(--border) !important;
+      border-radius: 0px !important;
+      font-weight: 800 !important;
+    }
+    .badge-primary {
+      background: var(--primary) !important;
+      color: #FFFFFF !important;
+    }
+    .badge-warn {
+      background: var(--accent) !important;
+      color: #111111 !important;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      border: 2px solid var(--border) !important;
+      border-radius: 0px !important;
+      background: var(--surface) !important;
+      color: var(--text) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      box-shadow: 3px 3px 0 var(--primary) !important;
+    }
+    .opt, .option, .opt-btn, .choice-btn {
+      border: 2px solid var(--border) !important;
+      border-radius: 0px !important;
+      box-shadow: 2px 2px 0 var(--border) !important;
+    }
+    .opt:active, .option:active, .opt-btn:active, .choice-btn:active {
+      transform: translate(1px, 1px) !important;
+      box-shadow: 1px 1px 0 var(--border) !important;
+    }
+    #main-nav, .bottom-nav, nav.nav {
+      background: var(--surface) !important;
+      border-top: 2.5px solid var(--border) !important;
+      box-shadow: 0 -3px 0 var(--border) !important;
+    }
+    .nav-btn {
+      border-radius: 0px !important;
+      font-weight: 800 !important;
+    }
+    .nav-btn.active {
+      background: var(--primary) !important;
+      color: #FFFFFF !important;
+      border: 2px solid var(--border) !important;
+      box-shadow: 2px 2px 0 var(--border) !important;
+    }
+    .hm-cell {
+      border: 1px solid var(--border) !important;
+      border-radius: 0px !important;
+    }
+    .progress-bar, .bar-track {
+      border: 1.5px solid var(--border) !important;
+      border-radius: 0px !important;
+    }
+    .bar-fill, .progress-fill {
+      border-radius: 0px !important;
+    }
+    .sub-chip, .filter-chip, .track-chip {
+      border: 2px solid var(--border) !important;
+      border-radius: 0px !important;
+      box-shadow: 2px 2px 0 var(--border) !important;
+      font-weight: 800 !important;
+    }
+    .sub-chip.active, .filter-chip.active, .track-chip.active {
+      background: var(--primary) !important;
+      color: #FFFFFF !important;
+    }
   </style>
 </head>
 <body>
@@ -6023,7 +6152,7 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.14.5',
+        version: '4.14.6',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),

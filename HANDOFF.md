@@ -1,6 +1,6 @@
-# QB Master Handoff (`v4.14.4` / `versionCode = 61`)
+# QB Master Handoff (`v4.14.6` / `versionCode = 63`)
 
-- **Done:** Audited `GO` (`14/14` CI pass, `0` confirmed bugs). Shipped `v4.14.4` (`#auto-backup-enabled` default-ON calling `syncPersonalBackupToCloud`, QB combine hang fix with `dbGetImagesBatch` + `dbSaveQB` `tx.onabort` + Back-lock), M3 `#profile-modal` with official `Login with Google` + custom `profileName`, `v4.13.1` core pack, and `BLUEPRINT.md`.
+- **Done:** Full **Neo-Brutalist retro-print UI redesign** in `app/src/main/assets/index.html` (warm cream `#F4EFE6` paper + halftone dot grid, sharp `0px` corners, `2px` solid ink borders, hard offset shadows `3px/4px 0 #111`, crimson `#D62828` primary + amber `#F4A922` accents, matching charcoal dark mode, official Google Sign-In button preserved). Built on `v4.14.5` (`versionCode = 62`, audited `GO`).
 - **Open Bugs:** None confirmed.
-- **Pending Real-Device Smoke Tests:** (1) Large multi-QB combine speed/memory, (2) silent auto-backup timestamp update (`#auto-backup-meta`) after exam finish/background, (3) `FileProvider` PNG score card share sheet, (4) `00:xx`/daily reminder + reboot reschedule.
-- **Next Step:** After real-device verification, push/release `v4.14.4` APK via Termux (`Partha-byte/Study`), revoke temporary `qb-deploy` Cloudflare token when done, and publish Google OAuth consent screen before >100 students.
+- **Pending Real-Device Smoke Tests:** (1) Neo-Brutalist light & dark mode visual check across all tabs/modals, (2) home -> `#profile-modal` auto-backup toggle & `#auto-backup-meta`, (3) 91-day heatmap visual render, (4) `FileProvider` PNG share, (5) `00:xx`/daily reminder + reboot reschedule, (6) large multi-QB combine.
+- **Next Step:** Audit `v4.14.6` ZIP -> push/release APK via Termux (`Partha-byte/Study`).
