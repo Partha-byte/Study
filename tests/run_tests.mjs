@@ -289,6 +289,19 @@ const jsHashes = golden.map(g => ({
 fs.writeFileSync(path.join(ROOT, 'tests', '_js_golden_out.json'), JSON.stringify(jsHashes, null, 2), 'utf8');
 logPass('Golden Hash Export', `${jsHashes.length} pairs computed`);
 
+// 11. v4.14.5 Audit regression checks (XSS, heatmap, profile modal, local date, import validation)
+const htmlSrc = fs.readFileSync(path.join(ROOT, 'app', 'src', 'main', 'assets', 'index.html'), 'utf8');
+assert.ok(htmlSrc.includes("escapeHtml(String(q.type || 'mcq').toUpperCase())"), 'q.type must be escaped in renderQuestion');
+assert.ok(htmlSrc.includes("escapeHtml(h.date || '')"), 'h.date must be escaped in renderHistory');
+assert.ok(htmlSrc.includes('/^https?:\\/\\//i.test(p.source_url.trim())'), 'source_url must validate http/https scheme');
+assert.ok(htmlSrc.includes("Number(rec.solved || rec.q || rec.count || 0)"), 'heatmap must read rec.solved');
+assert.ok(htmlSrc.includes("function openProfileModal() {\n      renderProfileUI();\n      refreshGoogleAuthUI();"), 'openProfileModal must refresh Google auth UI');
+assert.ok(htmlSrc.includes("if (typeof renderProfileUI === 'function') renderProfileUI();"), '_applyPersonalBackupPayload must call renderProfileUI');
+assert.ok(htmlSrc.includes('const key = _localDateStr(dt);'), '7-day chart must use _localDateStr(dt)');
+assert.ok(htmlSrc.includes("const ok = await _applyPersonalBackupPayload(data);") && htmlSrc.includes("finally { e.target.value = ''; }"), 'local JSON import must validate return value and reset input');
+assert.ok(htmlSrc.includes("['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'profileName', 'customPresets', 'syllabusYear']"), 'scheduleUserStateFlush fallback keys must include notes and profileName');
+logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sync, local date, import check');
+
 const summary = `## QB Master Node.js Test Report\n\n${reportLines.join('\n')}\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'test-report.txt'), summary, 'utf8');
 if (process.env.GITHUB_STEP_SUMMARY) {

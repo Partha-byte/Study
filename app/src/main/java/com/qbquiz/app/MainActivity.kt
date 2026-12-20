@@ -487,15 +487,20 @@ class MainActivity : AppCompatActivity() {
                         file
                     )
                     runOnUiThread {
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "image/png"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, title)
-                            putExtra(Intent.EXTRA_TEXT, text)
-                            clipData = ClipData.newUri(contentResolver, title, uri)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        try {
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "image/png"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                putExtra(Intent.EXTRA_SUBJECT, title)
+                                putExtra(Intent.EXTRA_TEXT, text)
+                                clipData = ClipData.newUri(contentResolver, title, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(sendIntent, title))
+                        } catch (t: Throwable) {
+                            Log.w("QBQuiz", "shareImage chooser failed", t)
+                            shareText(title, text)
                         }
-                        startActivity(Intent.createChooser(sendIntent, title))
                     }
                 } catch (t: Throwable) {
                     Log.w("QBQuiz", "shareImage failed", t)

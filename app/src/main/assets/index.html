@@ -3014,7 +3014,7 @@
 
     function scheduleUserStateFlush(immediate = false, key = null) {
       if (key) _dirtyKeys.add(key);
-      else ['progress', 'bookmarks', 'daily', 'history', 'examDate', 'customPresets', 'syllabusYear'].forEach(k => _dirtyKeys.add(k));
+      else ['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'profileName', 'customPresets', 'syllabusYear'].forEach(k => _dirtyKeys.add(k));
       if (immediate) return flushUserStateNow(false);
       if (_flushTimer) clearTimeout(_flushTimer);
       _flushTimer = setTimeout(() => { flushUserStateNow(false); }, 250);
@@ -3670,7 +3670,7 @@
         const yrM = String(src).match(/(\d{2,4}[-–]\d{2,4}|\d{4})/);
         return {
           id: q.id || (idx + 1),
-          type: (q.type || (Array.isArray(q.options) && q.options.length ? 'mcq' : 'written')).toLowerCase(),
+          type: (String(q.type || (Array.isArray(q.options) && q.options.length ? 'mcq' : 'written')).toLowerCase() === 'written' ? 'written' : 'mcq'),
           subject: q.subject || 'Other',
           paper: q.paper || 'General',
           chapter: normalizeChapterName(q.chapter || 'General'),
@@ -4064,6 +4064,8 @@
         return true;
       }
       if (!$('screen-result').classList.contains('hidden')) {
+        _revokeUrlList(_activeQObjectUrls);
+        _revokeUrlList(_activeRevObjectUrls);
         $('screen-result').classList.add('hidden');
         $('app-header').classList.remove('hidden');
         $('app-main').classList.remove('hidden');
@@ -4902,7 +4904,7 @@
 
       const progNow = loadProgressMap();
       const peNow = getProgEntry(progNow, q);
-      let meta = `<span class="badge ${q.type === 'mcq' ? 'badge-primary' : 'badge-warn'}">${q.type.toUpperCase()}</span>`;
+      let meta = `<span class="badge ${q.type === 'mcq' ? 'badge-primary' : 'badge-warn'}">${escapeHtml(String(q.type || 'mcq').toUpperCase())}</span>`;
       if (q.varsity) meta += `<span class="badge">${escapeHtml(q.varsity)}</span>`;
       if (q.source && q.source !== q.varsity) meta += `<span class="badge">${escapeHtml(q.source)}</span>`;
       if (q.topic) meta += `<span class="badge">${escapeHtml(q.topic)}</span>`;
@@ -5219,7 +5221,7 @@
           <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:0.94rem;">${escapeHtml(h.title)}</div>
-              <div class="muted">${h.date} • স্কোর: ${h.score}/${h.total} (${h.pct}%)</div>
+              <div class="muted">${escapeHtml(h.date || '')} • স্কোর: ${Number(h.score || 0)}/${Number(h.total || 0)} (${Number(h.pct || 0)}%)</div>
             </div>
             ${h.wrongQs && h.wrongQs.length ? `<button class="btn btn-outline btn-sm" onclick="retakeHist(${idx})">ভুলগুলো (${h.wrongQs.length})</button>` : '<span class="badge badge-primary">১০০%</span>'}
           </div>
@@ -5306,7 +5308,8 @@
         }
       }
       if (meta) {
-        const srcHtml = p.source_url ? `<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener" style="color:var(--primary,#2563eb);text-decoration:underline;">অফিসিয়াল সোর্স</a>` : '';
+        const safeSrc = (typeof p.source_url === 'string' && /^https?:\/\//i.test(p.source_url.trim())) ? p.source_url.trim() : '';
+        const srcHtml = safeSrc ? `<a href="${escapeHtml(safeSrc)}" target="_blank" rel="noopener" style="color:var(--primary,#2563eb);text-decoration:underline;">অফিসিয়াল সোর্স</a>` : '';
         meta.innerHTML = `${escapeHtml(p.note || '')}${srcHtml ? ' • ' + srcHtml : ''}`;
       }
     }
@@ -5521,8 +5524,9 @@
       const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
       let maxPts = 10;
       for (let i = 6; i >= 0; i--) {
-        const dt = new Date(Date.now() - i * 86400000);
-        const key = dt.toISOString().slice(0, 10);
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const key = _localDateStr(dt);
         const pts = (daily[key] && daily[key].points) || 0;
         if (pts > maxPts) maxPts = pts;
         days.push({ key, num: dt.getDate(), lbl: dayNames[dt.getDay()], pts, today: i === 0 });
@@ -6019,7 +6023,7 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.14.4',
+        version: '4.14.5',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),
@@ -6055,6 +6059,7 @@
       if (d.syllabusYear) _memState.syllabusYear = Number(d.syllabusYear) || 2021;
       await flushUserStateNow(true);
       renderHeaderAndHome();
+      if (typeof renderProfileUI === 'function') renderProfileUI();
       if (state.activeTab === 'progress') renderProgressTab();
       if (state.activeTab === 'history') renderHistory();
       return true;
@@ -6427,10 +6432,12 @@
         if (!file) return;
         try {
           const data = JSON.parse(await file.text());
-          await _applyPersonalBackupPayload(data);
+          const ok = await _applyPersonalBackupPayload(data);
+          if (!ok) throw new Error('অবৈধ ব্যাকআপ ফাইল');
           refreshQBs();
           showToast('ব্যাকআপ রিস্টোর সফল হয়েছে ✓');
         } catch (err) { showToast('রিস্টোর ব্যর্থ: ' + err.message); }
+        finally { e.target.value = ''; }
       });
     }
 
@@ -6711,9 +6718,9 @@
       for (let i = totalDays - 1; i >= 0; i--) {
         const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
         const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-        const rec = dMap[key] || { q: 0, c: 0 };
-        const q = Number(rec.q || rec.count || 0);
-        const c = Number(rec.c || rec.correct || 0);
+        const rec = dMap[key] || { solved: 0, correct: 0 };
+        const q = Number(rec.solved || rec.q || rec.count || 0);
+        const c = Number(rec.correct || rec.c || 0);
         if (q > 0) { activeDays++; totalQs += q; if (q > maxDay) maxDay = q; }
         const lvl = q === 0 ? '' : (q < 10 ? 'l1' : (q < 25 ? 'l2' : (q < 50 ? 'l3' : 'l4')));
         const acc = q > 0 ? Math.round((c / q) * 100) : 0;
@@ -6960,6 +6967,7 @@
 
     function openProfileModal() {
       renderProfileUI();
+      refreshGoogleAuthUI();
       refreshReminderUI();
       const inpLb = $('inp-lb-url');
       if (inpLb && typeof _getLbWorkerUrl === 'function') inpLb.value = _getLbWorkerUrl();
