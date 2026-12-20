@@ -1,10 +1,10 @@
 # QB Master Blueprint (`com.qbquiz.app`)
 
-> **Read First:** Start any new audit, review, or Task Mode session by reading this file. Every contract below matches the live `v4.14.6` (`versionCode = 63`) codebase.
+> **Read First:** Start any new audit, review, or Task Mode session by reading this file. Every contract below matches the live `v4.14.9` (`versionCode = 66`) codebase.
 
 ## 1. File Map (Single Source of Truth)
 
-- `app/build.gradle.kts`: Android build config (`applicationId = "com.qbquiz.app"`, `versionCode = 63`, `versionName = "4.14.6"`, fixed keystore `app/qb-update.jks`, `QB_GOOGLE_WEB_CLIENT_ID` -> `BuildConfig.GOOGLE_WEB_CLIENT_ID`).
+- `app/build.gradle.kts`: Android build config (`applicationId = "com.qbquiz.app"`, `versionCode = 66`, `versionName = "4.14.9"`, fixed keystore `app/qb-update.jks`, `QB_GOOGLE_WEB_CLIENT_ID` -> `BuildConfig.GOOGLE_WEB_CLIENT_ID`).
 - `app/src/main/AndroidManifest.xml`: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `ReminderReceiver`, `BootReceiver`, and `FileProvider` (`${applicationId}.fileprovider`).
 - `app/src/main/java/com/qbquiz/app/MainActivity.kt`: WebView shell, Google OAuth (`drive.appdata`), Drive backup/restore REST v3, `AndroidBridge`, `onRenderProcessGone` crash guard, hardware back forwarding, `FileProvider` PNG sharing.
 - `app/src/main/java/com/qbquiz/app/ReminderReceiver.kt`: Offline daily streak notification via `AlarmManager.setAndAllowWhileIdle` (no `SCHEDULE_EXACT_ALARM`, API 33+ permission check).

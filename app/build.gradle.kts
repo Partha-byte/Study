@@ -11,8 +11,8 @@ android {
         applicationId = "com.qbquiz.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 63
-        versionName = "4.14.6"
+        versionCode = 66
+        versionName = "4.14.9"
         val webClientId = System.getenv("QB_GOOGLE_WEB_CLIENT_ID").orEmpty().replace("\"", "")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
     }
