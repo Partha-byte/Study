@@ -302,6 +302,77 @@ assert.ok(htmlSrc.includes("const ok = await _applyPersonalBackupPayload(data);"
 assert.ok(htmlSrc.includes("['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'profileName', 'customPresets', 'syllabusYear']"), 'scheduleUserStateFlush fallback keys must include notes and profileName');
 logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sync, local date, import check');
 
+// 12. CSS <style> brace balance & no accidental rule nesting (v4.15.4 regression guard)
+{
+  const styleMatch = htmlSrc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+  assert.ok(styleMatch, 'Missing <style> block in index.html');
+  const css = styleMatch[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+  let depth = 0;
+  let atRuleDepth = [];
+  let badNests = [];
+  const lines = css.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '{') {
+        const before = line.slice(0, j).trim();
+        const isAtRule = /^@(media|keyframes|supports|-webkit-keyframes)\b/i.test(before);
+        if (depth > 0 && atRuleDepth.every(Boolean) === false) {
+          badNests.push(`line ${i + 1}: ${before || line.trim()}`);
+        }
+        atRuleDepth.push(isAtRule);
+        depth++;
+      } else if (ch === '}') {
+        depth--;
+        assert.ok(depth >= 0, `CSS extra closing brace at style line ${i + 1}`);
+        atRuleDepth.pop();
+      }
+    }
+  }
+  assert.equal(depth, 0, `CSS <style> unbalanced braces: final depth=${depth}`);
+  assert.equal(badNests.length, 0, `Unexpected CSS nested blocks: ${badNests.slice(0, 3).join('; ')}`);
+  logPass('CSS <style> Brace Balance', 'depth=0, 0 unexpected nested blocks');
+
+  // 13. v4.15.6 Theme CSS regression checks
+  const rawStyle = styleMatch[1];
+  assert.ok(/\.quick-title\s*\{[^}]*color:\s*inherit\s*;/.test(rawStyle), '.quick-title must use color: inherit');
+  assert.ok(!/\.quick-title\s*\{[^}]*color:\s*var\(--text\)/.test(rawStyle), '.quick-title must not use color: var(--text)');
+  assert.ok(
+    /html\[data-style="acid"\]\s*#main-nav\s*\{[^}]*padding:\s*0\s+0\s+env\(safe-area-inset-bottom\)\s+0\s*!important\s*;/.test(rawStyle),
+    'Acid #main-nav must preserve env(safe-area-inset-bottom)'
+  );
+  assert.ok(
+    !/html\[data-style="bauhaus"\]\s*\.quick-tile:nth-child\(3n\+[123]\)/.test(rawStyle),
+    'Bauhaus .subj-card:nth-child(3n+...) must not include .quick-tile:nth-child(3n+...)'
+  );
+  assert.ok(
+    !/html\[data-style="acid"\]\[data-theme="dark"\]\s*\.subj-card,\s*html\[data-style="acid"\]\[data-theme="dark"\]\s*\.quick-tile/.test(rawStyle),
+    'Acid dark .subj-card border-top must not override .quick-tile'
+  );
+  assert.ok(
+    !/html\[data-style="acid"\]\[data-theme="dark"\]\s*\.top-tab\.active,\s*html\[data-style="acid"\]\[data-theme="dark"\]\s*\.nav-btn\.active\s+\.nav-icon-wrap/.test(rawStyle),
+    'Acid dark .top-tab.active must not override .nav-btn.active .nav-icon-wrap'
+  );
+  assert.ok(
+    !/html\[data-style="comic"\]\[data-theme="dark"\]\s*\.nav-btn\.active\s+\.nav-icon-wrap/.test(rawStyle),
+    'Comic dark mode must not override .nav-btn.active .nav-icon-wrap color'
+  );
+  assert.ok(
+    /html\[data-style="bauhaus"\]\s*\.quick-tile:nth-child\(5\)\s*\.quick-sub\s*\{[^}]*color:\s*#333333\s*!important\s*;/.test(rawStyle),
+    'Bauhaus tile 5 .quick-sub must use #333333'
+  );
+  assert.ok(
+    /html\[data-style="bauhaus"\]\[data-theme="dark"\]\s*\.quick-tile:nth-child\(4\)\s*\{[^}]*border-color:\s*#F2EFE9\s*!important\s*;/.test(rawStyle),
+    'Bauhaus dark tile 4 must have #F2EFE9 border-color'
+  );
+  assert.ok(
+    /html\[data-style="comic"\]\s*\.challenge-bar\s*>\s*\*\s*\{[^}]*transform:\s*skewX\(4deg\)\s*;/.test(rawStyle),
+    'Comic .challenge-bar > * must un-skew by 4deg'
+  );
+  logPass('v4.15.6 Theme CSS Regressions', '.quick-title inherit, Acid safe-area, specificity conflicts removed');
+}
+
 const summary = `## QB Master Node.js Test Report\n\n${reportLines.join('\n')}\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'test-report.txt'), summary, 'utf8');
 if (process.env.GITHUB_STEP_SUMMARY) {
