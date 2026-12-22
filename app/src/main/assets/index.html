@@ -17,6 +17,7 @@
       --text-2: #2A2825;
       --muted: #5C574F;
       --primary: #D62828;
+      --on-primary: #FFFFFF;
       --primary-hover: #B81F1F;
       --primary-soft: #FDE8E8;
       --primary-text: #B81F1F;
@@ -819,7 +820,7 @@
     .option-btn.selected .opt-letter,
     .option-btn.correct .opt-letter {
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       border-color: var(--primary);
     }
     .option-btn.wrong .opt-letter {
@@ -854,7 +855,7 @@
       font-weight: 700;
     }
     .pal-btn.current { border: 2px solid var(--primary); color: var(--primary-text); }
-    .pal-btn.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pal-btn.answered { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
     .pal-btn.flagged { box-shadow: inset 0 0 0 2px var(--warn); }
 
     /* Progress & Activity Bars */
@@ -908,7 +909,7 @@
     }
     .day-col.today .day-lbl {
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
     }
 
     .prog-row {
@@ -1118,7 +1119,7 @@
     }
     .ps-avatar {
       width: 48px; height: 48px; border-radius: 999px;
-      background: var(--primary); color: #fff;
+      background: var(--primary); color: var(--on-primary);
       font-size: 1.25rem; font-weight: 800;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
@@ -1176,7 +1177,7 @@
       background: var(--primary); border-color: var(--primary);
     }
     .m3-switch input:checked + .m3-switch-track::after {
-      transform: translate(20px, -50%); width: 20px; height: 20px; background: #fff;
+      transform: translate(20px, -50%); width: 20px; height: 20px; background: var(--on-primary);
     }
     .ps-divider { height: 1px; background: var(--border); margin: 12px 0; }
 
@@ -1218,7 +1219,7 @@
     }
     .btn-primary {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
       border-color: var(--border) !important;
     }
     .btn-primary:hover:not(:disabled) {
@@ -1245,7 +1246,7 @@
     }
     .badge-primary {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
     }
     .badge-warn {
       background: var(--accent) !important;
@@ -1283,7 +1284,7 @@
     }
     .nav-btn.active {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
       border: 2px solid var(--border) !important;
       box-shadow: 2px 2px 0 var(--border) !important;
     }
@@ -1306,13 +1307,13 @@
     }
     .sub-chip.active, .filter-chip.active, .track-chip.active {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
     }
 
     /* === v4.14.7 Icon, Hero, Search & Keyboard Fixes === */
     .hero-card {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
       border: 2.5px solid var(--border) !important;
       border-radius: 0px !important;
       box-shadow: 4px 4px 0 var(--border) !important;
@@ -1438,7 +1439,7 @@
     }
     .nav-btn.active .nav-icon-wrap {
       background: var(--primary) !important;
-      color: #FFFFFF !important;
+      color: var(--on-primary) !important;
       border: 1.5px solid var(--border) !important;
       box-shadow: 2px 2px 0 var(--border) !important;
     }
@@ -1473,7 +1474,7 @@
       padding-bottom: 20px !important;
     }
 
-    /* === v4.15.0 Structural Multi-Theme Engine (5 Truly Distinct UI Looks) === */
+    /* === v4.15.3 Art-Style Layout Multi-Theme Engine (5 Distinct Layouts, Bug-Fixed & Upgraded) === */
     .top-tabs {
       border: 2px solid var(--border) !important;
       border-radius: 0px !important;
@@ -1481,178 +1482,253 @@
       box-shadow: var(--shadow-sm) !important;
       padding: 3px !important;
     }
-    .top-tab {
-      border-radius: 0px !important;
-      font-weight: 800 !important;
-    }
-    .top-tab.active {
-      background: var(--primary) !important;
-      color: #FFFFFF !important;
-    }
+    .top-tab { border-radius: 0px !important; font-weight: 800 !important; }
+    .top-tab.active { background: var(--primary) !important; color: var(--on-primary) !important; }
     #exam-config-card > div:first-child {
       border-radius: 0px !important;
       border: 1.5px solid var(--border) !important;
       background: var(--surface-2) !important;
     }
 
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .theme-opt {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      padding: 9px 10px;
-      background: var(--surface);
-      color: var(--text);
-      border: 2px solid var(--border);
-      border-radius: 0px;
-      box-shadow: 2px 2px 0 var(--border);
-      cursor: pointer;
-      text-align: left;
-      font-weight: 800;
-      font-size: 0.78rem;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      padding: 9px 10px; background: var(--surface); color: var(--text);
+      border: 2px solid var(--border); border-radius: 0px;
+      box-shadow: 2px 2px 0 var(--border); cursor: pointer;
+      text-align: left; font-weight: 800; font-size: 0.78rem;
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
     .theme-opt:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border); }
-    .theme-opt.active { background: var(--primary); color: #FFFFFF; box-shadow: 3px 3px 0 var(--border); }
+    .theme-opt.active { background: var(--primary); color: var(--on-primary); box-shadow: 3px 3px 0 var(--border); }
     .theme-opt .tw-swatches { display: inline-flex; gap: 3px; width: 100%; }
     .theme-opt .tw-dot { width: 18px; height: 10px; border: 1.5px solid #111111; display: inline-block; }
 
-    /* ---- 2. COMIC STYLE (Inked Manga Panels, Screentones, Tilted Badges, B&W Ink) ---- */
+    /* ================================================================
+       1. NEO-BRUTALIST (komi) — Risograph Zine Print Blocks & Crop Marks
+       ================================================================ */
+    html[data-style="komi"] .v-card::before,
+    html[data-style="komi"] .v-card::after,
+    html:not([data-style]) .v-card::before,
+    html:not([data-style]) .v-card::after {
+      display: none !important;
+    }
+    html[data-style="komi"] .v-card,
+    html:not([data-style]) .v-card {
+      background-image:
+        linear-gradient(var(--border), var(--border)),
+        linear-gradient(var(--border), var(--border)) !important;
+      background-size: 10px 2px, 2px 10px !important;
+      background-position: 6px 10px, 10px 6px !important;
+      background-repeat: no-repeat !important;
+    }
+    html[data-style="komi"] .v-card:nth-child(4n+1),
+    html:not([data-style]) .v-card:nth-child(4n+1) {
+      background-color: #F4EFE6 !important; color: #111111 !important;
+    }
+    html[data-style="komi"] .v-card:nth-child(4n+2),
+    html:not([data-style]) .v-card:nth-child(4n+2) {
+      background-color: #D62828 !important; color: #FFFFFF !important;
+    }
+    html[data-style="komi"] .v-card:nth-child(4n+3),
+    html:not([data-style]) .v-card:nth-child(4n+3) {
+      background-color: #F4A922 !important; color: #111111 !important;
+    }
+    html[data-style="komi"] .v-card:nth-child(4n+4),
+    html:not([data-style]) .v-card:nth-child(4n+4) {
+      background-color: #1D3557 !important; color: #FFFFFF !important;
+    }
+    html[data-style="komi"] .v-name,
+    html:not([data-style]) .v-name {
+      width: 100%;
+      border-top: 2px solid currentColor;
+      padding-top: 8px;
+      margin-top: 8px !important;
+    }
+
+    /* ================================================================
+       2. COMIC STYLE — Manga Panels, Speech-Bubble Tail, Speed-Lines
+       ================================================================ */
     html[data-style="comic"] {
-      --bg: #D5D5D5;
-      --surface: #FFFFFF;
-      --surface-2: #EFEFEF;
-      --surface-3: #E0E0E0;
-      --border: #000000;
-      --text: #000000;
-      --text-2: #111111;
-      --muted: #4A4A4A;
-      --primary: #000000;
-      --primary-hover: #222222;
-      --primary-soft: #E5E5E5;
-      --primary-text: #000000;
-      --accent: #FFFFFF;
-      --shadow-sm: 3px 3px 0 #000000;
-      --shadow-md: 5px 5px 0 #000000;
+      --bg: #D4D4D4; --surface: #FFFFFF; --surface-2: #F0F0F0; --surface-3: #E0E0E0;
+      --border: #000000; --text: #000000; --text-2: #111111; --muted: #4A4A4A;
+      --primary: #000000; --on-primary: #FFFFFF; --primary-hover: #222222; --primary-soft: #E5E5E5;
+      --primary-text: #000000; --accent: #E11D48;
+      --shadow-sm: 3px 3px 0 #000000; --shadow-md: 5px 5px 0 #000000;
     }
     html[data-style="comic"] body {
-      background-image: radial-gradient(rgba(0,0,0,0.22) 1.25px, transparent 1.25px) !important;
+      background-image: radial-gradient(rgba(0,0,0,0.24) 1.3px, transparent 1.3px) !important;
       background-size: 7px 7px !important;
+    }
+    html[data-style="comic"] .varsity-grid {
+      gap: 20px 14px !important;
+      padding: 12px 8px 6px !important;
+    }
+    html[data-style="comic"] .v-card {
+      overflow: visible !important;
+      border: 3px solid var(--border) !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      box-shadow: 5px 5px 0 var(--border) !important;
+      filter: grayscale(1) contrast(1.22);
+      padding: 20px 12px 14px !important;
+      align-items: center !important;
+    }
+    html[data-style="comic"] .v-card::before,
+    html[data-style="comic"] .v-card::after {
+      display: none !important;
+    }
+    html[data-style="comic"] .v-card:nth-child(odd) { transform: rotate(-1.6deg); }
+    html[data-style="comic"] .v-card:nth-child(even) { transform: rotate(1.4deg) translateY(8px); }
+    html[data-style="comic"] .v-card:active { transform: rotate(0deg) translate(2px, 2px) !important; }
+    /* Comic speech-bubble count pill floating at TOP-RIGHT with triangle tail */
+    html[data-style="comic"] .v-count-pill {
+      position: absolute !important;
+      top: -10px !important;
+      right: -6px !important;
+      align-self: auto !important;
+      background: #000000 !important;
+      color: #FFFFFF !important;
+      border: 2.5px solid #000000 !important;
+      border-radius: 999px !important;
+      box-shadow: 2px 2px 0 #FFFFFF, 4px 4px 0 #000000 !important;
+      transform: rotate(6deg) !important;
+      z-index: 5 !important;
+      font-weight: 900 !important;
+    }
+    html[data-style="comic"] .v-count-pill::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 10px;
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid #000000;
+    }
+    html[data-style="comic"] .v-card .v-name {
+      text-transform: uppercase;
+      font-weight: 900 !important;
+      letter-spacing: 0.03em;
+    }
+    html[data-style="comic"] .seg-pills { gap: 10px !important; }
+    html[data-style="comic"] .seg-pill {
+      transform: skewX(-6deg) !important;
+      border: 2.5px solid var(--border) !important;
+      box-shadow: 3px 3px 0 var(--border) !important;
+    }
+    html[data-style="comic"] .btn-primary {
+      transform: skewX(-6deg) !important;
+      box-shadow: 4px 4px 0 var(--border) !important;
+    }
+    html[data-style="comic"] .seg-pill > *,
+    html[data-style="comic"] .btn-primary > * {
+      display: inline-block;
+      transform: skewX(6deg);
     }
     html[data-style="comic"] .card,
     html[data-style="comic"] .subj-card,
     html[data-style="comic"] .quick-tile,
-    html[data-style="comic"] .v-card,
     html[data-style="comic"] .hero-card {
-      border: 3px solid #000000 !important;
-      box-shadow: 5px 5px 0 #000000 !important;
+      border: 3px solid var(--border) !important;
+      box-shadow: 5px 5px 0 var(--border) !important;
     }
+    /* Manga speed-lines on hero card + single spot-color #E11D48 burst badge */
     html[data-style="comic"] .hero-card {
       background: #FFFFFF !important;
       color: #000000 !important;
-      background-image: repeating-linear-gradient(-45deg, transparent, transparent 12px, rgba(0,0,0,0.04) 12px, rgba(0,0,0,0.04) 14px) !important;
+      background-image: repeating-conic-gradient(
+        from 0deg at 88% 22%,
+        rgba(0,0,0,0.065) 0deg 5deg,
+        transparent 5deg 14deg
+      ) !important;
     }
-    html[data-style="comic"] .badge,
-    html[data-style="comic"] .v-count-pill,
-    html[data-style="comic"] .streak-pill,
-    html[data-style="comic"] .hero-streak {
-      border: 2.5px solid #000000 !important;
-      border-radius: 999px !important;
-      transform: rotate(-2deg);
+    html[data-style="comic"] .hero-streak,
+    html[data-style="comic"] .streak-pill {
+      background: #E11D48 !important; color: #FFFFFF !important;
+      border: 2px solid #000000 !important; border-radius: 999px !important;
       box-shadow: 2px 2px 0 #000000 !important;
-    }
-    html[data-style="comic"] .seg-pill.active,
-    html[data-style="comic"] .btn-primary {
-      transform: skewX(-6deg);
-      box-shadow: 4px 4px 0 #000000 !important;
-    }
-    html[data-style="comic"] .v-card {
-      filter: grayscale(1) contrast(1.25);
+      transform: rotate(-4deg);
     }
     html[data-style="comic"] .quick-icon,
     html[data-style="comic"] .subj-icon {
-      border: 2.5px solid #000000 !important;
+      border: 2.5px solid var(--border) !important;
       border-radius: 999px !important;
       background: #FFFFFF !important;
     }
     html[data-style="comic"][data-theme="dark"] {
-      --bg: #0E0E0E;
-      --surface: #1A1A1A;
-      --surface-2: #242424;
-      --surface-3: #303030;
-      --border: #FFFFFF;
-      --text: #FFFFFF;
-      --text-2: #E5E5E5;
-      --muted: #A3A3A3;
-      --primary: #FFFFFF;
-      --primary-hover: #E5E5E5;
-      --primary-soft: #333333;
-      --primary-text: #FFFFFF;
-      --accent: #000000;
-      --shadow-sm: 3px 3px 0 #FFFFFF;
-      --shadow-md: 5px 5px 0 #FFFFFF;
+      --bg: #0D0D0D; --surface: #1A1A1A; --surface-2: #242424; --surface-3: #303030;
+      --border: #FFFFFF; --text: #FFFFFF; --text-2: #E5E5E5; --muted: #A3A3A3;
+      --primary: #FFFFFF; --on-primary: #000000; --primary-hover: #E5E5E5; --primary-soft: #333333;
+      --primary-text: #FFFFFF; --accent: #E11D48;
+      --shadow-sm: 3px 3px 0 #FFFFFF; --shadow-md: 5px 5px 0 #FFFFFF;
     }
     html[data-style="comic"][data-theme="dark"] body {
-      background-image: radial-gradient(rgba(255,255,255,0.12) 1.25px, transparent 1.25px) !important;
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1.3px, transparent 1.3px) !important;
     }
+    html[data-style="comic"][data-theme="dark"] .v-card,
     html[data-style="comic"][data-theme="dark"] .card,
     html[data-style="comic"][data-theme="dark"] .subj-card,
     html[data-style="comic"][data-theme="dark"] .quick-tile,
-    html[data-style="comic"][data-theme="dark"] .v-card,
     html[data-style="comic"][data-theme="dark"] .hero-card {
-      border-color: #FFFFFF !important;
-      box-shadow: 5px 5px 0 #FFFFFF !important;
+      background: #1A1A1A !important; color: #FFFFFF !important;
+      border-color: #FFFFFF !important; box-shadow: 5px 5px 0 #FFFFFF !important;
     }
     html[data-style="comic"][data-theme="dark"] .hero-card {
-      background: #1A1A1A !important;
-      color: #FFFFFF !important;
+      background-image: repeating-conic-gradient(
+        from 0deg at 88% 22%,
+        rgba(255,255,255,0.08) 0deg 5deg,
+        transparent 5deg 14deg
+      ) !important;
+    }
+    html[data-style="comic"][data-theme="dark"] .v-count-pill {
+      background: #FFFFFF !important; color: #000000 !important; border-color: #FFFFFF !important;
+      box-shadow: 2px 2px 0 #000000, 4px 4px 0 #FFFFFF !important;
+    }
+    html[data-style="comic"][data-theme="dark"] .v-count-pill::after {
+      border-top-color: #FFFFFF;
     }
     html[data-style="comic"][data-theme="dark"] .quick-icon,
     html[data-style="comic"][data-theme="dark"] .subj-icon {
-      border-color: #FFFFFF !important;
-      background: #111111 !important;
-      color: #FFFFFF !important;
+      border-color: #FFFFFF !important; background: #0D0D0D !important; color: #FFFFFF !important;
     }
     html[data-style="comic"][data-theme="dark"] .btn-primary,
     html[data-style="comic"][data-theme="dark"] .top-tab.active,
     html[data-style="comic"][data-theme="dark"] .nav-btn.active .nav-icon-wrap,
     html[data-style="comic"][data-theme="dark"] .seg-pill.active,
     html[data-style="comic"][data-theme="dark"] .profile-avatar-btn,
-    html[data-style="comic"][data-theme="dark"] .theme-opt.active {
-      color: #000000 !important;
-    }
-    html[data-style="comic"][data-theme="dark"] .streak-pill,
-    html[data-style="comic"][data-theme="dark"] .hero-streak {
-      color: #FFFFFF !important;
-      border-color: #FFFFFF !important;
+    html[data-style="comic"][data-theme="dark"] .theme-opt.active { color: #000000 !important; }
+    html[data-style="comic"][data-theme="dark"] .hero-streak,
+    html[data-style="comic"][data-theme="dark"] .streak-pill {
+      background: #E11D48 !important; color: #FFFFFF !important; border-color: #FFFFFF !important;
       box-shadow: 2px 2px 0 #FFFFFF !important;
     }
 
-    /* ---- 3. RETRO OS (1-Bit Classic Window Title-Bars, Dithered Desktop, Monospace) ---- */
+    /* ================================================================
+       3. RETRO OS — Classic Mac OS / Win 3.1 File Explorer & Bevel UI
+       ================================================================ */
     html[data-style="retro"] {
-      --bg: #C0C0C0;
-      --surface: #FFFFFF;
-      --surface-2: #E4E4E4;
-      --surface-3: #D0D0D0;
-      --border: #000000;
-      --text: #000000;
-      --text-2: #111111;
-      --muted: #3A3A3A;
-      --primary: #000000;
-      --primary-hover: #222222;
-      --primary-soft: #DCDCDC;
-      --primary-text: #000000;
-      --accent: #FFFFFF;
-      --shadow-sm: 2px 2px 0 #000000;
-      --shadow-md: 4px 4px 0 #000000;
+      --bg: #C0C0C0; --surface: #FFFFFF; --surface-2: #E4E4E4; --surface-3: #D0D0D0;
+      --border: #000000; --text: #000000; --text-2: #111111; --muted: #3A3A3A;
+      --primary: #000000; --on-primary: #FFFFFF; --primary-hover: #222222; --primary-soft: #DCDCDC;
+      --primary-text: #000000; --accent: #FFFFFF;
+      --shadow-sm: 2px 2px 0 #000000; --shadow-md: 4px 4px 0 #000000;
+    }
+    /* Monospace on UI chrome only — keep Bengali exam prose comfortable in Hind Siliguri */
+    html[data-style="retro"] .brand,
+    html[data-style="retro"] .app-title,
+    html[data-style="retro"] .v-name,
+    html[data-style="retro"] .v-count-pill,
+    html[data-style="retro"] .seg-pill,
+    html[data-style="retro"] .top-tab,
+    html[data-style="retro"] .nav-btn,
+    html[data-style="retro"] .badge,
+    html[data-style="retro"] .btn,
+    html[data-style="retro"] .stat-mini-val,
+    html[data-style="retro"] .stat-mini-lbl {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
     }
     html[data-style="retro"] body {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
       background-image:
         linear-gradient(45deg, rgba(0,0,0,0.12) 25%, transparent 25%),
         linear-gradient(-45deg, rgba(0,0,0,0.12) 25%, transparent 25%),
@@ -1661,48 +1737,80 @@
       background-size: 4px 4px !important;
       background-position: 0 0, 0 2px, 2px -2px, -2px 0 !important;
     }
-    html[data-style="retro"] * {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    /* 1-Column OS File Explorer Rows */
+    html[data-style="retro"] .varsity-grid,
+    html[data-style="retro"] .quick-grid {
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
     }
-    /* Classic OS thick top title-bar frame on every card/window */
+    html[data-style="retro"] .v-card {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      min-height: 54px !important;
+      padding: 8px 12px !important;
+      gap: 12px !important;
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border: 2px solid var(--border) !important;
+      border-top: 2px solid var(--border) !important;
+      border-left: 8px solid var(--border) !important;
+      box-shadow: 3px 3px 0 var(--border) !important;
+      filter: grayscale(1) contrast(1.25);
+    }
+    html[data-style="retro"] .v-card::before,
+    html[data-style="retro"] .v-card::after { display: none !important; }
+    html[data-style="retro"] .v-emblem {
+      width: 34px !important; height: 34px !important; flex-shrink: 0;
+      border-radius: 0px !important; border: 1.5px solid var(--border) !important;
+      padding: 3px !important;
+    }
+    html[data-style="retro"] .v-name {
+      flex: 1 !important; text-align: left !important; margin: 0 !important;
+      font-size: 0.94rem !important; font-weight: 800 !important;
+    }
+    html[data-style="retro"] .v-count-pill {
+      align-self: center !important; margin-left: auto !important;
+      background: var(--text) !important; color: var(--surface) !important;
+      border: 1.5px solid var(--border) !important;
+      padding: 3px 8px !important;
+    }
+    html[data-style="retro"] .v-count-pill::after {
+      content: " >";
+      font-weight: 900;
+    }
+    /* Classic Mac OS pinstripe title-bar band on cards & modals */
     html[data-style="retro"] .card,
     html[data-style="retro"] .hero-card,
     html[data-style="retro"] .subj-card,
-    html[data-style="retro"] .quick-tile,
-    html[data-style="retro"] .v-card,
     html[data-style="retro"] .modal-card,
     html[data-style="retro"] .ps-card {
       border: 2px solid var(--border) !important;
-      border-top: 9px solid var(--border) !important;
-      box-shadow: 4px 4px 0 var(--border) !important;
-    }
-    html[data-style="retro"] .hero-card {
+      border-top: 12px solid var(--border) !important;
+      box-shadow: 4px 4px 0 var(--border), inset 0 2px 0 rgba(255,255,255,0.6) !important;
       background: var(--surface) !important;
+      background-image: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.06) 0, rgba(0,0,0,0.06) 2px,
+        transparent 2px, transparent 5px
+      ) !important;
+      background-size: 100% 10px !important;
+      background-repeat: no-repeat !important;
       color: var(--text) !important;
     }
-    html[data-style="retro"] .v-card {
-      filter: grayscale(1) contrast(1.3);
-      background: #FFFFFF !important;
-    }
+    /* 3D bevel borders on Retro buttons */
     html[data-style="retro"] .btn {
-      box-shadow: 2px 2px 0 var(--border), inset 2px 2px 0 rgba(255,255,255,0.7) !important;
+      border-style: solid !important;
+      border-width: 2px !important;
+      border-color: #FFFFFF #000000 #000000 #FFFFFF !important;
+      box-shadow: 2px 2px 0 var(--border) !important;
     }
     html[data-style="retro"][data-theme="dark"] {
-      --bg: #000000;
-      --surface: #0C0C0C;
-      --surface-2: #1A1A1A;
-      --surface-3: #282828;
-      --border: #F5F5F5;
-      --text: #F5F5F5;
-      --text-2: #E0E0E0;
-      --muted: #A6A6A6;
-      --primary: #F5F5F5;
-      --primary-hover: #DCDCDC;
-      --primary-soft: #262626;
-      --primary-text: #F5F5F5;
-      --accent: #0C0C0C;
-      --shadow-sm: 2px 2px 0 #F5F5F5;
-      --shadow-md: 4px 4px 0 #F5F5F5;
+      --bg: #000000; --surface: #0C0C0C; --surface-2: #1A1A1A; --surface-3: #282828;
+      --border: #F5F5F5; --text: #F5F5F5; --text-2: #E0E0E0; --muted: #A6A6A6;
+      --primary: #F5F5F5; --on-primary: #000000; --primary-hover: #DCDCDC; --primary-soft: #262626;
+      --primary-text: #F5F5F5; --accent: #0C0C0C;
+      --shadow-sm: 2px 2px 0 #F5F5F5; --shadow-md: 4px 4px 0 #F5F5F5;
     }
     html[data-style="retro"][data-theme="dark"] body {
       background-image:
@@ -1710,110 +1818,151 @@
         linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%) !important;
       background-size: 4px 4px !important;
     }
+    html[data-style="retro"][data-theme="dark"] .btn {
+      border-color: #777777 #F5F5F5 #F5F5F5 #777777 !important;
+    }
     html[data-style="retro"][data-theme="dark"] .btn-primary,
     html[data-style="retro"][data-theme="dark"] .top-tab.active,
     html[data-style="retro"][data-theme="dark"] .nav-btn.active .nav-icon-wrap,
     html[data-style="retro"][data-theme="dark"] .seg-pill.active,
     html[data-style="retro"][data-theme="dark"] .profile-avatar-btn,
-    html[data-style="retro"][data-theme="dark"] .theme-opt.active {
-      color: #000000 !important;
-    }
-    html[data-style="retro"][data-theme="dark"] .streak-pill,
-    html[data-style="retro"][data-theme="dark"] .hero-streak {
-      color: #F5F5F5 !important;
-      border-color: #F5F5F5 !important;
+    html[data-style="retro"][data-theme="dark"] .theme-opt.active { color: #000000 !important; }
+    html[data-style="retro"][data-theme="dark"] .hero-streak,
+    html[data-style="retro"][data-theme="dark"] .streak-pill {
+      color: #F5F5F5 !important; border-color: #F5F5F5 !important; background: #0C0C0C !important;
     }
 
-    /* ---- 4. BAUHAUS GEOMETRY (Circles + Squares, Red/Yellow/Cobalt Structural Stripes) ---- */
+    /* ================================================================
+       4. BAUHAUS GEOMETRY — Constructivist Poster Wall & Unique Motifs
+       ================================================================ */
     html[data-style="bauhaus"] {
-      --bg: #F2EFE9;
-      --surface: #FAF8F4;
-      --surface-2: #EAE4D7;
-      --surface-3: #DFD7C5;
-      --border: #0D0D0D;
-      --text: #0D0D0D;
-      --text-2: #222222;
-      --muted: #57534E;
-      --primary: #D91E18;
-      --primary-hover: #B81813;
-      --primary-soft: #FEE2E2;
-      --primary-text: #B81813;
-      --accent: #F4C430;
-      --shadow-sm: 3px 3px 0 #1D4ED8;
-      --shadow-md: 5px 5px 0 #1D4ED8;
+      --bg: #F2EFE9; --surface: #FAF8F4; --surface-2: #EAE4D7; --surface-3: #DFD7C5;
+      --border: #0D0D0D; --text: #0D0D0D; --text-2: #222222; --muted: #57534E;
+      --primary: #D91E18; --on-primary: #FFFFFF; --primary-hover: #B81813; --primary-soft: #FEE2E2;
+      --primary-text: #B81813; --accent: #F4C430;
+      --shadow-sm: 3px 3px 0 #1D4ED8; --shadow-md: 5px 5px 0 #1D4ED8;
     }
     html[data-style="bauhaus"] body {
       background-image:
-        linear-gradient(to right, rgba(13,13,13,0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(13,13,13,0.07) 1px, transparent 1px) !important;
-      background-size: 36px 36px !important;
+        linear-gradient(to right, rgba(13,13,13,0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(13,13,13,0.08) 1px, transparent 1px),
+        radial-gradient(circle at 88% 12%, rgba(217,30,24,0.08) 0 80px, transparent 81px) !important;
+      background-size: 36px 36px, 36px 36px, 100% 100% !important;
     }
-    /* Geometric contrast: razor-square cards paired with perfect circles */
+    html[data-style="bauhaus"] .v-card {
+      align-items: flex-start !important;
+      justify-content: flex-end !important;
+      text-align: left !important;
+      padding: 14px !important;
+      min-height: 158px !important;
+      border: 2.5px solid var(--border) !important;
+      overflow: hidden !important;
+    }
+    /* Full-height constructivist structural poster line */
+    html[data-style="bauhaus"] .v-card::after {
+      content: "";
+      position: absolute;
+      top: 0 !important; bottom: 0 !important; left: 20px !important;
+      width: 2px;
+      height: auto !important;
+      background: rgba(13,13,13,0.28);
+      border-radius: 0 !important;
+      z-index: 0;
+    }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+1) { background: #D91E18 !important; color: #FFFFFF !important; box-shadow: 5px 5px 0 #F4C430 !important; }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+1)::before {
+      content: ""; position: absolute; width: 96px; height: 96px; border-radius: 50%;
+      top: -24px; right: -22px; background: rgba(13,13,13,0.22); border: 2px solid #0D0D0D; z-index: 0;
+    }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+2) { background: #F4C430 !important; color: #0D0D0D !important; box-shadow: 5px 5px 0 #1D4ED8 !important; }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+2)::before {
+      content: ""; position: absolute; width: 108px; height: 108px; border-radius: 50%;
+      top: auto; right: auto; bottom: -46px; left: -34px;
+      background: rgba(29,78,216,0.22); border: 2.5px solid #0D0D0D; z-index: 0;
+    }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+3) { background: #1D4ED8 !important; color: #FFFFFF !important; box-shadow: 5px 5px 0 #D91E18 !important; }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+3)::before {
+      content: ""; position: absolute; width: 88px; height: 88px; border-radius: 50%;
+      top: 18px; right: -24px; background: transparent;
+      border: 4px solid rgba(250,248,244,0.38);
+      box-shadow: inset 0 0 0 10px rgba(244,196,48,0.25); z-index: 0;
+    }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+4) { background: #0D0D0D !important; color: #FAF8F4 !important; box-shadow: 5px 5px 0 #F4C430 !important; }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+4)::before {
+      content: ""; position: absolute; width: 76px; height: 76px; border-radius: 50%;
+      top: -18px; right: -16px; background: rgba(250,248,244,0.16);
+      border: 2px solid rgba(250,248,244,0.45); z-index: 0;
+    }
+    html[data-style="bauhaus"] .v-card:nth-child(4n+4)::after {
+      width: 8px !important; left: 16px !important;
+      background: #D91E18 !important;
+    }
+    html[data-style="bauhaus"] .v-emblem {
+      position: absolute !important;
+      top: 12px !important; right: 12px !important;
+      width: 44px !important; height: 44px !important;
+      border-radius: 50% !important;
+      border: 2.5px solid #0D0D0D !important;
+      background: #FFFFFF !important;
+      z-index: 2 !important;
+    }
+    html[data-style="bauhaus"] .v-count-pill {
+      position: absolute !important;
+      top: 12px !important; left: 12px !important;
+      border-radius: 999px !important;
+      border: 2px solid #0D0D0D !important;
+      background: #FAF8F4 !important; color: #0D0D0D !important;
+      z-index: 2 !important;
+    }
+    html[data-style="bauhaus"] .v-name {
+      font-size: 1.15rem !important; font-weight: 900 !important;
+      margin: 0 !important; z-index: 2 !important; letter-spacing: 0.02em;
+    }
     html[data-style="bauhaus"] .quick-icon,
     html[data-style="bauhaus"] .subj-icon,
     html[data-style="bauhaus"] .profile-avatar-btn,
-    html[data-style="bauhaus"] .nav-btn.active .nav-icon-wrap {
-      border-radius: 999px !important;
-    }
+    html[data-style="bauhaus"] .nav-btn.active .nav-icon-wrap { border-radius: 999px !important; }
     html[data-style="bauhaus"] .subj-card:nth-child(3n+1),
-    html[data-style="bauhaus"] .quick-tile:nth-child(3n+1) {
-      border-left: 7px solid #D91E18 !important;
-    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(3n+1) { border-left: 8px solid #D91E18 !important; }
     html[data-style="bauhaus"] .subj-card:nth-child(3n+2),
-    html[data-style="bauhaus"] .quick-tile:nth-child(3n+2) {
-      border-left: 7px solid #F4C430 !important;
-    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(3n+2) { border-left: 8px solid #F4C430 !important; }
     html[data-style="bauhaus"] .subj-card:nth-child(3n+3),
-    html[data-style="bauhaus"] .quick-tile:nth-child(3n+3) {
-      border-left: 7px solid #1D4ED8 !important;
-    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(3n+3) { border-left: 8px solid #1D4ED8 !important; }
     html[data-style="bauhaus"] .hero-card {
-      background: #D91E18 !important;
-      color: #FAF8F4 !important;
-      border-left: 14px solid #F4C430 !important;
+      background: #D91E18 !important; color: #FAF8F4 !important;
+      border-left: 16px solid #F4C430 !important;
       box-shadow: 6px 6px 0 #1D4ED8 !important;
     }
     html[data-style="bauhaus"] .btn-primary {
+      border-radius: 999px !important;
       box-shadow: 3px 3px 0 #F4C430 !important;
     }
-    html[data-style="bauhaus"] .v-card:nth-child(3n+1) { background: #D91E18 !important; color: #FFFFFF !important; border-color: #0D0D0D !important; box-shadow: 4px 4px 0 #F4C430 !important; }
-    html[data-style="bauhaus"] .v-card:nth-child(3n+2) { background: #F4C430 !important; color: #0D0D0D !important; border-color: #0D0D0D !important; box-shadow: 4px 4px 0 #1D4ED8 !important; }
-    html[data-style="bauhaus"] .v-card:nth-child(3n+3) { background: #1D4ED8 !important; color: #FFFFFF !important; border-color: #0D0D0D !important; box-shadow: 4px 4px 0 #D91E18 !important; }
     html[data-style="bauhaus"][data-theme="dark"] {
-      --bg: #121210;
-      --surface: #1B1B18;
-      --surface-2: #262621;
-      --surface-3: #30302A;
-      --border: #F2EFE9;
-      --text: #F2EFE9;
-      --text-2: #DDD7CB;
-      --muted: #A8A29E;
-      --primary: #E11D1D;
-      --primary-hover: #C01616;
-      --primary-soft: rgba(225,29,29,0.22);
-      --primary-text: #FF8A8A;
-      --accent: #F4C430;
-      --shadow-sm: 3px 3px 0 #2563EB;
-      --shadow-md: 5px 5px 0 #2563EB;
+      --bg: #121210; --surface: #1B1B18; --surface-2: #262621; --surface-3: #30302A;
+      --border: #F2EFE9; --text: #F2EFE9; --text-2: #DDD7CB; --muted: #A8A29E;
+      --primary: #E11D1D; --on-primary: #FFFFFF; --primary-hover: #C01616; --primary-soft: rgba(225,29,29,0.22);
+      --primary-text: #FF8A8A; --accent: #F4C430;
+      --shadow-sm: 3px 3px 0 #2563EB; --shadow-md: 5px 5px 0 #2563EB;
+    }
+    html[data-style="bauhaus"][data-theme="dark"] body {
+      background-image:
+        linear-gradient(to right, rgba(242,239,233,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242,239,233,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 88% 12%, rgba(225,29,29,0.12) 0 80px, transparent 81px) !important;
+    }
+    html[data-style="bauhaus"][data-theme="dark"] .v-card:nth-child(4n+4) {
+      border-color: #F2EFE9 !important;
     }
 
-    /* ---- 5. ACID BRUTALIST (Swiss Hairline Grid, Stark Black Poster Blocks, Signal Orange) ---- */
+    /* ================================================================
+       5. ACID BRUTALIST — Swiss Archive, Cut Corners, 01./02. Indexing
+       ================================================================ */
     html[data-style="acid"] {
-      --bg: #F3F2EE;
-      --surface: #FFFFFF;
-      --surface-2: #EAE8E2;
-      --surface-3: #DDDAD2;
-      --border: #0A0A0A;
-      --text: #0A0A0A;
-      --text-2: #1F1F1D;
-      --muted: #575652;
-      --primary: #E04F26;
-      --primary-hover: #C4401B;
-      --primary-soft: #FCE8E2;
-      --primary-text: #C4401B;
-      --accent: #0A0A0A;
-      --shadow-sm: none;
-      --shadow-md: none;
+      --bg: #F3F2EE; --surface: #FFFFFF; --surface-2: #EAE8E2; --surface-3: #DDDAD2;
+      --border: #0A0A0A; --text: #0A0A0A; --text-2: #1F1F1D; --muted: #575652;
+      --primary: #E04F26; --on-primary: #FFFFFF; --primary-hover: #C4401B; --primary-soft: #FCE8E2;
+      --primary-text: #C4401B; --accent: #0A0A0A;
+      --shadow-sm: none; --shadow-md: none;
     }
     html[data-style="acid"] body {
       background-image:
@@ -1821,11 +1970,9 @@
         linear-gradient(to bottom, rgba(10,10,10,0.06) 1px, transparent 1px) !important;
       background-size: 18px 18px !important;
     }
-    /* Hairline Swiss borders + stark inverted black blocks (zero drop shadows!) */
     html[data-style="acid"] .card,
     html[data-style="acid"] .subj-card,
     html[data-style="acid"] .quick-tile,
-    html[data-style="acid"] .v-card,
     html[data-style="acid"] .btn,
     html[data-style="acid"] .search-box,
     html[data-style="acid"] .top-tabs,
@@ -1833,81 +1980,527 @@
       border: 1px solid var(--border) !important;
       box-shadow: none !important;
     }
-    html[data-style="acid"] .subj-card,
-    html[data-style="acid"] .quick-tile {
-      border-top: 3px solid #0A0A0A !important;
+    html[data-style="acid"] .varsity-grid {
+      counter-reset: archive-idx;
+      gap: 10px !important;
     }
+    html[data-style="acid"] .v-card {
+      counter-increment: archive-idx;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      text-align: left !important;
+      padding: 12px !important;
+      min-height: 152px !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+      background-image: linear-gradient(225deg, var(--border) 12px, transparent 12px) !important;
+    }
+    /* Full reset of base pseudo-circle so 01./02. renders cleanly at top-left */
+    html[data-style="acid"] .v-card::before {
+      content: "0" counter(archive-idx) ".";
+      position: static !important;
+      top: auto !important;
+      right: auto !important;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      z-index: 2;
+    }
+    html[data-style="acid"] .v-card:nth-child(n+10)::before {
+      content: counter(archive-idx) ".";
+    }
+    html[data-style="acid"] .v-card:nth-child(3n+1) { background-color: #0A0A0A !important; color: #F3F2EE !important; }
+    html[data-style="acid"] .v-card:nth-child(3n+2) { background-color: #E04F26 !important; color: #FFFFFF !important; }
+    html[data-style="acid"] .v-card:nth-child(3n+3) { background-color: #FFFFFF !important; color: #0A0A0A !important; }
+    html[data-style="acid"] .v-card::after { display: none !important; }
+    html[data-style="acid"] .v-emblem {
+      position: absolute !important;
+      top: 12px !important; right: 16px !important;
+      width: 38px !important; height: 38px !important;
+      border-radius: 0px !important;
+      border: 1px solid currentColor !important;
+      background: #FFFFFF !important;
+    }
+    /* Apply archive grayscale ONLY to logo images, preserving pure #E04F26 card orange */
+    html[data-style="acid"] .v-emblem img {
+      filter: grayscale(0.85) contrast(1.15);
+    }
+    html[data-style="acid"] .v-name {
+      font-size: 1.15rem !important; font-weight: 900 !important;
+      margin: auto 0 6px !important; letter-spacing: -0.01em;
+    }
+    html[data-style="acid"] .v-count-pill {
+      align-self: stretch !important;
+      justify-content: flex-end !important;
+      background: transparent !important;
+      color: inherit !important;
+      border: none !important;
+      border-top: 1px solid currentColor !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+      padding: 6px 2px 0 !important;
+      margin-top: 2px;
+    }
+    html[data-style="acid"] .seg-pills {
+      justify-content: flex-start !important;
+      gap: 4px !important;
+    }
+    html[data-style="acid"] .seg-pill {
+      flex: 0 1 auto !important;
+      padding: 6px 10px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+      font-size: 0.74rem !important;
+    }
+    html[data-style="acid"] .subj-card,
+    html[data-style="acid"] .quick-tile { border-top: 3px solid var(--border) !important; }
     html[data-style="acid"] .subj-icon,
     html[data-style="acid"] .quick-icon {
-      border: 1px solid #0A0A0A !important;
-      background: #0A0A0A !important;
-      color: #F3F2EE !important;
+      border: 1px solid var(--border) !important;
+      background: #0A0A0A !important; color: #F3F2EE !important;
     }
     html[data-style="acid"] .hero-card {
-      background: #0A0A0A !important;
-      color: #F3F2EE !important;
-      border: 1px solid #0A0A0A !important;
-      border-left: 8px solid #E04F26 !important;
+      background: #0A0A0A !important; color: #F3F2EE !important;
+      border: 1px solid var(--border) !important;
+      border-left: 10px solid #E04F26 !important;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
       box-shadow: none !important;
     }
     html[data-style="acid"] .streak-pill,
     html[data-style="acid"] .hero-streak {
-      background: #E04F26 !important;
-      color: #FFFFFF !important;
-      border: 1px solid #E04F26 !important;
+      background: #E04F26 !important; color: #FFFFFF !important; border: 1px solid #E04F26 !important;
     }
     html[data-style="acid"] .seg-pill.active,
     html[data-style="acid"] .top-tab.active,
     html[data-style="acid"] .nav-btn.active .nav-icon-wrap {
-      background: #0A0A0A !important;
-      color: #F3F2EE !important;
-      box-shadow: none !important;
-    }
-    html[data-style="acid"] .v-card {
-      background: #FFFFFF !important;
-      color: #0A0A0A !important;
-      border: 1px solid #0A0A0A !important;
-      border-top: 4px solid #E04F26 !important;
-      filter: grayscale(0.9) contrast(1.1);
+      background: #0A0A0A !important; color: #F3F2EE !important; box-shadow: none !important;
     }
     html[data-style="acid"][data-theme="dark"] {
-      --bg: #0A0A0A;
-      --surface: #141412;
-      --surface-2: #1E1E1B;
-      --surface-3: #282824;
-      --border: #F3F2EE;
-      --text: #F3F2EE;
-      --text-2: #D8D6CE;
-      --muted: #9E9B92;
-      --primary: #F25C30;
-      --primary-hover: #DC4A20;
-      --primary-soft: rgba(242,92,48,0.22);
-      --primary-text: #FF8E6B;
-      --accent: #F3F2EE;
-      --shadow-sm: none;
-      --shadow-md: none;
+      --bg: #0A0A0A; --surface: #141412; --surface-2: #1E1E1B; --surface-3: #282824;
+      --border: #F3F2EE; --text: #F3F2EE; --text-2: #D8D6CE; --muted: #9E9B92;
+      --primary: #F25C30; --on-primary: #FFFFFF; --primary-hover: #DC4A20; --primary-soft: rgba(242,92,48,0.22);
+      --primary-text: #FF8E6B; --accent: #F3F2EE;
+      --shadow-sm: none; --shadow-md: none;
+    }
+    html[data-style="acid"][data-theme="dark"] body {
+      background-image:
+        linear-gradient(to right, rgba(243,242,238,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(243,242,238,0.06) 1px, transparent 1px) !important;
+    }
+    html[data-style="acid"][data-theme="dark"] .v-card:nth-child(3n+1),
+    html[data-style="acid"][data-theme="dark"] .hero-card {
+      background-color: #141412 !important; color: #F3F2EE !important; border-color: #F3F2EE !important;
+    }
+    html[data-style="acid"][data-theme="dark"] .v-card:nth-child(3n+3) {
+      background-color: #1B1B18 !important; color: #F3F2EE !important; border-color: #F3F2EE !important;
     }
     html[data-style="acid"][data-theme="dark"] .subj-card,
-    html[data-style="acid"][data-theme="dark"] .quick-tile {
-      border-top: 3px solid #F25C30 !important;
-    }
+    html[data-style="acid"][data-theme="dark"] .quick-tile { border-top: 3px solid #F25C30 !important; }
     html[data-style="acid"][data-theme="dark"] .subj-icon,
     html[data-style="acid"][data-theme="dark"] .quick-icon {
-      border-color: #F3F2EE !important;
-      background: #F25C30 !important;
-      color: #FFFFFF !important;
-    }
-    html[data-style="acid"][data-theme="dark"] .v-card {
-      background: #141412 !important;
-      color: #F3F2EE !important;
-      border-color: #F3F2EE !important;
-      border-top: 4px solid #F25C30 !important;
+      border-color: #F3F2EE !important; background: #F25C30 !important; color: #FFFFFF !important;
     }
     html[data-style="acid"][data-theme="dark"] .seg-pill.active,
     html[data-style="acid"][data-theme="dark"] .top-tab.active,
     html[data-style="acid"][data-theme="dark"] .nav-btn.active .nav-icon-wrap {
-      background: #F25C30 !important;
+      background: #F25C30 !important; color: #FFFFFF !important;
+    }
+
+    /* === v4.15.5 Full Home Screen, Header, Nav & Button Art-Style Overhaul === */
+
+    /* 1. NEO-BRUTALIST (komi) — Flat Risograph Print Tiles & Crop Marks on HOME */
+    html[data-style="komi"] .quick-grid,
+    html:not([data-style]) .quick-grid {
+      gap: 12px !important;
+    }
+    html[data-style="komi"] .quick-tile,
+    html:not([data-style]) .quick-tile {
+      position: relative;
+      background-image:
+        linear-gradient(var(--border), var(--border)),
+        linear-gradient(var(--border), var(--border)) !important;
+      background-size: 8px 2px, 2px 8px !important;
+      background-position: 6px 9px, 9px 6px !important;
+      background-repeat: no-repeat !important;
+    }
+    html[data-style="komi"] .quick-tile:nth-child(1),
+    html:not([data-style]) .quick-tile:nth-child(1) { background-color: #FFF4D6 !important; color: #111111 !important; }
+    html[data-style="komi"] .quick-tile:nth-child(2),
+    html:not([data-style]) .quick-tile:nth-child(2) { background-color: #FDE8E8 !important; color: #111111 !important; }
+    html[data-style="komi"] .quick-tile:nth-child(3),
+    html:not([data-style]) .quick-tile:nth-child(3) { background-color: #E0F2FE !important; color: #111111 !important; }
+    html[data-style="komi"] .quick-tile:nth-child(4),
+    html:not([data-style]) .quick-tile:nth-child(4) { background-color: #DCFCE7 !important; color: #111111 !important; }
+    html[data-style="komi"] .quick-tile:nth-child(5),
+    html:not([data-style]) .quick-tile:nth-child(5) {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      background-color: #1D3557 !important;
       color: #FFFFFF !important;
+    }
+    html[data-style="komi"] .quick-tile:nth-child(5) .quick-sub,
+    html:not([data-style]) .quick-tile:nth-child(5) .quick-sub { color: rgba(255,255,255,0.82) !important; }
+    html[data-style="komi"][data-theme="dark"] .quick-tile:nth-child(1),
+    html:not([data-style])[data-theme="dark"] .quick-tile:nth-child(1) { background-color: #2A2417 !important; color: #F7F2E7 !important; }
+    html[data-style="komi"][data-theme="dark"] .quick-tile:nth-child(2),
+    html:not([data-style])[data-theme="dark"] .quick-tile:nth-child(2) { background-color: #2C1919 !important; color: #F7F2E7 !important; }
+    html[data-style="komi"][data-theme="dark"] .quick-tile:nth-child(3),
+    html:not([data-style])[data-theme="dark"] .quick-tile:nth-child(3) { background-color: #152330 !important; color: #F7F2E7 !important; }
+    html[data-style="komi"][data-theme="dark"] .quick-tile:nth-child(4),
+    html:not([data-style])[data-theme="dark"] .quick-tile:nth-child(4) { background-color: #15261B !important; color: #F7F2E7 !important; }
+
+    /* 2. COMIC STYLE — Tilted Manga Spread on HOME + Speed-Line Hero + Action Banner */
+    html[data-style="comic"] .hero-card {
+      transform: rotate(-1.2deg);
+      margin-bottom: 18px !important;
+      border: 3.5px solid var(--border) !important;
+      box-shadow: 7px 7px 0 var(--border) !important;
+    }
+    html[data-style="comic"] .challenge-bar {
+      transform: skewX(-4deg);
+      border: 3px solid var(--border) !important;
+      box-shadow: 5px 5px 0 var(--border) !important;
+      margin-bottom: 18px !important;
+    }
+    html[data-style="comic"] .challenge-bar .btn {
+      background: #E11D48 !important;
+      color: #FFFFFF !important;
+      border: 2.5px solid var(--border) !important;
+      box-shadow: 3px 3px 0 var(--border) !important;
+    }
+    html[data-style="comic"] .quick-grid {
+      gap: 16px 12px !important;
+      padding: 6px 4px 10px !important;
+    }
+    html[data-style="comic"] .quick-tile {
+      position: relative;
+      overflow: visible !important;
+      border: 3px solid var(--border) !important;
+      box-shadow: 5px 5px 0 var(--border) !important;
+      padding-top: 22px !important;
+    }
+    html[data-style="comic"] .quick-tile:nth-child(odd) { transform: rotate(-1.6deg); }
+    html[data-style="comic"] .quick-tile:nth-child(even) { transform: rotate(1.4deg) translateY(6px); }
+    html[data-style="comic"] .quick-tile:nth-child(5) {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      transform: rotate(-0.8deg) !important;
+      background: var(--text) !important;
+      color: var(--surface) !important;
+      padding-top: 14px !important;
+    }
+    html[data-style="comic"] .quick-tile:nth-child(5) .quick-sub { color: inherit !important; opacity: 0.85; }
+    html[data-style="comic"] .quick-tile .quick-icon {
+      position: absolute !important;
+      top: -12px !important;
+      left: 10px !important;
+      background: #E11D48 !important;
+      color: #FFFFFF !important;
+      border: 2.5px solid var(--border) !important;
+      box-shadow: 2px 2px 0 var(--border) !important;
+    }
+    html[data-style="comic"] .quick-tile:nth-child(5) .quick-icon {
+      position: static !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    html[data-style="comic"] .nav-btn.active .nav-icon-wrap {
+      transform: rotate(-6deg) scale(1.06);
+      border: 2.5px solid var(--border) !important;
+      background: #E11D48 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 3. RETRO OS — Authentic Win 3.1 / Classic Mac OS Desktop Windows & Taskbar */
+    html[data-style="retro"] #app-header {
+      background: #DFDFDF !important;
+      border-bottom: 2px solid #000000 !important;
+      box-shadow: inset 0 -2px 0 #808080 !important;
+    }
+    html[data-style="retro"][data-theme="dark"] #app-header {
+      background: #141414 !important;
+      border-bottom: 2px solid #F5F5F5 !important;
+      box-shadow: none !important;
+    }
+    html[data-style="retro"] .hero-card {
+      border-top: 20px solid var(--border) !important;
+      border-radius: 0 !important;
+      box-shadow: 4px 4px 0 var(--border) !important;
+    }
+    html[data-style="retro"] .hero-stat {
+      border: 2px solid var(--border) !important;
+      border-color: #808080 #FFFFFF #FFFFFF #808080 !important;
+      background: var(--surface-2) !important;
+      border-radius: 0 !important;
+    }
+    html[data-style="retro"] .quick-tile {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      border-left: 8px solid var(--border) !important;
+      min-height: 60px !important;
+      padding: 10px 12px !important;
+    }
+    html[data-style="retro"] .quick-tile::after {
+      content: "[OPEN >]";
+      margin-left: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    html[data-style="retro"] #main-nav {
+      background: #C0C0C0 !important;
+      border-top: 2px solid #FFFFFF !important;
+      box-shadow: inset 0 1px 0 #000000 !important;
+    }
+    html[data-style="retro"][data-theme="dark"] #main-nav {
+      background: #111111 !important;
+      border-top: 2px solid #F5F5F5 !important;
+    }
+    html[data-style="retro"] .nav-btn.active .nav-icon-wrap {
+      border: 2px solid !important;
+      border-color: #000000 #FFFFFF #FFFFFF #000000 !important;
+      box-shadow: none !important;
+    }
+
+    /* 4. BAUHAUS GEOMETRY — Full Primary Color-Block Constructivist Poster HOME */
+    html[data-style="bauhaus"] #app-header {
+      border-bottom: 4px solid #0D0D0D !important;
+      background: #FAF8F4 !important;
+    }
+    html[data-style="bauhaus"][data-theme="dark"] #app-header {
+      border-bottom: 4px solid #F4C430 !important;
+      background: #1B1B18 !important;
+    }
+    html[data-style="bauhaus"] .hero-card {
+      position: relative;
+      overflow: hidden !important;
+      border: 3px solid #0D0D0D !important;
+      border-left: 18px solid #F4C430 !important;
+      background: #D91E18 !important;
+      color: #FFFFFF !important;
+      box-shadow: 6px 6px 0 #1D4ED8 !important;
+    }
+    html[data-style="bauhaus"] .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      right: -36px; bottom: -46px;
+      background: rgba(29, 78, 216, 0.45);
+      border: 3px solid rgba(255,255,255,0.45);
+      pointer-events: none;
+    }
+    html[data-style="bauhaus"] .hero-stat {
+      background: rgba(255,255,255,0.18) !important;
+      border: 2px solid rgba(255,255,255,0.55) !important;
+      border-radius: 999px !important;
+      position: relative;
+      z-index: 1;
+    }
+    html[data-style="bauhaus"] .challenge-bar {
+      background: #F4C430 !important;
+      color: #0D0D0D !important;
+      border: 2.5px solid #0D0D0D !important;
+      box-shadow: 5px 5px 0 #1D4ED8 !important;
+    }
+    html[data-style="bauhaus"] .challenge-bar .btn {
+      background: #0D0D0D !important;
+      color: #FFFFFF !important;
+      border-radius: 999px !important;
+      border: 2px solid #0D0D0D !important;
+      box-shadow: 2px 2px 0 #D91E18 !important;
+    }
+    html[data-style="bauhaus"] .quick-grid { gap: 14px !important; }
+    html[data-style="bauhaus"] .quick-tile {
+      position: relative;
+      overflow: hidden !important;
+      min-height: 128px !important;
+      justify-content: flex-end !important;
+      border: 3px solid #0D0D0D !important;
+      border-left: 3px solid #0D0D0D !important;
+    }
+    html[data-style="bauhaus"] .quick-tile .quick-icon {
+      position: absolute !important;
+      top: 10px !important;
+      right: 10px !important;
+      background: #FFFFFF !important;
+      color: #0D0D0D !important;
+      border: 2.5px solid #0D0D0D !important;
+      z-index: 2;
+    }
+    html[data-style="bauhaus"] .quick-tile::before {
+      content: "";
+      position: absolute;
+      width: 78px; height: 78px;
+      border-radius: 50%;
+      top: -22px; right: -22px;
+      background: rgba(255,255,255,0.22);
+      z-index: 0;
+    }
+    html[data-style="bauhaus"] .quick-tile > div:last-child { position: relative; z-index: 2; }
+    html[data-style="bauhaus"] .quick-tile:nth-child(1) {
+      background: #D91E18 !important; color: #FFFFFF !important; box-shadow: 5px 5px 0 #F4C430 !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(2) {
+      background: #F4C430 !important; color: #0D0D0D !important; box-shadow: 5px 5px 0 #1D4ED8 !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(3) {
+      background: #1D4ED8 !important; color: #FFFFFF !important; box-shadow: 5px 5px 0 #D91E18 !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(4) {
+      background: #0D0D0D !important; color: #FAF8F4 !important; box-shadow: 5px 5px 0 #F4C430 !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(1) .quick-sub,
+    html[data-style="bauhaus"] .quick-tile:nth-child(3) .quick-sub,
+    html[data-style="bauhaus"] .quick-tile:nth-child(4) .quick-sub {
+      color: rgba(255,255,255,0.85) !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(2) .quick-sub { color: #222222 !important; }
+    html[data-style="bauhaus"] .quick-tile:nth-child(5) {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      min-height: 76px !important;
+      background: #FAF8F4 !important;
+      color: #0D0D0D !important;
+      border-left: 14px solid #1D4ED8 !important;
+      box-shadow: 5px 5px 0 #D91E18 !important;
+    }
+    html[data-style="bauhaus"] .quick-tile:nth-child(5) .quick-icon {
+      position: static !important;
+      background: #F4C430 !important;
+    }
+    html[data-style="bauhaus"] .nav-btn.active .nav-icon-wrap {
+      width: 38px !important; height: 38px !important;
+      border-radius: 999px !important;
+      background: #D91E18 !important;
+      color: #FFFFFF !important;
+      border: 2.5px solid #0D0D0D !important;
+      box-shadow: 2px 2px 0 #F4C430 !important;
+    }
+
+    /* 5. ACID BRUTALIST — Swiss Archive 01./02./03. Chamfered Dossier HOME */
+    html[data-style="acid"] #app-header {
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: none !important;
+    }
+    html[data-style="acid"] .quick-grid {
+      counter-reset: home-idx;
+      gap: 10px !important;
+    }
+    html[data-style="acid"] .quick-tile {
+      counter-increment: home-idx;
+      position: relative;
+      min-height: 126px !important;
+      justify-content: space-between !important;
+      border: 1px solid var(--border) !important;
+      border-top: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+      background-image: linear-gradient(225deg, var(--border) 10px, transparent 10px) !important;
+    }
+    html[data-style="acid"] .quick-tile::before {
+      content: "0" counter(home-idx) ".";
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    html[data-style="acid"] .quick-tile .quick-icon {
+      position: absolute !important;
+      top: 10px !important;
+      right: 16px !important;
+      width: 30px !important;
+      height: 30px !important;
+      border: 1px solid currentColor !important;
+      background: transparent !important;
+      color: inherit !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(1) {
+      background-color: #0A0A0A !important; color: #F3F2EE !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(2) {
+      background-color: #E04F26 !important; color: #FFFFFF !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(3) {
+      background-color: #FFFFFF !important; color: #0A0A0A !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(4) {
+      background-color: #0A0A0A !important; color: #F3F2EE !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(1) .quick-sub,
+    html[data-style="acid"] .quick-tile:nth-child(2) .quick-sub,
+    html[data-style="acid"] .quick-tile:nth-child(4) .quick-sub {
+      color: rgba(255,255,255,0.82) !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(5) {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      min-height: 70px !important;
+      gap: 14px !important;
+      background-color: #E04F26 !important;
+      color: #FFFFFF !important;
+    }
+    html[data-style="acid"] .quick-tile:nth-child(5) .quick-sub { color: rgba(255,255,255,0.9) !important; }
+    html[data-style="acid"] .quick-tile:nth-child(5) .quick-icon { position: static !important; margin-left: auto; order: 3; }
+    html[data-style="acid"] .challenge-bar {
+      background: #FFFFFF !important;
+      border: 1px solid var(--border) !important;
+      border-left: 8px solid #E04F26 !important;
+      box-shadow: none !important;
+    }
+    html[data-style="acid"] .challenge-bar .btn {
+      background: #0A0A0A !important;
+      color: #F3F2EE !important;
+      border: 1px solid #0A0A0A !important;
+      box-shadow: none !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    }
+    html[data-style="acid"] #main-nav {
+      border-top: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    html[data-style="acid"] .nav-btn.active {
+      background: #E04F26 !important;
+      color: #FFFFFF !important;
+      height: 100% !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html[data-style="acid"] .nav-btn.active span,
+    html[data-style="acid"] .nav-btn.active .nav-icon-wrap {
+      background: transparent !important;
+      border: none !important;
+      color: #FFFFFF !important;
+      box-shadow: none !important;
+    }
+    html[data-style="acid"][data-theme="dark"] .quick-tile:nth-child(3),
+    html[data-style="acid"][data-theme="dark"] .challenge-bar {
+      background-color: #1B1B18 !important; color: #F3F2EE !important; border-color: #F3F2EE !important;
+    }
+    html[data-style="acid"][data-theme="dark"] .quick-tile:nth-child(1),
+    html[data-style="acid"][data-theme="dark"] .quick-tile:nth-child(4) {
+      background-color: #141412 !important; color: #F3F2EE !important; border-color: #F3F2EE !important;
+    }
+    html[data-style="acid"][data-theme="dark"] .challenge-bar .btn {
+      background: #F25C30 !important; color: #FFFFFF !important; border-color: #F3F2EE !important;
     }
   </style>
 </head>
@@ -6773,7 +7366,7 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.15.1',
+        version: '4.15.5',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),

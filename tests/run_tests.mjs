@@ -302,6 +302,39 @@ assert.ok(htmlSrc.includes("const ok = await _applyPersonalBackupPayload(data);"
 assert.ok(htmlSrc.includes("['progress', 'bookmarks', 'notes', 'daily', 'history', 'examDate', 'profileName', 'customPresets', 'syllabusYear']"), 'scheduleUserStateFlush fallback keys must include notes and profileName');
 logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sync, local date, import check');
 
+// 12. CSS <style> brace balance & no accidental rule nesting (v4.15.4 regression guard)
+{
+  const styleMatch = htmlSrc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+  assert.ok(styleMatch, 'Missing <style> block in index.html');
+  const css = styleMatch[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+  let depth = 0;
+  let atRuleDepth = [];
+  let badNests = [];
+  const lines = css.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '{') {
+        const before = line.slice(0, j).trim();
+        const isAtRule = /^@(media|keyframes|supports|-webkit-keyframes)\b/i.test(before);
+        if (depth > 0 && atRuleDepth.every(Boolean) === false) {
+          badNests.push(`line ${i + 1}: ${before || line.trim()}`);
+        }
+        atRuleDepth.push(isAtRule);
+        depth++;
+      } else if (ch === '}') {
+        depth--;
+        assert.ok(depth >= 0, `CSS extra closing brace at style line ${i + 1}`);
+        atRuleDepth.pop();
+      }
+    }
+  }
+  assert.equal(depth, 0, `CSS <style> unbalanced braces: final depth=${depth}`);
+  assert.equal(badNests.length, 0, `Unexpected CSS nested blocks: ${badNests.slice(0, 3).join('; ')}`);
+  logPass('CSS <style> Brace Balance', 'depth=0, 0 unexpected nested blocks');
+}
+
 const summary = `## QB Master Node.js Test Report\n\n${reportLines.join('\n')}\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'test-report.txt'), summary, 'utf8');
 if (process.env.GITHUB_STEP_SUMMARY) {
