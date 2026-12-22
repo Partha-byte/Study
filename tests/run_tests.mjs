@@ -333,6 +333,44 @@ logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sy
   assert.equal(depth, 0, `CSS <style> unbalanced braces: final depth=${depth}`);
   assert.equal(badNests.length, 0, `Unexpected CSS nested blocks: ${badNests.slice(0, 3).join('; ')}`);
   logPass('CSS <style> Brace Balance', 'depth=0, 0 unexpected nested blocks');
+
+  // 13. v4.15.6 Theme CSS regression checks
+  const rawStyle = styleMatch[1];
+  assert.ok(/\.quick-title\s*\{[^}]*color:\s*inherit\s*;/.test(rawStyle), '.quick-title must use color: inherit');
+  assert.ok(!/\.quick-title\s*\{[^}]*color:\s*var\(--text\)/.test(rawStyle), '.quick-title must not use color: var(--text)');
+  assert.ok(
+    /html\[data-style="acid"\]\s*#main-nav\s*\{[^}]*padding:\s*0\s+0\s+env\(safe-area-inset-bottom\)\s+0\s*!important\s*;/.test(rawStyle),
+    'Acid #main-nav must preserve env(safe-area-inset-bottom)'
+  );
+  assert.ok(
+    !/html\[data-style="bauhaus"\]\s*\.quick-tile:nth-child\(3n\+[123]\)/.test(rawStyle),
+    'Bauhaus .subj-card:nth-child(3n+...) must not include .quick-tile:nth-child(3n+...)'
+  );
+  assert.ok(
+    !/html\[data-style="acid"\]\[data-theme="dark"\]\s*\.subj-card,\s*html\[data-style="acid"\]\[data-theme="dark"\]\s*\.quick-tile/.test(rawStyle),
+    'Acid dark .subj-card border-top must not override .quick-tile'
+  );
+  assert.ok(
+    !/html\[data-style="acid"\]\[data-theme="dark"\]\s*\.top-tab\.active,\s*html\[data-style="acid"\]\[data-theme="dark"\]\s*\.nav-btn\.active\s+\.nav-icon-wrap/.test(rawStyle),
+    'Acid dark .top-tab.active must not override .nav-btn.active .nav-icon-wrap'
+  );
+  assert.ok(
+    !/html\[data-style="comic"\]\[data-theme="dark"\]\s*\.nav-btn\.active\s+\.nav-icon-wrap/.test(rawStyle),
+    'Comic dark mode must not override .nav-btn.active .nav-icon-wrap color'
+  );
+  assert.ok(
+    /html\[data-style="bauhaus"\]\s*\.quick-tile:nth-child\(5\)\s*\.quick-sub\s*\{[^}]*color:\s*#333333\s*!important\s*;/.test(rawStyle),
+    'Bauhaus tile 5 .quick-sub must use #333333'
+  );
+  assert.ok(
+    /html\[data-style="bauhaus"\]\[data-theme="dark"\]\s*\.quick-tile:nth-child\(4\)\s*\{[^}]*border-color:\s*#F2EFE9\s*!important\s*;/.test(rawStyle),
+    'Bauhaus dark tile 4 must have #F2EFE9 border-color'
+  );
+  assert.ok(
+    /html\[data-style="comic"\]\s*\.challenge-bar\s*>\s*\*\s*\{[^}]*transform:\s*skewX\(4deg\)\s*;/.test(rawStyle),
+    'Comic .challenge-bar > * must un-skew by 4deg'
+  );
+  logPass('v4.15.6 Theme CSS Regressions', '.quick-title inherit, Acid safe-area, specificity conflicts removed');
 }
 
 const summary = `## QB Master Node.js Test Report\n\n${reportLines.join('\n')}\n`;
