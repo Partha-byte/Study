@@ -167,7 +167,11 @@ vm.runInContext(
       STORAGE_KEY_PROG, STORAGE_KEY_BM, STORAGE_KEY_DAILY, STORAGE_KEY_HIST, STORAGE_KEY_EXAM_DATE,
       getStableHash, getLegacyV1Hash, extractOrderedTwistSig,
       deduplicateQuestions, applySelectedPreset, logAttemptRecord,
-      summarizeEVGuesses, computeMomentumRadar
+      summarizeEVGuesses, computeMomentumRadar,
+      _maybeAutoBackupToDrive, startExam, _saveExamDraft, _resumeExamFromDraft,
+      _applyPersonalBackupPayload, normalizeAndBuildQB, _parseRecentYearScore,
+      _restoreDedupCacheFromPtrs, _qbsSignature, _makeImgKey, _stripImagesForStorage,
+      saveProgressEntries, getProgEntry
     };`,
   sandbox
 );
@@ -371,6 +375,208 @@ logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sy
     'Comic .challenge-bar > * must un-skew by 4deg'
   );
   logPass('v4.15.6 Theme CSS Regressions', '.quick-title inherit, Acid safe-area, specificity conflicts removed');
+
+  // 14. v4.15.7 Core, Sync, Data, CSS & Worker regression checks
+  // 14a. Drive empty-backup guard
+  sandbox.AndroidBridge = {
+    getCloudAuthState: () => JSON.stringify({ configured: true, signedIn: true }),
+    syncPersonalBackupToCloud: () => {},
+  };
+  const savedDb = E.state.db;
+  const savedMig = E._memState.migrated;
+  E.state.db = null;
+  E._memState.migrated = false;
+  assert.equal(E._maybeAutoBackupToDrive(0), false, '_maybeAutoBackupToDrive must return false when db is null');
+  E.state.db = savedDb;
+  E._memState.migrated = false;
+  assert.equal(E._maybeAutoBackupToDrive(0), false, '_maybeAutoBackupToDrive must return false when migrated is false');
+  const savedMem = {
+    progress: E._memState.progress, bookmarks: E._memState.bookmarks, notes: E._memState.notes,
+    daily: E._memState.daily, history: E._memState.history, customPresets: E._memState.customPresets,
+    examDate: E._memState.examDate, profileName: E._memState.profileName,
+  };
+  E._memState.migrated = true;
+  E._memState.progress = {}; E._memState.bookmarks = {}; E._memState.notes = {};
+  E._memState.daily = {}; E._memState.history = []; E._memState.customPresets = {};
+  E._memState.examDate = ''; E._memState.profileName = '';
+  assert.equal(E._maybeAutoBackupToDrive(0), false, '_maybeAutoBackupToDrive must return false on fresh empty state');
+  Object.assign(E._memState, savedMem);
+  E._memState.migrated = savedMig;
+
+  // 14b. Exam qMeta reset & draft persistence
+  sandbox.window.scrollTo = () => {};
+  E.state.qMeta = { 0: { conf: 'guess' } };
+  E.startExam([{ id: 1, type: 'mcq', question: 'Q1', options: ['a', 'b', 'c', 'd'], correct_index: 0 }], 'T2', 'exam');
+  assert.equal(JSON.stringify(E.state.qMeta), '{}', 'startExam must reset state.qMeta');
+  E.state.qMeta = { 0: { conf: 'sure' } };
+  E._saveExamDraft();
+  E.state.qMeta = {};
+  const draftRaw = JSON.parse(lsStore.get('qb_exam_draft_v1'));
+  assert.equal(draftRaw.qMeta[0].conf, 'sure', '_saveExamDraft must persist qMeta');
+  E._resumeExamFromDraft(draftRaw);
+  assert.equal(E.state.qMeta[0].conf, 'sure', '_resumeExamFromDraft must restore qMeta');
+  if (E.state.timerId) { clearInterval(E.state.timerId); E.state.timerId = null; }
+
+  // 14c. Backup import hardening (reject unknown JSON, reject arrays, filter/cap history, migrated=true)
+  assert.equal(await E._applyPersonalBackupPayload({ questions: [] }), false, '_applyPersonalBackupPayload must reject unknown JSON');
+  E._memState.migrated = false;
+  E._memState.progress = { keep: { status: 'correct' } };
+  E._memState.bookmarks = { b1: { question: 'q' } };
+  E._memState.notes = { n1: 'note' };
+  E._memState.daily = { '2026-12-20': { solved: 1, correct: 1, points: 10 } };
+  E._memState.customPresets = { du_ka: { count: 60 } };
+  await E._applyPersonalBackupPayload({
+    progress: [1], bookmarks: ['x'], notes: ['y'], daily: [2], customPresets: [3],
+    history: [null, 'bad', [], ...Array.from({ length: 35 }, (_, i) => ({ title: `E${i}`, score: i, total: 20 }))],
+  });
+  assert.equal(Array.isArray(E._memState.progress), false);
+  assert.equal(Array.isArray(E._memState.bookmarks), false);
+  assert.equal(Array.isArray(E._memState.notes), false);
+  assert.equal(Array.isArray(E._memState.daily), false);
+  assert.equal(Array.isArray(E._memState.customPresets), false);
+  assert.equal(E._memState.history.length, 30);
+  assert.equal(E._memState.history[0].title, 'E0');
+  assert.equal(E._memState.migrated, true);
+
+  // 14d. normalizeAndBuildQB strict correct_index
+  const normQb = E.normalizeAndBuildQB([
+    { question: 'Q0', options: ['a', 'b'], correct_index: '' },
+    { question: 'Q1', options: ['a', 'b'], correct_index: 'bad' },
+    { question: 'Q2', options: ['a', 'b'], correct_index: true },
+    { question: 'Q3', options: ['a', 'b'], correct_index: -1 },
+    { question: 'Q4', options: ['a', 'b'], correct_index: 1.5 },
+    { question: 'Q5', options: ['a', 'b'], correct_index: 0 },
+  ], 'Norm');
+  assert.equal(JSON.stringify(normQb.questions.map(q => q.correct_index)), JSON.stringify([null, null, null, null, null, 0]));
+
+  // 14e. _parseRecentYearScore ignores bare 2-digit numbers via _extractYear4(q)
+  assert.equal(E._parseRecentYearScore({ source: 'DU Page 32' }), 2005);
+  assert.equal(E._parseRecentYearScore({ source: 'BUET 2020 Page 30' }), 2020);
+  assert.equal(E._parseRecentYearScore({ source: 'DU 22-23' }), 2022);
+
+  // 14f. Deduplicate + pointer cache _stableHash parity (exact & fuzzy)
+  const fq1 = { id: 1, question: 'একটি বস্তুর ভর 5 kg এবং বেগ 10 m/s হলে গতিশক্তি কত?', options: ['250 J', '100 J', '50 J', '500 J'], correct_index: 0, varsity: 'DU', year: '2022', subject: 'Physics', content_hash: 'hash_poor_111111' };
+  const fq2 = { id: 2, question: 'একটি বস্তুর ভর 5 kg ও বেগ 10 m/s হলে তার গতিশক্তি কত?', options: ['250 J', '100 J', '50 J', '500 J'], correct_index: 0, varsity: 'DU', year: '2022', subject: 'Physics', explanation: 'Ek = 1/2 m v^2 = 0.5 * 5 * 100 = 250 J', content_hash: 'hash_rich_222222' };
+  E.state.qbs = [{ id: 'b1', name: 'B1', questions: [fq1] }, { id: 'b2', name: 'B2', questions: [fq2] }];
+  const fuzzyDd = E.deduplicateQuestions([{ ...fq1, _guideName: 'B1', _bi: 0, _qi: 0 }, { ...fq2, _guideName: 'B2', _bi: 1, _qi: 0 }]);
+  assert.equal(fuzzyDd[0]._stableHash, 'hash_poor_111111');
+  const sigF = E._qbsSignature(E.state.qbs);
+  const restoredF = E._restoreDedupCacheFromPtrs({ sig: sigF, ptrs: [[fuzzyDd[0]._bi, fuzzyDd[0]._qi]], meta: { 0: { sh: fuzzyDd[0]._stableHash } } }, sigF);
+  assert.equal(restoredF[0]._stableHash, 'hash_poor_111111');
+  assert.equal(E.getProgEntry({ hash_poor_111111: { status: 'correct' } }, restoredF[0]).status, 'correct');
+
+  // 14g. _makeImgKey includes idx & _stripImagesForStorage preserves unmigrated inline images
+  assert.notEqual(
+    E._makeImgKey('qb1', { content_hash: 'same' }, 'image', 0),
+    E._makeImgKey('qb1', { content_hash: 'same' }, 'image', 1)
+  );
+  const unmigQ = { question: 'Q', image: 'data:image/png;base64,AA==', image_ref: null, solve_image: 'data:image/png;base64,BB==', solve_image_ref: 'qb1:h:solve_image:0' };
+  const stripped = E._stripImagesForStorage(unmigQ);
+  assert.equal(stripped.image, 'data:image/png;base64,AA==');
+  assert.equal('solve_image' in stripped, false);
+
+  // 14h. saveProgressEntries skips answer_conflict before logAttemptRecord & practice neg=0
+  const attBefore = idbStores.attempts.size;
+  E.state.examMode = 'practice';
+  E.state.negMark = 0.5;
+  E.saveProgressEntries([[{ question: 'conflict', answer_conflict: true, options: ['a', 'b'] }, 'wrong', { conf: 'guess', sec: 5 }]]);
+  E.saveProgressEntries([[{ question: 'prac_ok', options: ['a', 'b', 'c', 'd'] }, 'correct', { conf: 'guess', sec: 5 }]]);
+  await new Promise(r => setTimeout(r, 20));
+  const newAtts = Array.from(idbStores.attempts.values());
+  assert.equal(newAtts.length, attBefore + 1, 'answer_conflict must not log an attempt');
+  assert.equal(newAtts[newAtts.length - 1].neg, 0, 'practice mode must log neg=0');
+
+  // 14i. Static source guards for v4.15.7 CSS, XSS, UTC, analytics, challenge clamping
+  assert.ok(htmlSrc.includes('data-qbid="${escapeHtml(qb.id)}"'), 'renderQBList must escape qb.id');
+  assert.ok(htmlSrc.includes('${escapeHtml(qb.createdAt || \'\')}'), 'renderQBList must escape qb.createdAt');
+  assert.ok(htmlSrc.includes("const todayStr = new Date().toISOString().slice(0, 10);"), 'submitLeaderboardScore must use UTC date');
+  assert.ok(htmlSrc.includes('data.syncedDate'), 'submitLeaderboardScore must store Worker syncedDate');
+  assert.ok(htmlSrc.includes('if (q._stableHash && srcQ && q._stableHash !== getStableHash(srcQ)) m.sh = q._stableHash;'), 'getAllDedupedQuestions must store m.sh');
+  assert.ok(/html\[data-style="acid"\]\s*#main-nav\s*\{[^}]*align-items:\s*stretch\s*!important\s*;/.test(rawStyle), 'Acid #main-nav must stretch items');
+  assert.ok(/\.toast\s*\{[^}]*bottom:\s*calc\(var\(--nav-h\)\s*\+\s*18px\s*\+\s*env\(safe-area-inset-bottom\)\)/.test(rawStyle), '.toast must include safe-area-inset-bottom');
+  assert.ok(/html\[data-style="comic"\]:not\(\[data-theme="dark"\]\)\s*\.hero-stat\s*\{[^}]*border:\s*2px\s+solid\s+#000000\s*!important/.test(rawStyle), 'Comic light .hero-stat must have border');
+  assert.ok(rawStyle.includes('html[data-style="bauhaus"][data-theme="dark"] .challenge-bar'), 'Bauhaus dark must style .challenge-bar border');
+  assert.ok(rawStyle.includes('html[data-style="bauhaus"][data-theme="dark"] .hero-card'), 'Bauhaus dark must style .hero-card border');
+
+  // 14j. Worker unit tests (sanity, Leitner flip, 413 guard, 500 salt guard, atomic meta.changes=0, JWKS forceRefresh)
+  const { default: workerMod, validateSubmission, verifyGoogleIdToken } = await import('../worker/src/index.js');
+  const nodeCrypto = await import('node:crypto');
+  if (!globalThis.crypto) globalThis.crypto = nodeCrypto.webcrypto;
+  assert.equal(validateSubmission(null, { solved: 1, correct: 1, streak: 365 }, '2026-12-25').ok, false, 'initial streak > solved must fail');
+  assert.equal(validateSubmission({ solved: 100, correct: 100, streak: 5, last_sync_date: '2026-12-24' }, { solved: 101, correct: 99, streak: 6 }, '2026-12-25').ok, true, 'Leitner flip with solved increase must pass');
+  assert.equal(validateSubmission({ solved: 100, correct: 100, streak: 5, last_sync_date: '2026-12-24' }, { solved: 100, correct: 99, streak: 5 }, '2026-12-25').ok, false, 'correct drop without solved increase must fail');
+  assert.equal(validateSubmission({ solved: 1000, correct: 1000, streak: 5, last_sync_date: '2026-12-24' }, { solved: 1001, correct: 400, streak: 6 }, '2026-12-25').ok, false, 'excessive correct drop must fail');
+
+  // Generate ephemeral RSA keypair to verify JWKS rotation + rate-limit + handleScorePost guards
+  const { privateKey, publicKey } = nodeCrypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const pubJwk = publicKey.export({ format: 'jwk' });
+  const b64u = (buf) => Buffer.from(buf).toString('base64url');
+  const makeJwt = (kid, sub = 'u1') => {
+    const hdr = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid }));
+    const pay = b64u(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'test-client', sub, exp: 2000000000, name: 'Test' }));
+    const sig = nodeCrypto.sign('RSA-SHA256', Buffer.from(`${hdr}.${pay}`), privateKey);
+    return `${hdr}.${pay}.${b64u(sig)}`;
+  };
+  let jwksFetches = 0;
+  let servedKeys = [{ ...pubJwk, kid: 'k1', use: 'sig', alg: 'RS256' }];
+  const mockFetch = async () => {
+    jwksFetches++;
+    return { ok: true, status: 200, json: async () => ({ keys: servedKeys }) };
+  };
+  const v1 = await verifyGoogleIdToken(makeJwt('k1'), { clientId: 'test-client', fetchFn: mockFetch, nowSec: 1800000000 });
+  assert.equal(v1.sub, 'u1');
+  assert.equal(jwksFetches, 1);
+  // Rotate key to k2 -> unknown kid triggers 1 forceRefresh
+  servedKeys = [{ ...pubJwk, kid: 'k2', use: 'sig', alg: 'RS256' }];
+  const v2 = await verifyGoogleIdToken(makeJwt('k2'), { clientId: 'test-client', fetchFn: mockFetch, nowSec: 1800000005 });
+  assert.equal(v2.sub, 'u1');
+  assert.equal(jwksFetches, 2);
+  // Another unknown kid 5s later must be rate-limited (no 3rd fetch)
+  await assert.rejects(() => verifyGoogleIdToken(makeJwt('k3'), { clientId: 'test-client', fetchFn: mockFetch, nowSec: 1800000010 }));
+  assert.equal(jwksFetches, 2, 'forceRefresh must be rate-limited to >=60s');
+
+  // Test handleScorePost 413, 500 missing WORKER_SALT, and meta.changes=0 skipping bucket batch
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = mockFetch;
+  try {
+    const r413 = await workerMod.fetch(new Request('https://w.example/api/score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': '5000' }, body: '{}'
+    }), { GOOGLE_CLIENT_ID: 'test-client', WORKER_SALT: 'salt' });
+    assert.equal(r413.status, 413);
+
+    const r413Body = await workerMod.fetch(new Request('https://w.example/api/score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${makeJwt('k2')}` },
+      body: JSON.stringify({ pad: 'x'.repeat(4200) })
+    }), { GOOGLE_CLIENT_ID: 'test-client', WORKER_SALT: 'salt' });
+    assert.equal(r413Body.status, 413);
+
+    const r500 = await workerMod.fetch(new Request('https://w.example/api/score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${makeJwt('k2')}` },
+      body: JSON.stringify({ solved: 10, correct: 8, streak: 1 })
+    }), { GOOGLE_CLIENT_ID: 'test-client' });
+    assert.equal(r500.status, 500);
+
+    let batchCalls = 0;
+    const mockD1Race = {
+      prepare: (sql) => ({
+        bind: () => ({
+          first: async () => null,
+          run: async () => ({ meta: { changes: sql.includes('ON CONFLICT') ? 0 : 1 } }),
+        }),
+      }),
+      batch: async () => { batchCalls++; return []; },
+    };
+    const rRace = await workerMod.fetch(new Request('https://w.example/api/score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${makeJwt('k2')}` },
+      body: JSON.stringify({ solved: 10, correct: 8, streak: 1 })
+    }), { GOOGLE_CLIENT_ID: 'test-client', WORKER_SALT: 'salt', DB: mockD1Race });
+    assert.equal(rRace.status, 429);
+    assert.equal(batchCalls, 0, 'score_buckets batch must not run when meta.changes === 0');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  logPass('v4.15.7 Core/Sync/Data/Worker Regressions', 'Drive guard, qMeta, backup hardening, hashes, CSS & Worker atomicity/JWKS/sanity');
 }
 
 const summary = `## QB Master Node.js Test Report\n\n${reportLines.join('\n')}\n`;

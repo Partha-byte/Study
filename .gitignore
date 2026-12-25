@@ -8,4 +8,5 @@ build/
 app/build/
 local.properties
 *.apk
+*.zip
 .DS_Store

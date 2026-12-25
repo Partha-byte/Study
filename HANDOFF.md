@@ -1,4 +1,4 @@
-# QB Master Handoff (`v4.15.5` / `versionCode = 72`)
+# QB Master Handoff (`v4.15.7` / `versionCode = 74`)
 
 - **Done:** Full **art-style layout differentiation** across all 5 themes (distinct card orientation, element positions, corners, shapes, lines/circles, typography, and button alignment — NOT just color swaps):
   - `Neo-Brutalist` (`komi`): default 2-col sharp boxed cards, crimson hero, halftone dots.

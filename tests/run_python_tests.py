@@ -62,6 +62,14 @@ else:
             assert mod.extract_ordered_twist_sig(q2["question"]) == js_row["sb"]
         log_pass("Python <-> JS Golden Parity", f"{len(golden)}/{len(golden)} pairs (v2, v1, twist_sig)")
 
+    # v4.15.7 merger regression checks
+    q_bool = {"options": ["A", "B", "C", "D"], "correct_index": True, "answer": "fallback"}
+    assert mod.get_answer_text(q_bool) == "fallback", "get_answer_text must reject bool correct_index"
+    assert mod._legacy_v1_answer_text(q_bool) == "fallback", "_legacy_v1_answer_text must reject bool correct_index"
+    short_cat = {("physics", "vector"): [("T-01: a", "a")]}
+    assert mod.map_topic_with_catalog("angular momentum", "physics", "vector", short_cat) is None, "short catalog key must not substring-match"
+    log_pass("v4.15.7 Python Merger Regressions", "bool correct_index rejected, short cand_key blocked")
+
 if os.path.exists(JS_OUT_PATH):
     os.remove(JS_OUT_PATH)
 
