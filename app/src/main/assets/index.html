@@ -7425,15 +7425,17 @@
     async function _applyPersonalBackupPayload(d) {
       if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
       const isPlainObj = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
-      if (isPlainObj(d.progress)) _memState.progress = _migrateProgressMap(d.progress, false);
-      if (isPlainObj(d.bookmarks)) _memState.bookmarks = d.bookmarks;
-      if (isPlainObj(d.notes)) _memState.notes = d.notes;
-      if (isPlainObj(d.daily)) _memState.daily = d.daily;
-      if (Array.isArray(d.history)) _memState.history = d.history.filter(isPlainObj).slice(0, 30);
-      if (typeof d.examDate === 'string') _memState.examDate = d.examDate;
-      if (typeof d.profileName === 'string') _memState.profileName = _cleanProfileName(d.profileName);
-      if (isPlainObj(d.customPresets)) _memState.customPresets = d.customPresets;
-      if (d.syllabusYear) _memState.syllabusYear = Number(d.syllabusYear) || 2021;
+      let appliedAny = false;
+      if (isPlainObj(d.progress)) { _memState.progress = _migrateProgressMap(d.progress, false); appliedAny = true; }
+      if (isPlainObj(d.bookmarks)) { _memState.bookmarks = d.bookmarks; appliedAny = true; }
+      if (isPlainObj(d.notes)) { _memState.notes = d.notes; appliedAny = true; }
+      if (isPlainObj(d.daily)) { _memState.daily = d.daily; appliedAny = true; }
+      if (Array.isArray(d.history)) { _memState.history = d.history.filter(isPlainObj).slice(0, 30); appliedAny = true; }
+      if (typeof d.examDate === 'string') { _memState.examDate = d.examDate; appliedAny = true; }
+      if (typeof d.profileName === 'string') { _memState.profileName = _cleanProfileName(d.profileName); appliedAny = true; }
+      if (isPlainObj(d.customPresets)) { _memState.customPresets = d.customPresets; appliedAny = true; }
+      if (d.syllabusYear) { _memState.syllabusYear = Number(d.syllabusYear) || 2021; appliedAny = true; }
+      if (!appliedAny) return false;
       _memState.migrated = true;
       await flushUserStateNow(true);
       renderHeaderAndHome();
@@ -8416,8 +8418,18 @@
       }
     }
 
+    function _hasPersonalBackupData() {
+      const hasKey = (obj) => Boolean(obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length > 0);
+      if (hasKey(_memState.progress) || hasKey(_memState.bookmarks) || hasKey(_memState.notes) || hasKey(_memState.daily) || hasKey(_memState.customPresets)) return true;
+      if (Array.isArray(_memState.history) && _memState.history.length > 0) return true;
+      if (typeof _memState.examDate === 'string' && _memState.examDate.trim()) return true;
+      if (typeof _memState.profileName === 'string' && _memState.profileName.trim()) return true;
+      return false;
+    }
+
     function _maybeAutoBackupToDrive(minIntervalMs = 30 * 60 * 1000) {
       if (!state.db || !_memState.migrated) return false;
+      if (!_hasPersonalBackupData()) return false;
       if (!_isAutoBackupEnabled() || _gsyncBusy || !_hasGoogleBridge()) return false;
       if (typeof window.AndroidBridge.syncPersonalBackupToCloud !== 'function') return false;
       try {

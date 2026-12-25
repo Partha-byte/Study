@@ -390,6 +390,17 @@ logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sy
   E.state.db = savedDb;
   E._memState.migrated = false;
   assert.equal(E._maybeAutoBackupToDrive(0), false, '_maybeAutoBackupToDrive must return false when migrated is false');
+  const savedMem = {
+    progress: E._memState.progress, bookmarks: E._memState.bookmarks, notes: E._memState.notes,
+    daily: E._memState.daily, history: E._memState.history, customPresets: E._memState.customPresets,
+    examDate: E._memState.examDate, profileName: E._memState.profileName,
+  };
+  E._memState.migrated = true;
+  E._memState.progress = {}; E._memState.bookmarks = {}; E._memState.notes = {};
+  E._memState.daily = {}; E._memState.history = []; E._memState.customPresets = {};
+  E._memState.examDate = ''; E._memState.profileName = '';
+  assert.equal(E._maybeAutoBackupToDrive(0), false, '_maybeAutoBackupToDrive must return false on fresh empty state');
+  Object.assign(E._memState, savedMem);
   E._memState.migrated = savedMig;
 
   // 14b. Exam qMeta reset & draft persistence
@@ -406,7 +417,8 @@ logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sy
   assert.equal(E.state.qMeta[0].conf, 'sure', '_resumeExamFromDraft must restore qMeta');
   if (E.state.timerId) { clearInterval(E.state.timerId); E.state.timerId = null; }
 
-  // 14c. Backup import hardening (reject arrays, filter/cap history, migrated=true)
+  // 14c. Backup import hardening (reject unknown JSON, reject arrays, filter/cap history, migrated=true)
+  assert.equal(await E._applyPersonalBackupPayload({ questions: [] }), false, '_applyPersonalBackupPayload must reject unknown JSON');
   E._memState.migrated = false;
   E._memState.progress = { keep: { status: 'correct' } };
   E._memState.bookmarks = { b1: { question: 'q' } };
@@ -489,6 +501,7 @@ logPass('v4.14.5 Audit Regressions', 'XSS guards, heatmap rec.solved, profile sy
   // 14j. Worker unit tests (sanity, Leitner flip, 413 guard, 500 salt guard, atomic meta.changes=0, JWKS forceRefresh)
   const { default: workerMod, validateSubmission, verifyGoogleIdToken } = await import('../worker/src/index.js');
   const nodeCrypto = await import('node:crypto');
+  if (!globalThis.crypto) globalThis.crypto = nodeCrypto.webcrypto;
   assert.equal(validateSubmission(null, { solved: 1, correct: 1, streak: 365 }, '2026-12-25').ok, false, 'initial streak > solved must fail');
   assert.equal(validateSubmission({ solved: 100, correct: 100, streak: 5, last_sync_date: '2026-12-24' }, { solved: 101, correct: 99, streak: 6 }, '2026-12-25').ok, true, 'Leitner flip with solved increase must pass');
   assert.equal(validateSubmission({ solved: 100, correct: 100, streak: 5, last_sync_date: '2026-12-24' }, { solved: 100, correct: 99, streak: 5 }, '2026-12-25').ok, false, 'correct drop without solved increase must fail');
