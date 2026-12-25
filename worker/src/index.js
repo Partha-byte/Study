@@ -9,6 +9,8 @@
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 const JWKS_TTL_MS = 3600 * 1000;
+const JWKS_FORCE_REFRESH_MIN_MS = 60 * 1000;
+const MAX_BODY_BYTES = 4096;
 const LB_CACHE_CONTROL = "public, max-age=600, s-maxage=600";
 const MIN_SOLVED_TOP100 = 100;
 const MAX_DAILY_DELTA_SOLVED = 500;
@@ -28,7 +30,7 @@ function daysBetweenUtc(fromDateStr, toDateStr) {
   return Math.floor((b - a) / (24 * 3600 * 1000));
 }
 
-let _jwksCache = { keys: null, fetchedAt: 0 };
+let _jwksCache = { keys: null, fetchedAt: 0, lastForceRefreshAt: 0 };
 
 export function sanitizeDisplayName(raw) {
   if (typeof raw !== "string") return "শিক্ষার্থী";
@@ -80,13 +82,16 @@ export function validateSubmission(prev, next, todayStr) {
     if (streak > MAX_INITIAL_STREAK) {
       return { ok: false, error: `Initial streak exceeds cap (${MAX_INITIAL_STREAK})` };
     }
+    if (streak > solved) {
+      return { ok: false, error: "Initial streak cannot exceed solved count" };
+    }
     return { ok: true, solved, correct, streak };
   }
 
   if (prev.last_sync_date === todayStr) {
     return { ok: false, error: "Already synced today", status: 429 };
   }
-  if (solved < prev.solved || correct < prev.correct) {
+  if (solved < prev.solved) {
     return { ok: false, error: "Score cannot decrease" };
   }
   const daysElapsed = Math.max(1, Math.min(7, daysBetweenUtc(prev.last_sync_date, todayStr)));
@@ -94,6 +99,12 @@ export function validateSubmission(prev, next, todayStr) {
   const deltaSolved = solved - prev.solved;
   if (deltaSolved > maxDeltaSolved) {
     return { ok: false, error: `delta_solved exceeds ${maxDeltaSolved} for ${daysElapsed} day(s)` };
+  }
+  if (correct < prev.correct) {
+    const correctDrop = prev.correct - correct;
+    if (deltaSolved <= 0 || correctDrop > maxDeltaSolved) {
+      return { ok: false, error: "Score cannot decrease" };
+    }
   }
   const deltaStreak = streak - prev.streak;
   if (deltaStreak > daysElapsed) {
@@ -116,15 +127,22 @@ function decodeJwtPart(b64url) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-async function getGoogleJwks(fetchFn = fetch, nowMs = Date.now()) {
-  if (_jwksCache.keys && nowMs - _jwksCache.fetchedAt < JWKS_TTL_MS) {
+async function getGoogleJwks(fetchFn = fetch, nowMs = Date.now(), forceRefresh = false) {
+  if (!forceRefresh && _jwksCache.keys && nowMs - _jwksCache.fetchedAt < JWKS_TTL_MS) {
+    return _jwksCache.keys;
+  }
+  if (forceRefresh && _jwksCache.keys && nowMs - _jwksCache.lastForceRefreshAt < JWKS_FORCE_REFRESH_MIN_MS) {
     return _jwksCache.keys;
   }
   const res = await fetchFn(GOOGLE_JWKS_URL);
   if (!res.ok) throw new Error(`JWKS fetch failed (${res.status})`);
   const data = await res.json();
   if (!data || !Array.isArray(data.keys)) throw new Error("Invalid JWKS payload");
-  _jwksCache = { keys: data.keys, fetchedAt: nowMs };
+  _jwksCache = {
+    keys: data.keys,
+    fetchedAt: nowMs,
+    lastForceRefreshAt: forceRefresh ? nowMs : _jwksCache.lastForceRefreshAt,
+  };
   return data.keys;
 }
 
@@ -143,8 +161,12 @@ export async function verifyGoogleIdToken(token, { clientId, fetchFn = fetch, no
   if (!payload.sub || typeof payload.sub !== "string") throw new Error("Missing sub claim");
   if (!Number.isFinite(payload.exp) || payload.exp <= nowSec) throw new Error("Token expired");
 
-  const keys = await getGoogleJwks(fetchFn, nowSec * 1000);
-  const jwk = keys.find(k => k.kid === header.kid && k.kty === "RSA");
+  let keys = await getGoogleJwks(fetchFn, nowSec * 1000, false);
+  let jwk = keys.find(k => k.kid === header.kid && k.kty === "RSA");
+  if (!jwk) {
+    keys = await getGoogleJwks(fetchFn, nowSec * 1000, true);
+    jwk = keys.find(k => k.kid === header.kid && k.kty === "RSA");
+  }
   if (!jwk) throw new Error("Signing key not found in Google JWKS");
 
   const cryptoKey = await crypto.subtle.importKey(
@@ -211,6 +233,11 @@ function jsonRes(obj, status = 200, extraHeaders = {}) {
 }
 
 async function handleScorePost(request, env) {
+  const clHeader = request.headers.get("Content-Length");
+  if (clHeader !== null && Number.isFinite(Number(clHeader)) && Number(clHeader) > MAX_BODY_BYTES) {
+    return jsonRes({ ok: false, error: "Payload too large" }, 413);
+  }
+
   const auth = request.headers.get("Authorization") || "";
   const match = auth.match(/^Bearer\s+(.+)$/i);
   if (!match) return jsonRes({ ok: false, error: "Missing Bearer token" }, 401);
@@ -222,14 +249,29 @@ async function handleScorePost(request, env) {
     return jsonRes({ ok: false, error: err.message || "Unauthorized" }, 401);
   }
 
+  let rawBody;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return jsonRes({ ok: false, error: "Failed to read body" }, 400);
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return jsonRes({ ok: false, error: "Payload too large" }, 413);
+  }
+
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return jsonRes({ ok: false, error: "Invalid JSON body" }, 400);
   }
 
-  const userId = await deriveUserId(verified.sub, env.WORKER_SALT);
+  let userId;
+  try {
+    userId = await deriveUserId(verified.sub, env.WORKER_SALT);
+  } catch (err) {
+    return jsonRes({ ok: false, error: err.message || "Server configuration error" }, 500);
+  }
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const prev = await env.DB
@@ -246,30 +288,35 @@ async function handleScorePost(request, env) {
   const { score, bucket } = computeScoreAndBucket(check.correct, check.solved, check.streak);
   const nowSec = Math.floor(Date.now() / 1000);
 
-  const stmts = [
-    env.DB.prepare(
-      `INSERT INTO leaderboard_scores (user_id, display_name, solved, correct, streak, score, bucket, last_sync_date, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET
-         display_name = excluded.display_name,
-         solved = excluded.solved,
-         correct = excluded.correct,
-         streak = excluded.streak,
-         score = excluded.score,
-         bucket = excluded.bucket,
-         last_sync_date = excluded.last_sync_date,
-         updated_at = excluded.updated_at`
-    ).bind(userId, displayName, check.solved, check.correct, check.streak, score, bucket, todayStr, nowSec),
-  ];
+  const upsertRes = await env.DB.prepare(
+    `INSERT INTO leaderboard_scores (user_id, display_name, solved, correct, streak, score, bucket, last_sync_date, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       display_name = excluded.display_name,
+       solved = excluded.solved,
+       correct = excluded.correct,
+       streak = excluded.streak,
+       score = excluded.score,
+       bucket = excluded.bucket,
+       last_sync_date = excluded.last_sync_date,
+       updated_at = excluded.updated_at
+     WHERE leaderboard_scores.last_sync_date < excluded.last_sync_date`
+  ).bind(userId, displayName, check.solved, check.correct, check.streak, score, bucket, todayStr, nowSec).run();
 
-  if (!prev) {
-    stmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = cnt + 1 WHERE bucket = ?").bind(bucket));
-  } else if (prev.bucket !== bucket) {
-    stmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = MAX(0, cnt - 1) WHERE bucket = ?").bind(prev.bucket));
-    stmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = cnt + 1 WHERE bucket = ?").bind(bucket));
+  if (Number(upsertRes?.meta?.changes || 0) === 0) {
+    return jsonRes({ ok: false, error: "Already synced today" }, 429);
   }
 
-  await env.DB.batch(stmts);
+  const bucketStmts = [];
+  if (!prev) {
+    bucketStmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = cnt + 1 WHERE bucket = ?").bind(bucket));
+  } else if (prev.bucket !== bucket) {
+    bucketStmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = MAX(0, cnt - 1) WHERE bucket = ?").bind(prev.bucket));
+    bucketStmts.push(env.DB.prepare("UPDATE score_buckets SET cnt = cnt + 1 WHERE bucket = ?").bind(bucket));
+  }
+  if (bucketStmts.length) {
+    await env.DB.batch(bucketStmts);
+  }
   return jsonRes({ ok: true, score, bucket, syncedDate: todayStr });
 }
 

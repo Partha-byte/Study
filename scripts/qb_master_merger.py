@@ -248,7 +248,7 @@ def unified_similarity(text_a: str, text_b: str) -> float:
 def get_answer_text(q: dict, use_latex: bool = True) -> str:
     opts = q.get("options")
     idx = q.get("correct_index")
-    if isinstance(opts, list) and isinstance(idx, int) and 0 <= idx < len(opts):
+    if isinstance(opts, list) and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(opts):
         return normalize_math_unicode(opts[idx], use_latex=use_latex).strip().lower()
     return normalize_math_unicode(q.get("answer", ""), use_latex=use_latex).strip().lower()
 
@@ -410,7 +410,7 @@ def map_topic_with_catalog(topic_raw: str, subject: str, chapter: str, catalog: 
         return None
 
     for full_t, cand_key in candidates:
-        if t_key == cand_key or (len(t_key) >= 5 and (t_key in cand_key or cand_key in t_key)):
+        if t_key == cand_key or (min(len(t_key), len(cand_key)) >= 5 and (t_key in cand_key or cand_key in t_key)):
             return full_t
 
     best_score, best_topic = 0.0, None
@@ -520,7 +520,7 @@ def _legacy_v1_twist_sig(text: str) -> str:
 def _legacy_v1_answer_text(q: dict) -> str:
     opts = q.get("options")
     idx = q.get("correct_index")
-    if isinstance(opts, list) and isinstance(idx, int) and 0 <= idx < len(opts):
+    if isinstance(opts, list) and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(opts):
         return _legacy_v1_norm_math(opts[idx]).strip().lower()
     return _legacy_v1_norm_math(q.get("answer", "")).strip().lower()
 

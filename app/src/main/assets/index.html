@@ -966,7 +966,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--nav-h) + 18px);
+      bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(16px);
       background: #0F172A;
       color: #fff;
@@ -1642,6 +1642,10 @@
         rgba(0,0,0,0.065) 0deg 5deg,
         transparent 5deg 14deg
       ) !important;
+    }
+    html[data-style="comic"]:not([data-theme="dark"]) .hero-stat {
+      border: 2px solid #000000 !important;
+      background: #F0F0F0 !important;
     }
     html[data-style="comic"] .hero-streak,
     html[data-style="comic"] .streak-pill {
@@ -2360,6 +2364,12 @@
       background: #0D0D0D !important; color: #FAF8F4 !important; box-shadow: 5px 5px 0 #F4C430 !important;
     }
     html[data-style="bauhaus"][data-theme="dark"] .quick-tile:nth-child(4) { border-color: #F2EFE9 !important; }
+    html[data-style="bauhaus"][data-theme="dark"] .quick-tile:nth-child(1),
+    html[data-style="bauhaus"][data-theme="dark"] .quick-tile:nth-child(2),
+    html[data-style="bauhaus"][data-theme="dark"] .quick-tile:nth-child(3),
+    html[data-style="bauhaus"][data-theme="dark"] .quick-tile:nth-child(5),
+    html[data-style="bauhaus"][data-theme="dark"] .hero-card,
+    html[data-style="bauhaus"][data-theme="dark"] .challenge-bar { border-color: #F2EFE9 !important; }
     html[data-style="bauhaus"] .quick-tile:nth-child(1) .quick-sub,
     html[data-style="bauhaus"] .quick-tile:nth-child(3) .quick-sub,
     html[data-style="bauhaus"] .quick-tile:nth-child(4) .quick-sub {
@@ -2472,6 +2482,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
     }
     html[data-style="acid"] #main-nav {
+      align-items: stretch !important;
       border-top: 1px solid var(--border) !important;
       box-shadow: none !important;
       padding: 0 0 env(safe-area-inset-bottom) 0 !important;
@@ -3981,9 +3992,9 @@
           if (q.source) ex._sources.add(String(q.source));
           if (Array.isArray(q.sources)) q.sources.forEach(s => ex._sources.add(String(s)));
           if (_qRichness(q) > _qRichness(ex)) {
-            const rc = ex._repeatCount, srcs = ex._sources, ev = ex._examVarsities, gs = ex._guidesSet;
+            const rc = ex._repeatCount, srcs = ex._sources, ev = ex._examVarsities, gs = ex._guidesSet, keepSh = ex._stableHash;
             const prevImg = ex.image, prevImgRef = ex.image_ref, prevSImg = ex.solve_image, prevSImgRef = ex.solve_image_ref;
-            Object.assign(ex, q, { _fp: fp, _stableHash: sh, _repeatCount: rc, _sources: srcs, _examVarsities: ev, _guidesSet: gs });
+            Object.assign(ex, q, { _fp: fp, _stableHash: keepSh, _repeatCount: rc, _sources: srcs, _examVarsities: ev, _guidesSet: gs });
             if (!ex.image && !ex.image_ref && (prevImg || prevImgRef)) { ex.image = prevImg || null; ex.image_ref = prevImgRef || null; }
             if (!ex.solve_image && !ex.solve_image_ref && (prevSImg || prevSImgRef)) { ex.solve_image = prevSImg || null; ex.solve_image_ref = prevSImgRef || null; }
           }
@@ -4169,8 +4180,8 @@
       for (const item of pairs) {
         const q = item[0], status = item[1];
         const meta = item[2] || {};
-        logAttemptRecord(q, status === 'correct', meta.conf, meta.sec);
         if (q.answer_conflict) continue;
+        logAttemptRecord(q, status === 'correct', meta.conf, meta.sec);
         const sh = q._stableHash || getStableHash(q);
         const fp = q._fp || getQuestionFingerprint(q);
         const prev = map[sh] || map[fp] || { status, box: 0, due: null, wrongCount: 0, lastSeen: today, misconception: false, retired: false };
@@ -4231,7 +4242,8 @@
     function loadBookmarks() { return _memState.bookmarks; }
     function _stripImagesForStorage(q) {
       const c = { ...q };
-      delete c.image; delete c.solve_image;
+      if (c.image_ref) delete c.image;
+      if (c.solve_image_ref) delete c.solve_image;
       return c;
     }
     function toggleBookmark(q) {
@@ -4369,7 +4381,7 @@
         const st = tx.objectStore(ATTEMPTS_STORE);
         const optsCount = Array.isArray(q.options) && q.options.length > 1 ? q.options.length : 4;
         const _parsedCfgNeg = parseFloat($('cfg-negative')?.value);
-        const negVal = (state.examMode === 'exam' && Number.isFinite(state.negMark)) ? state.negMark : (Number.isFinite(_parsedCfgNeg) ? _parsedCfgNeg : 0.25);
+        const negVal = state.examMode === 'practice' ? 0 : ((state.examMode === 'exam' && Number.isFinite(state.negMark)) ? state.negMark : (Number.isFinite(_parsedCfgNeg) ? _parsedCfgNeg : 0.25));
         st.add({ hash: getStableHash(q), ts: Date.now(), ok: Boolean(ok), conf: conf || null, sec: sec || 0, opts: optsCount, neg: negVal });
         const cntReq = st.count();
         cntReq.onsuccess = () => {
@@ -4502,7 +4514,7 @@
 
     function _makeImgKey(qbId, q, field, idx) {
       const qk = q.content_hash || q.id || idx || 0;
-      return `${qbId}:${qk}:${field}`;
+      return `${qbId}:${qk}:${field}:${idx || 0}`;
     }
 
     function dbPutImagesBatch(entries) {
@@ -4588,6 +4600,7 @@
       });
     }
 
+    const _deletedQbIds = new Set();
     let _imgMigRunning = false;
     async function migrateQBImagesToStore(qb) {
       if (!qb || qb._imagesMigrated || !Array.isArray(qb.questions)) return false;
@@ -4598,6 +4611,7 @@
       try {
         const BATCH = 50;
         for (let i = 0; i < qb.questions.length; i += BATCH) {
+          if (_deletedQbIds.has(qb.id) || !state.qbs.some(b => b.id === qb.id)) return false;
           const sliceEnd = Math.min(i + BATCH, qb.questions.length);
           const puts = [];
           const pending = [];
@@ -4629,6 +4643,10 @@
             changed = true;
           }
           if (sliceEnd < qb.questions.length) await new Promise(r => setTimeout(r, 0));
+        }
+        if (_deletedQbIds.has(qb.id) || !state.qbs.some(b => b.id === qb.id)) {
+          await dbDeleteImagesForQB(qb.id);
+          return false;
         }
         qb._imagesMigrated = true;
         await dbSaveQB(qb);
@@ -4926,6 +4944,7 @@
 
       const hasInlineRemaining = qb.questions.some(q => q.image || q.solve_image);
       qb._imagesMigrated = !hasInlineRemaining;
+      _deletedQbIds.delete(cloudQbId);
       await dbSaveQB(qb);
       await dbDeleteOrphanImagesForQB(cloudQbId, newKeys);
       return qb;
@@ -4982,6 +5001,7 @@
       });
     }
     function dbDeleteQB(id) {
+      _deletedQbIds.add(id);
       return new Promise((res, rej) => {
         const tx = state.db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).delete(id);
@@ -5022,7 +5042,12 @@
           year: yrM ? yrM[1] : null,
           question: q.question || '',
           options: Array.isArray(q.options) ? q.options : [],
-          correct_index: (q.correct_index !== undefined && q.correct_index !== null) ? Number(q.correct_index) : null,
+          correct_index: (() => {
+            const rawCi = q.correct_index;
+            if (rawCi === '' || rawCi === null || rawCi === undefined || typeof rawCi === 'boolean') return null;
+            const n = Number(rawCi);
+            return Number.isInteger(n) && n >= 0 ? n : null;
+          })(),
           explanation: q.explanation || null,
           image: q.image || null,
           solve_image: q.solve_image || null,
@@ -5165,6 +5190,7 @@
           if (m.s) copy.sources = m.s;
           if (m.c) copy.guide_merge_count = m.c;
           if (m.t) copy.topic = m.t;
+          if (m.sh) copy._stableHash = m.sh;
         }
         out[i] = copy;
       }
@@ -5251,14 +5277,8 @@
     }
 
     function _parseRecentYearScore(q) {
-      const s = String(q.year || q.source || '');
-      let maxYr = 2005;
-      for (const m of s.matchAll(/(\d{2,4})(?:[-–](\d{2,4}))?/g)) {
-        let y = Number(m[2] || m[1]);
-        if (y < 100) y += 2000;
-        if (y >= 1995 && y <= 2035 && y > maxYr) maxYr = y;
-      }
-      return maxYr;
+      const y = _extractYear4(q);
+      return y > 0 ? y : 2005;
     }
 
     function _questionPriorityScore(q, prog) {
@@ -5464,6 +5484,7 @@
               if (q._examCount !== undefined) m.ec = q._examCount;
             }
             if (srcQ && q.topic !== srcQ.topic) m.t = q.topic;
+            if (q._stableHash && srcQ && q._stableHash !== getStableHash(srcQ)) m.sh = q._stableHash;
             if (Object.keys(m).length) meta[i] = m;
             delete q._bi;
             delete q._qi;
@@ -5649,15 +5670,15 @@
         const checked = state.selectedQbIds.has(qb.id) ? 'checked' : '';
         div.innerHTML = `
           <div class="qb-item-left">
-            <input type="checkbox" data-qbid="${qb.id}" ${checked} />
+            <input type="checkbox" data-qbid="${escapeHtml(qb.id)}" ${checked} />
             <div class="qb-item-text">
               <div class="qb-item-title">${escapeHtml(qb.name)}</div>
-              <div class="muted">${qb.questions.length} Qs • ${qb.createdAt}</div>
+              <div class="muted">${qb.questions.length} Qs • ${escapeHtml(qb.createdAt || '')}</div>
             </div>
           </div>
           <div class="qb-item-actions">
-            <button class="btn btn-outline btn-sm btn-export-qb" data-qbid="${qb.id}">Export</button>
-            <button class="btn btn-danger btn-sm btn-del-qb" data-qbid="${qb.id}">Delete</button>
+            <button class="btn btn-outline btn-sm btn-export-qb" data-qbid="${escapeHtml(qb.id)}">Export</button>
+            <button class="btn btn-danger btn-sm btn-del-qb" data-qbid="${escapeHtml(qb.id)}">Delete</button>
           </div>
         `;
         list.appendChild(div);
@@ -6156,6 +6177,7 @@
       state.examQuestions = pool.slice(0, limit);
       state.answers = {};
       state.flagged = {};
+      state.qMeta = {};
       state.currentIdx = 0;
       state.examMode = customMode || $('cfg-mode').value;
       state.negMark = Number($('cfg-negative').value) || 0;
@@ -6485,7 +6507,7 @@
             </div>
             <div class="q-text" style="font-size:0.95rem;">${i + 1}. ${escapeHtml(q.question)}</div>
             ${qImgTag}
-            ${q.type === 'mcq' ? `<div class="muted" style="margin-bottom:6px;">সঠিক উত্তর: <strong>${OPT_LABELS[q.correct_index] || '-'}</strong> | আপনার উত্তর: <strong>${item.userAns !== undefined ? (OPT_LABELS[item.userAns] || '-') : 'নেই'}</strong></div>` : ''}
+            ${q.type === 'mcq' ? `<div class="muted" style="margin-bottom:6px;">সঠিক উত্তর: <strong>${q.correct_index != null ? (OPT_LABELS[q.correct_index] || (q.correct_index + 1)) : '-'}</strong> | আপনার উত্তর: <strong>${item.userAns !== undefined ? (OPT_LABELS[item.userAns] || (item.userAns + 1)) : 'নেই'}</strong></div>` : ''}
             ${(q.explanation || q.solve_image || q.solve_image_ref) ? `<div class="explanation-box">${escapeHtml(q.explanation || '')}${sImgTag}</div>` : ''}
             ${((_memState.notes && _memState.notes[q._fp || getQuestionFingerprint(q)]) ? `<div class="q-note-view"><strong>📝 আমার নোট:</strong> ${escapeHtml(_memState.notes[q._fp || getQuestionFingerprint(q)])}</div>` : '')}
           </div>
@@ -6533,7 +6555,7 @@
             <div class="card">
               <div class="badge-row">${q.source ? `<span class="badge">${escapeHtml(q.source)}</span>` : ''}<span class="badge">${escapeHtml(q.chapter || '')}</span></div>
               <div class="q-text" style="font-size:0.94rem;">${i + 1}. ${escapeHtml(q.question)}</div>
-              ${q.correct_index !== null ? `<div class="muted">উত্তর: <strong>${OPT_LABELS[q.correct_index] || ''}</strong></div>` : ''}
+              ${q.correct_index != null ? `<div class="muted">উত্তর: <strong>${OPT_LABELS[q.correct_index] || (q.correct_index + 1)}</strong></div>` : ''}
             </div>
           `).join('')}
         `;
@@ -7214,20 +7236,32 @@
       if (srcMode !== 'extracted') {
         // Aggregate bookAnalysis max per (chapter, varsity)
         const baChapVar = {};
+        const baTopicChapVar = {};
         qbList.flatMap(x => x.bookAnalysis || []).forEach(b => {
           const v = b.varsity || '';
           if (!isAdmissionVarsity(v)) return;
           if (sub !== 'all' && b.subject && b.subject !== sub) return;
           if (chap !== 'all' && normalizeChapterName(b.chapter) !== chap) return;
-          const cvKey = `${normalizeChapterName(b.chapter || 'General')}::${v}`;
-          baChapVar[cvKey] = Math.max(baChapVar[cvKey] || 0, Number(b.count || 0));
+          const normChap = normalizeChapterName(b.chapter || 'General');
+          const cvKey = JSON.stringify([normChap, v]);
+          const bCnt = Number(b.count || 0);
+          if (!baChapVar[cvKey] || bCnt > baChapVar[cvKey].count) {
+            baChapVar[cvKey] = { v, extKey: `${normChap}::${v}`, count: bCnt };
+          }
           if (b.topic && srcMode === 'book') {
-            topCounts[b.topic] = Math.max(topCounts[b.topic] || 0, Number(b.count || 0));
+            const tKey = JSON.stringify([b.topic, normChap, v]);
+            if (!baTopicChapVar[tKey] || bCnt > baTopicChapVar[tKey].count) {
+              baTopicChapVar[tKey] = { topic: b.topic, count: bCnt };
+            }
           }
         });
-        Object.entries(baChapVar).forEach(([cvKey, bCnt]) => {
-          const v = cvKey.split('::')[1];
-          const eCnt = extChapVar[cvKey] || 0;
+        if (srcMode === 'book') {
+          Object.values(baTopicChapVar).forEach(({ topic, count }) => {
+            topCounts[topic] = (topCounts[topic] || 0) + count;
+          });
+        }
+        Object.values(baChapVar).forEach(({ v, extKey, count: bCnt }) => {
+          const eCnt = extChapVar[extKey] || 0;
           if (srcMode === 'book') {
             varCounts[v] = (varCounts[v] || 0) + bCnt;
             total += bCnt;
@@ -7365,7 +7399,7 @@
     }
     function _buildPersonalBackupPayload() {
       return {
-        version: '4.15.6',
+        version: '4.15.7',
         exportedAt: _localDateStr(),
         progress: loadProgressMap(),
         bookmarks: loadBookmarks(),
@@ -7389,16 +7423,18 @@
     }
 
     async function _applyPersonalBackupPayload(d) {
-      if (!d || typeof d !== 'object') return false;
-      if (d.progress && typeof d.progress === 'object') _memState.progress = _migrateProgressMap(d.progress, false);
-      if (d.bookmarks && typeof d.bookmarks === 'object') _memState.bookmarks = d.bookmarks;
-      if (d.notes && typeof d.notes === 'object') _memState.notes = d.notes;
-      if (d.daily && typeof d.daily === 'object') _memState.daily = d.daily;
-      if (Array.isArray(d.history)) _memState.history = d.history;
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+      const isPlainObj = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+      if (isPlainObj(d.progress)) _memState.progress = _migrateProgressMap(d.progress, false);
+      if (isPlainObj(d.bookmarks)) _memState.bookmarks = d.bookmarks;
+      if (isPlainObj(d.notes)) _memState.notes = d.notes;
+      if (isPlainObj(d.daily)) _memState.daily = d.daily;
+      if (Array.isArray(d.history)) _memState.history = d.history.filter(isPlainObj).slice(0, 30);
       if (typeof d.examDate === 'string') _memState.examDate = d.examDate;
       if (typeof d.profileName === 'string') _memState.profileName = _cleanProfileName(d.profileName);
-      if (d.customPresets && typeof d.customPresets === 'object') _memState.customPresets = d.customPresets;
+      if (isPlainObj(d.customPresets)) _memState.customPresets = d.customPresets;
       if (d.syllabusYear) _memState.syllabusYear = Number(d.syllabusYear) || 2021;
+      _memState.migrated = true;
       await flushUserStateNow(true);
       renderHeaderAndHome();
       if (typeof renderProfileUI === 'function') renderProfileUI();
@@ -7678,7 +7714,7 @@
         if (status) status.textContent = 'আগে HTTPS Worker URL সেভ করুন।';
         return;
       }
-      const todayStr = _localDateStr();
+      const todayStr = new Date().toISOString().slice(0, 10);
       const nowMs = Date.now();
       const stats = _computeLocalLbStats();
       const lastMeta = _getLbSyncMeta();
@@ -7727,7 +7763,7 @@
         }
         const jitterMs = Math.floor(Math.random() * 15 * 60 * 1000);
         _saveLbSyncMeta({
-          lastSyncDate: todayStr,
+          lastSyncDate: (typeof data.syncedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.syncedDate)) ? data.syncedDate : todayStr,
           lastSyncMs: nowMs,
           lastSolved: stats.solved,
           nextAllowedMs: nowMs + 24 * 3600 * 1000 + jitterMs
@@ -7857,6 +7893,7 @@
           currentIdx: state.currentIdx || 0,
           answers: state.answers || {},
           flagged: state.flagged || {},
+          qMeta: state.qMeta || {},
           savedAt: Date.now(),
           questions: state.examQuestions.map(_stripImagesForStorage)
         };
@@ -7895,6 +7932,7 @@
       state.examQuestions = d.questions;
       state.answers = d.answers || {};
       state.flagged = d.flagged || {};
+      state.qMeta = (d.qMeta && typeof d.qMeta === 'object' && !Array.isArray(d.qMeta)) ? d.qMeta : {};
       state.currentIdx = Math.min(d.questions.length - 1, Math.max(0, Number(d.currentIdx) || 0));
       state.examMode = d.mode || 'exam';
       state.negMark = Number(d.negMark) || 0;
@@ -8257,9 +8295,14 @@
       if (!matched.length) return showToast('আপনার প্রশ্নব্যাংকে এই চ্যালেঞ্জের প্রশ্ন পাওয়া যায়নি');
       $('challenge-modal').classList.remove('open');
       if ($('inp-challenge-code')) $('inp-challenge-code').value = '';
-      startExam(matched, `চ্যালেঞ্জ: ${payload.t || 'বন্ধু'}`, payload.m || 'exam');
-      if (typeof payload.s === 'number' && payload.s >= 0) { state.totalSeconds = payload.s; state.remainingSeconds = payload.s; startTimer(); }
-      state.negMark = Number(payload.n) || 0;
+      const safeMode = payload.m === 'practice' ? 'practice' : 'exam';
+      startExam(matched, `চ্যালেঞ্জ: ${payload.t || 'বন্ধু'}`, safeMode);
+      if (typeof payload.s === 'number' && Number.isFinite(payload.s) && payload.s >= 0) {
+        const safeSec = Math.min(86400, Math.round(payload.s));
+        state.totalSeconds = safeSec; state.remainingSeconds = safeSec; startTimer();
+      }
+      const rawNeg = Number(payload.n);
+      state.negMark = Number.isFinite(rawNeg) ? Math.max(0, Math.min(2, rawNeg)) : 0;
       _saveExamDraft();
       showToast(`${matched.length}/${payload.k.length}টি প্রশ্ন ম্যাচ হয়েছে!`);
     });
@@ -8374,6 +8417,7 @@
     }
 
     function _maybeAutoBackupToDrive(minIntervalMs = 30 * 60 * 1000) {
+      if (!state.db || !_memState.migrated) return false;
       if (!_isAutoBackupEnabled() || _gsyncBusy || !_hasGoogleBridge()) return false;
       if (typeof window.AndroidBridge.syncPersonalBackupToCloud !== 'function') return false;
       try {
